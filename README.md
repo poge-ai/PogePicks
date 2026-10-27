@@ -1,0 +1,112 @@
+# PogePicks v1.7.10 — Connection & freshness hotfix
+
+This cumulative release includes all previous PogePicks features.
+
+## What's new
+- **Realtime Sports API authentication test:** Save & verify your actual key. Use **Test connection** in the provider settings anytime to diagnose bad key (401), account access (403), rate limit (429), network failure or success.
+- **Safer opaque key input:** Keys with punctuation are allowed; your key is never included in downloads or browser API results.
+- **Game schedule accuracy:** Requests ESPN's unsupported range-free *single-date* scoreboard entries for the next two weeks, displays only verified future games, labels partial results and when they were checked.
+- **Player statistics freshness:** Shows when data was downloaded and the date of the latest recorded completed game. Refresh player logs when the game finishes; results still depend on the underlying league provider.
+- **Manual odds refresh:** Skips stale local event cache; odds still depend on provider and posted markets.
+
+## Setup on Windows
+1. Close your previous PogePicks server.
+2. Extract `PogePicks v1.7.10.zip` to a new directory (not inside the ZIP).
+3. Copy your old `.env` into the extracted folder **or** enter each key using the website forms.
+4. Run `start-windows.bat`, then visit `http://localhost:3000`.
+5. Confirm version **v1.7.10**. To verify Realtime Sports API go to **Data Provider → Test connection**.
+
+**Important:** Realtime Sports API at `www.realtimesportsapi.com` is a separate provider from `realsports.io` and `the-odds-api.com`; their keys are not interchangeable. Public ESPN/MLB/NHL/nflverse sources remain usable without this optional key.
+
+A valid key can still have no usable player logs due to provider response changes, missing coverage, invalid identity match or quotas. If live provider data fails, PogePicks will show errors or cached historical records with labels; it does not invent game data. Live API authentication was tested with simulated provider fixtures, not your personal key.
+
+## Privacy and safety
+Keep `.env` private; do not post screenshots showing your key. Data and predictions are informational. Historical hit rates are not guaranteed next-game probabilities.
+
+## New in v1.7.10 — usability polish
+- Jump between sections from the top toolbar, or use the live current-selection summary and shortcut links.
+- Use the configurable **0.5 / 1 / 5** target-line +/- increment (saved in this browser).
+- View quote freshness classifications (recent, aging, stale, unknown). Optionally hide quotes older than 20 minutes; this never makes additional odds API calls. Unknown timestamps are not described as fresh.
+- All settings and theme customization from v1.7.8 remain available.
+
+## What was added in v1.7.8
+Open **Settings & colors** in the sidebar or **Customize** in the header. Choose one of five background palettes or pick any HEX accent color. Appearance saves in your current browser and will not change data or API keys. Use **Reset colors** to restore Midnight.
+
+# PogePicks v1.7.10
+**Local sports statistics and sportsbook price research · October 27, 2026**
+
+PogePicks is the new permanent name for the former StatEdge project. This cumulative release preserves all earlier features and adds provider-reliability checks: NBA, NFL, MLB, NHL support, automatic player game logs, matchup and projection research, probability explanations, side-by-side analysis, watchlist, upcoming schedule, The Odds API integration, Polymarket filters (where supported upstream), and best-odds price ranking remain included.
+
+## Quick start on Windows
+1. Install Node.js LTS from https://nodejs.org if it isn't already installed.
+2. Extract the folder `PogePicks v1.7.10` — don't run the launch script inside a ZIP archive.
+3. From the previous StatEdge/PogePicks version, copy your private **`.env`** file into this new folder if you had previously entered your Odds API key. If not, simply start without it.
+4. Double-click **`start-windows.bat`**. It opens `http://127.0.0.1:3000` when the correct version starts.
+5. Confirm that the dashboard shows `v1.7.10` and select a sport, team and player. Game logs automatically attempt to load from the available providers. CSV is optional.
+6. If Chrome shows old content, press Ctrl+Shift+R. Close the previous website's terminal first if port 3000 is occupied.
+
+On Mac/Linux use `./start-mac-linux.sh`, or run `node server.js` from the folder. No npm packages are required for runtime; `npm test` runs local tests.
+
+## New in v1.7.10 — Data reliability
+- **Coverage by stat:** Data Center now shows games with recorded data for each supported stat, number of excluded records, most recent historical game date, and a copyable diagnostics report. This is **data completeness**, not a confidence-of-winning metric.
+- **Safer historical records:** Audit rejects mislabeled player/league rows, unsupported categories, invalid numbers, invalid/future dates, duplicates and unconfirmed same-day records. Players still depend on correct upstream identity matching.
+- **More resilient optional-provider caching:** Parsed responses saved to a dedicated local `.cache` directory; normal cached responses are valid for 30 minutes. If both data feeds are unavailable, previously saved premium logs may be reused for up to 24 hours and are clearly labeled stale.
+- **Rate-limit handling:** Simultaneous duplicate sync requests are combined. After a provider authorization or rate-limit failure, the optional feed is paused for 10 minutes; free league sources still get tried.
+- **Data connection states:** Optional provider setup displays whether it was never tested, successfully synced, failed or temporarily paused. Sync is never confused with simply saving a key.
+- **CSV remains optional:** Keep it for unsupported metrics or outages; automatic player logs remain the first choice.
+
+## Earlier features (from v1.7.6)
+- **Renamed** from StatEdge to PogePicks throughout the visible UI, launchers, server, and release notes. Release archives use exactly `PogePicks vX.Y.Z.zip` going forward.
+- **Optional authenticated data integration:** [Realtime Sports API](https://www.realtimesportsapi.com/), a *separate business* from [Real Sports](https://realsports.io/). It publishes documented player search and season game-log endpoints across NBA/NFL/MLB/NHL.
+- **Automatic fallback:** When Realtime Sports API is configured, PogePicks tries it for selected player logs; when absent, blocked or incomplete, PogePicks tries its existing NBA Stats / nflverse / MLB Stats / NHL Web API with ESPN fallback. A failed live request never silently changes to fictional data.
+- **Local settings panel:** Save/remove an optional Realtime Sports API key in the browser dashboard. The key is written only to the local Node server's `.env` file, never echoed back to the browser. **Saved does not mean verified.** Live verification happens on the next player request.
+- **Product roadmap:** See the new Roadmap section in the site, and `ROADMAP.md` for accuracy and usability goals.
+- Version and What's New update inside the app.
+
+## Connecting Realtime Sports API
+1. Register through https://www.realtimesportsapi.com/ for an API key. Its free tier has limited monthly calls.
+2. In PogePicks, find **Connect Realtime Sports API** near the top of the dashboard.
+3. Paste the **Realtime Sports API** key and press **Save key**. This is **not** your Odds API key; the two providers require different credentials.
+4. Choose a player and press **Sync selected athlete**. The data center reports `Realtime Sports API` *only when it actually returned usable rows*. If it fails, the app shows the error and uses the existing league provider fallback.
+5. To remove it, click **Remove** in the same settings panel, or remove `REALTIME_SPORTS_API_KEY` from `.env` while the server is shut down.
+
+**Optional `.env` settings** (never share real values):
+```env
+ODDS_API_KEY=
+REALTIME_SPORTS_API_KEY=
+PORT=3000
+```
+
+The provider's Free plan currently advertises 1,000 calls in the first 30 days, then 125 calls/month at 1 request/second. Athlete searches and each queried season require calls; this code waits between season requests. This plan can change; check provider pricing before connecting. Historical logs are fetched only on demand and results from the new source are cached for 30 minutes in memory. Existing keyless feeds retain disk caching.
+
+## Important differences between the two similarly named services
+**Real Sports (realsports.io)** is a sports-fan application. No official public developer API was verified for this project, and its publicly posted terms restrict automation, scraping and systematic data collection without authorization. PogePicks does **not** scrape Real or bypass account controls. A link to Real is provided for *manual reference only*.
+
+**Realtime Sports API** is an independent service with documented, authenticated requests. PogePicks integrates that service legally using your own developer key. No content is copied from Real Sports.
+
+## Sources, safety and current limitations
+- Native player-log integration for NBA/NFL/MLB/NHL is subject to providers' availability and changing schemas. CSV is still available for unsupported statistics, team data or outages.
+- Identity matching must be unique by exact player name and team; ambiguous athletes are rejected instead of choosing the wrong player.
+- Missing statistics are not converted into zeros. Unsupported stat categories may be absent for a particular athlete, season or position.
+- **Not a live-provider certification:** server and browser tests use fixture responses. An actual Realtime Sports API key, its current game-log response shape, and access on your Windows device still need live testing; parsing may need adjustments.
+- The Odds API is optional for sportsbook odds; it does not supply validated prop-hit probabilities.
+- Historical hit rates and smoothed estimates are descriptive research, **not predictions guaranteed to beat sportsbook markets**. No automated betting is included.
+
+## Troubleshooting
+- **No players:** refresh roster. Player directories depend on an unofficial ESPN source independent of the game-log provider.
+- **No game logs:** check the live status and data center. Try Sync, then check coverage for another athlete. If Realtime API fails, the error is shown with the fallback source. No simulated games are inserted.
+- **API key saved but not verified:** that's expected. Select a player and sync; the correct source should be shown. The optional API may lack that season/metric or reject calls.
+- **API quote empty:** separate from game logs; try another upcoming event and verify The Odds API key in Live Odds Explorer.
+- **Older dashboard showing:** close the older launcher and hard-refresh the new browser tab. The launcher checks exact version.
+
+For development notes and planned features, see `CHANGELOG.md` and `ROADMAP.md`.
+
+## Understanding the new source health panel
+1. Select **Player**, choose a team and athlete, and wait for automatic logs.
+2. Open **Data quality & stat coverage** under Live Data Center. For example, `points: 12 / 14 games` means points were recorded in 12 of the 14 games having any supported stats. **Missing values are not zero.**
+3. `FRESH FETCH` means the server just retrieved a source response, `CACHE` means a recently saved response, and `OFFLINE BACKUP` means an older saved result displayed because providers failed. Neither label certifies the provider's external accuracy.
+4. **Sync selected athlete** bypasses the normal 30-minute cache, unless a provider is on temporary rate-limit cooldown. Avoid repeated clicks to save API credits.
+5. The report does **not** provide a validated probability of a future prop winning. Small samples can still be misleading.
+
+### Limitations
+The NBA Stats, nflverse, MLB, NHL and ESPN public feeds remain unverified live in the automated test environment. Cached logs can become stale; changes to upstream API formats still require maintenance. Only player historical logs are automatically integrated. Automatic team-level logs, independently verified provider ID mappings and opponent defensive adjustments remain future improvements.

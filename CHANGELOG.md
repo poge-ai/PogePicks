@@ -1,0 +1,150 @@
+## v1.7.10 — Authentication & freshness hotfix (October 27, 2026)
+
+- Realtime Sports API key format no longer assumes letters/digits only: opaque keys may contain punctuation. A server-side provider-authentication check now differentiates invalid credentials, denied access, exhausted quota and network problems.
+- Save & verify and a separate Test connection button; no keys returned to browsers or shipped in the download. A verification success does not guarantee all athlete game-log endpoints exist.
+- ESPN upcoming schedules use single-date requests, filter out started or completed games and disclose partial failures instead of silently showing incomplete month data.
+- Data Center distinguishes the time of the last completed game from the time logs were downloaded; cached data cannot be mistaken for a new game.
+- Manual odds event refresh bypasses the older server cache; odds quote cache shortened.
+- Previous updates retained. Live provider access cannot be guaranteed from the test environment and should be checked locally.
+
+## v1.7.9 — Research workflow polish
+- New navigation shortcut, dynamic selection summary, and sportsbook quote-age warning/filter.
+- Line increments configurable and persistent; last-40-game selections are restored correctly, and copied summaries now use league-neutral source labeling. No changed odds API request patterns.
+- Version numbering and the first-launch What’s New screen updated.
+
+## v1.7.8 — Custom appearance settings
+- New Settings & Colors section with instant theme preview, five background palettes, any custom HEX accent, accessibility-aware accent contrast, local persistence, and Restore Defaults.
+- Preserves all v1.7.7 analysis, odds, roster, log and API connection behavior.
+- Settings do not store or reveal provider API keys.
+
+# PogePicks change history
+
+## v1.7.7 — October 27, 2026
+- Added per-stat completed-game coverage cards, source age labeling, last-game date, audit warnings and copyable data-quality reports.
+- Added a conservative validation layer that excludes bad dates, ambiguous/unconfirmed same-day data, duplicate game/stat observations and mismatched player fields. Missing stats remain missing.
+- Added a persistent, credential-free authorized-provider cache with 30-minute normal TTL, 24-hour stale fallback and atomic writes; repeated simultaneous requests are deduplicated.
+- Added temporary rate-limit/authentication cooldown for the optional provider (free feed remains available), and more useful last-success/last-error connection statuses.
+- Preserved past dashboard, odds comparison, game-log, CSV fallback and roadmap features.
+- Verified 73 fixture-backed automated tests. Live providers and Windows browser environment still require user-side testing.
+
+# PogePicks Release Notes
+
+## v1.7.6 — October 27, 2026
+- Rebranded StatEdge as **PogePicks** across the visible website, launcher, server, documentation and release archive.
+- Added optional authenticated **Realtime Sports API** player game-log provider for NBA, NFL, MLB and NHL, with athlete/team matching, two-season requests, supported-stat mapping and auto fallback to public league feeds.
+- Added a local-server API-key form (new `/api/realtime-configure` endpoint) without sending the private key back to the browser.
+- Added an in-app **Roadmap** with accuracy, model calibration and data-integrity milestones; expanded `ROADMAP.md`.
+- Kept Real Sports (realsports.io) as a reference link only—its terms do not permit unapproved automated scraping.
+- Full test suite includes previous regression tests and new adapter/credential tests. Live key/provider compatibility is not verified.
+
+# PogePicks v1.7.6 — Automatic Player Statistics Upgrade
+
+## v1.7.6 · October 27, 2026
+
+- Added primary league-specific data sources: NBA Stats API, nflverse dated weekly statistics, MLB Stats API, NHL Web API. Automatic per-athlete ESPN fallback remains.
+- Resolved cross-provider player IDs by actual name matching (NBA/MLB/NHL) rather than assuming IDs are interchangeable. Ambiguous matches are rejected.
+- Extended player game windows with L40 and maintained all-games (current + previous season when supplied) support.
+- Player stats now sync when a roster athlete is selected; CSV importing is optional, not required for available supported player statistics. Team stats still require CSV.
+- Displays source-specific provenance, freshness / stale flags and sample warnings; does not replace failed real data with fictional data.
+- Added local disk caching to preserve previously fetched data across local server restarts, with outage fallback.
+- Updated first-launch What’s New screen, versioned Windows launcher, API server version and installation guidance.
+- Tested with provider-shaped fixtures; live APIs remain unverified in this environment.
+
+---
+
+# PogePicks v1.7.4 — Four-League Player Analysis + Workflow Upgrade
+
+- Automatic NFL, MLB, NHL player game-log adapters; retain NBA. Ambiguous/missing stats are excluded rather than converted to zero.
+- Research summaries, opponent history, descriptive projections and walk-forward backtests operate on supported real game logs in any league.
+- Major QoL: side-by-side historical comparison workspace (up to three source-labeled snapshots).
+- Major QoL: data center displaying current source, coverage, season and timestamp with refresh control.
+- Minor QoL: jump to probability research; reset context filters; show local refresh timestamp.
+- ESPN is an unofficial third-party source; we have not verified production responses with your API keys.
+- Preserved odds comparison, sportsbook/Polymarket filters, schedule, watchlist and CSV fallback.
+
+---
+
+## v1.7.4 — Plain-language research and section summaries (October 27, 2026)
+
+- Research summary updates when the sport, player, sample window, line or direction changes.
+- Hit rates explained as hits/decided games, with ties excluded.
+- 95% Wilson uncertainty described as a range for a historical rate, NOT a next-game betting probability.
+- Walk-forward test translated into a human-readable error score (lower is better; 0 is perfect) with number of tested games.
+- Clear messages for demo data, no real player selected, small samples and insufficient validation.
+- Head-to-head and projection panels receive their own contextual plain-language summaries.
+- Analyzer chart, game-log, insights, odds, schedule, and best-odds sections receive short guides; explainer accordion defines technical terms.
+- No changes to The Odds API, ESPN adapter, or statistical calculations.
+
+# PogePicks release history
+
+## v1.7.2 — cumulative matchup, projection & best-odds upgrade (October 27, 2026)
+
+| Version | Improvements |
+|---|---|
+| 1.6.8 | Real player head-to-head vs selected opponent; sample warnings; home/away history |
+| 1.6.9 | Recency-weighted stat baseline, 25th–75th percentile historical band, user-controlled ×0.8–×1.2 scenario |
+| 1.7.0 | Cross-sportsbook exact-line best-odds table; lowest implied break-even percentages |
+| 1.7.1 | Per-side provider rankings, best vs worst spread in percentage points, same-book no-vig average, provider timestamps |
+| 1.7.2 | Sort/filter/search ranked quotes, detailed provider comparisons, CSV export, copy summary |
+
+**Important:** Price advantage is only the difference in break-even thresholds, NOT a prediction, a positive expected-value conclusion, or a guaranteed result. Comparisons include ONLY selected providers/markets with returned data. ESPN data is unofficial and provider feeds can be partial. The manual exposure multiplier is an assumption, not a modeled minute projection.
+
+## Previous features
+
+# PogePicks v1.7.2 — Sportsbook Filters & Usability (October 27, 2026)
+
+## What's New — v1.7.2
+- Added source presets: **US sportsbooks (original default)**, **US exchanges**, and **All US sources**. All-US uses more API credits because it queries several regions.
+- Added custom bookmaker selection (1–10), including **Polymarket**, **Polymarket US**, FanDuel, DraftKings, BetMGM, Caesars, theScore Bet, Kalshi and more. Specific bookmakers are passed to The Odds API; the user is not charged for unseen extra books in the comparison view.
+- Added **Polymarket only** and **Popular sportsbooks** quick filters. A selected exchange may not post player props for a given event; empty outcomes are accurately labeled.
+- Saved selected bookmaker presets and favorites locally. No account required, no API key saved in the browser.
+- Added **player search** and **sort by Over/Under best price** in returned odds. Both happen in the browser, without spending additional API request credits.
+- Added **Copy line** for sportsbook names, odds and stat line with a cautionary source note.
+- Kept independent schedule checks, auto NBA game logs, previously added analysis, watchlists and CSV fallback unchanged.
+
+**Technical:** `/api/event-odds` now accepts `books=us|us_ex|all_us|custom:<bookmaker_keys>`. Bookmaker IDs are validated against a server-side allowlist. Requests use the upstream `regions` or `bookmakers` parameter; cache is partitioned by selection. The Odds API's coverage varies by provider, region, market and subscription.
+
+---
+
+# PogePicks v1.6.0–v1.6.6 — cumulative release notes
+
+**Final build:** v1.6.6 (October 27, 2026). All features below are contained in the v1.6.6 ZIP; separate installers were not issued for each intermediate milestone.
+
+## v1.6.0 — NBA historical game logs
+- Auto-request real NBA player game logs after selecting a real ESPN roster athlete ID, not by fuzzy matching athlete names.
+- Server-side ESPN public gamelog adapter. Explicit unofficial provider status and transparent fallbacks.
+
+## v1.6.1 — Freshness and accuracy
+- Queries current and previous season, deduplicates game IDs, 20-minute caching with manual refresh.
+- Shows provider attribution, last fetched timestamp, game count and partial-season warnings.
+- Excludes incomplete/undated/unusable stats; missing values remain missing.
+
+## v1.6.2 — Splits and combo categories
+- NBA home/away filters from available provider metadata.
+- Same-game rebounds+assists, points+rebounds, points+assists, PRA and blocks+steals.
+- CSV continues as offline fallback.
+
+## v1.6.3 — Cautious probability research
+- Descriptive sample rate, Wilson interval and minimum sample notices.
+- Optional opponent-history scenario shrinks the player's head-to-head history toward their overall average; **unvalidated** and unavailable for sparse histories.
+- No unfounded injury/minutes/pace corrections; no claims of accurate future win probability.
+
+## v1.6.4 — Odds comparison
+- Multiple bookmaker Over/Under offers compared at exactly the same market, player and line.
+- Implied break-even probability from American odds and same-book no-vig market estimate when paired sides exist.
+- No misleading comparison across different points lines; no EV/edge number without a calibrated model.
+
+## v1.6.5 — Research watchlist
+- Save/remove selected props locally, with no account or betting actions.
+- Preserves selected sport, athlete, stat, direction and point target in the watchlist text.
+
+## v1.6.6 — Transparent retrospective testing
+- Time-ordered walk-forward baseline using past games only, reporting Brier score and count of tested games.
+- Export test observations to CSV; label uncalibrated and insufficient samples.
+- Onboarding What's New screen lists milestone history; header and package identify v1.6.6.
+
+## Known limitations
+- Automatic player game logs: **NBA only**. Other leagues and team logs still require a CSV or future data integration.
+- ESPN public endpoint is unofficial and was **not verified live** from this environment; fixture-backed tests pass but upstream API behavior may differ.
+- Smoothed rates, opponent scenarios and walk-forward metrics are not calibrated next-game probability predictions.
+- Optional The Odds API key from an older version is preserved only if the user copies their **private** `.env` to the new extracted folder.

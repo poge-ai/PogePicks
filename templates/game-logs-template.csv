@@ -1,0 +1,7 @@
+sport,type,name,team,opponent,date,stat,value
+NBA,player,Sample Athlete,CHI,BOS,2026-10-25,rebounds,8
+NBA,player,Sample Athlete,CHI,BOS,2026-10-25,assists,6
+NBA,player,Sample Athlete,CHI,BOS,2026-10-25,points,27
+NBA,player,Sample Athlete,CHI,NYK,2026-10-23,rebounds,11
+NBA,player,Sample Athlete,CHI,NYK,2026-10-23,assists,5
+NBA,player,Sample Athlete,CHI,NYK,2026-10-23,points,22
