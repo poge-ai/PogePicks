@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {matchupHistory,descriptiveProjection,homeAwayHistory} from '../public/projections.mjs';
+const rows=Array.from({length:25},(_,i)=>({date:`2026-10-${String(26-i).padStart(2,'0')}`,value:20+i%7,opponent:i%4===0?'BOS':'NYK',home:i%2===0}));
+test('projection weighting focuses on recent logs and scales scenario transparently',()=>{const p=descriptiveProjection(rows,22.5,{multiplier:1.1});assert.equal(p.games,20);assert.ok(p.lowerObserved<=p.upperObserved);assert.ok(Math.abs(p.scenario-p.weightedBaseline*1.1)<1e-9);assert.ok(Math.abs(p.margin-(p.scenario-22.5))<1e-9);});
+test('projection rejects too little data and impossible multipliers',()=>{assert.equal(descriptiveProjection(rows.slice(0,3),20).available,false);assert.equal(descriptiveProjection(rows,20,{multiplier:9}).available,false)});
+test('matchup calculations count only relevant opponent and call out small sample',()=>{const result=matchupHistory(rows,'BOS',22.5);assert.equal(result.overall.games,25);assert.equal(result.against.games,7);assert.ok(Number.isFinite(result.averageDifference));assert.equal(matchupHistory(rows,'NON',22.5).available,false);assert.equal(matchupHistory(rows,'ALL',22.5).available,false);});
+test('home and away calculated from known home flags, not guessed',()=>{const result=homeAwayHistory(rows,22.5);assert.equal(result.knownGames,25);assert.equal(result.home.games,13);assert.equal(result.away.games,12)});

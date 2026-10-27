@@ -1,0 +1,66 @@
+/* Offline fixture: mocks ESPN scoreboard, ESPN roster and The Odds API. */
+const FIXTURE_TIME = new Date(Date.now()+2*86400000).toISOString();
+const gameStart=()=>FIXTURE_TIME;
+const scoreboard=(league)=>{
+ const opponents={
+  'basketball/nba':['Chicago Bulls','Boston Celtics'],
+  'football/nfl':['Chicago Bears','Green Bay Packers'],
+  'baseball/mlb':['Chicago Cubs','Chicago White Sox'],
+  'hockey/nhl':['Chicago Blackhawks','Boston Bruins']
+ };
+ const [home,away]=opponents[league];
+ return {events:[
+  {date:gameStart(),status:{type:{state:'pre',completed:false}},competitions:[{date:gameStart(),competitors:[{homeAway:'home',team:{displayName:home}},{homeAway:'away',team:{displayName:away}}]}]},
+  {date:new Date(Date.now()-86400000).toISOString(),status:{type:{state:'post',completed:true}},competitions:[{competitors:[{homeAway:'home',team:{displayName:home}},{homeAway:'away',team:{displayName:away}}]}]}
+ ]};
+};
+globalThis.fetch=async(url,options={})=>{
+ const target=new URL(String(url));
+ if(target.hostname==='www.realtimesportsapi.com'){
+   const authorized=options.headers?.Authorization==='Bearer rtsp_live.abc+231==';
+   if(target.pathname.endsWith('/sports'))return authorized?Response.json({success:true,data:[{slug:'football'}],meta:{rateLimit:{limit:125,remaining:124}}}):Response.json({error:'unauthorized'},{status:401});
+   return Response.json({error:'not available in test fixture'},{status:404});
+ }
+ if(target.hostname==='site.web.api.espn.com'){
+  const sport=target.pathname.includes('football/nfl')?'NFL':target.pathname.includes('baseball/mlb')?'MLB':target.pathname.includes('hockey/nhl')?'NHL':'NBA';
+  const y=Number(target.searchParams.get('season')||'2027');
+  const dates=y===2027?['2026-10-25','2026-10-23']:['2026-04-11','2026-04-09'];
+  const events={};dates.forEach((d,i)=>{events[String(y*100+i)]={eventId:String(y*100+i),gameDate:d,opponent:{abbreviation:i?'BOS':'NYK'},atVs:i?'@':'vs',gameResult:'W'};});
+  const categories={
+   NBA:[{displayName:'general',labels:['MIN','FG','3PT','REB','AST','BLK','STL','TO','PTS'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['30','8-15','3-8',String(7+i),'6','1','1','2',String(26+i)]}))}],
+   NFL:[{displayName:'passing',labels:['YDS','TD','CMP/ATT'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:[String(240+i),'2','22-30']}))},{displayName:'rushing',labels:['YDS'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['24']}))}],
+   MLB:[{displayName:'batting',labels:['H','TB','RBI'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['2','3','1']}))},{displayName:'pitching',labels:['SO','H'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['9','4']}))}],
+   NHL:[{displayName:'skating',labels:['G','A','SOG','PTS'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['1','2','4','3']}))},{displayName:'goaltending',labels:['SV'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['29']}))}]
+  };
+  return Response.json({events,seasonTypes:[{id:'2',categories:categories[sport]}]});
+ }
+ if(target.hostname==='site.api.espn.com'){
+  const parts=target.pathname;
+  const names={'basketball/nba':{id:'4',displayName:'Chicago Bulls',abbreviation:'CHI'},'football/nfl':{id:'3',displayName:'Chicago Bears',abbreviation:'CHI'},'baseball/mlb':{id:'16',displayName:'Chicago Cubs',abbreviation:'CHC'},'hockey/nhl':{id:'4',displayName:'Chicago Blackhawks',abbreviation:'CHI'}};
+  const league=Object.keys(names).find(k=>parts.includes('/'+k+'/'));
+  if(!league)return new Response('{}',{status:404});
+  if(parts.endsWith('/scoreboard')){
+   const date=target.searchParams.get('dates')||'';
+   // Replicate the September 2026 ESPN breaking change: date *ranges* return HTTP 400.
+   if(date.includes('-'))return Response.json({code:400,message:'Failed to get events endpoint.'},{status:400});
+   // Exercise the supported single-day fallback for NFL specifically.
+   if(league==='football/nfl'&&/^\d{6}$/.test(date))return Response.json({code:400,message:'Monthly query not accepted.'},{status:400});
+   const kickoff=FIXTURE_TIME.slice(0,10).replaceAll('-','');
+   const requested=date.length===6?kickoff.startsWith(date):date===kickoff;
+   return Response.json(requested?scoreboard(league):{events:[]});
+  }
+  if(parts.endsWith('/teams'))return Response.json({sports:[{leagues:[{teams:[{team:names[league]}]}]}]});
+  if(parts.endsWith('/roster'))return Response.json({athletes:[{items:[{id:'123456',displayName:'Example Athlete',position:{abbreviation:'PG'}},{id:'654321',displayName:'Second Athlete',position:{abbreviation:'SG'}}]}]});
+  return new Response('{}',{status:404});
+ }
+ if(target.hostname!=='api.the-odds-api.com')throw Error('Unexpected external destination');
+ if(target.searchParams.get('apiKey')!=='test_1234567890123456')return Response.json({message:'Bad API key'},{status:401});
+ const h={'Content-Type':'application/json','x-requests-remaining':'490'};
+ if(target.pathname==='/v4/sports/')return new Response(JSON.stringify([{key:'basketball_nba',active:true}]),{status:200,headers:h});
+ if(target.pathname==='/v4/sports/basketball_nba/events')return new Response(JSON.stringify([
+  {id:'exampleevent123456',home_team:'Chicago Bulls',away_team:'Boston Celtics',commence_time:gameStart()},
+  {id:'bogusevent123456',home_team:'Chicago Bulls',away_team:'Los Angeles Lakers',commence_time:gameStart()}
+ ]),{status:200,headers:h});
+ if(target.pathname.includes('/odds'))return new Response(JSON.stringify({id:'exampleevent123456',home_team:'Chicago Bulls',away_team:'Boston Celtics',bookmakers:[{key:'book1',title:'Example Book',markets:[{key:'player_rebounds_assists',outcomes:[{name:'Over',description:'Example Player',point:12.5,price:-115},{name:'Under',description:'Example Player',point:12.5,price:-105}]}]}]}),{status:200,headers:h});
+ return new Response('{}',{status:404});
+};

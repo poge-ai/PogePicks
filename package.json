@@ -1,0 +1,16 @@
+{
+  "name": "pogepicks-starter",
+  "version": "1.7.10",
+  "description": "PogePicks v1.7.10: source reliability, per-stat game-log coverage, disk caching and safer provider sync.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/*.test.mjs",
+    "launch": "node tools/launch.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "private": true
+}

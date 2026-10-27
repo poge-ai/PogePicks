@@ -1,0 +1,31 @@
+/** PogePicks v1.7.10 — cumulative updates since 1.6.7. */
+export const VERSION='1.7.10';
+export const CHANGES=[
+ 'v1.7.10 · Realtime Sports API: verify credentials directly against the documented sports endpoint, distinguish 401/403/429/network problems and accept opaque tokens containing punctuation.',
+ 'v1.7.10 · Schedule verification now checks each future date individually to avoid missing matchups from incomplete month responses; outdated games are removed from the cached list.',
+ 'v1.7.10 · Player Data Center displays the last recorded completed game separately from the time data was fetched; odds event refresh bypasses the old cache, with shorter quote caching.',
+ 'v1.7.9 · Polish: a quick-jump selector and live research context bar make the current league, player, prop, target and data source visible at a glance.',
+ 'v1.7.9 · Polish: configurable 0.5, 1 or 5 point adjustment steps for the target-line buttons, saved locally; repaired L40 preference restoration and source labeling in copied research summaries.',
+ 'v1.7.9 · Polish: sportsbook quote age labels, an optional stale-price filter, and a transparent summary of fresh/aging/stale/unknown provider timestamps — without additional API requests.',
+ 'v1.7.8 · NEW Settings & Colors section: five selectable background palettes, custom HEX accent picker, live preview, local persistence and one-click reset. Appearance never changes player stats or uses API credits.',
+ 'v1.7.7 · Source-quality audit rejects invalid, future, same-day-unverified or mismatched records; per-stat game coverage and last-game date appear in Data Center.',
+ 'v1.7.7 · Optional authenticated provider now has an on-disk cache with safe offline fallback, 30-minute normal TTL and limited retry cooldown after authentication/rate-limit failures.',
+ 'v1.7.7 · Simultaneous duplicate athlete syncs are combined to avoid unnecessary API calls; force refresh and data-report copying improved.',
+ 'v1.7.6 · Renamed StatEdge to PogePicks in the website, server, launcher, and release downloads.',
+ 'v1.7.6 · Optional authenticated Realtime Sports API integration for player game logs across NBA, NFL, MLB and NHL, with source-aware fallback to existing public feeds.',
+ 'v1.7.6 · Dedicated, locally saved data-provider key form; no scraping of realsports.io or unofficial access to its private APIs.',
+ 'v1.7.6 · In-app product roadmap focused on data integrity, lineup/matchup context, time-split model validation, and price comparisons.',
+ 'v1.6.8 · Historical matchup comparison: player performance against a selected opponent, overall baseline, sample size and home/away context.',
+ 'v1.6.9 · Recency-weighted historical stat projections, middle-50% observed range and manual usage scenario multiplier (clearly not calibrated probabilities).',
+ 'v1.7.0 · Best available sportsbook odds table with exact matching on player, prop, line and Over/Under side; best American odds and implied break-even probability.',
+ 'v1.7.1 · Rank the providers per exact line, show percentage-point improvement versus the worst available price, inspect same-book no-vig market estimates and source timestamps.',
+ 'v1.7.2 · Filter odds by side, search and sort best-price results, expand bookmaker rankings, copy summaries and export full CSV rankings without spending new API credits.',
+ 'v1.7.3 · Simplified Probability Research with a source-aware research summary, understandable hit counts and uncertainty ranges, a plain-language backtest score, and explanations for each section.',
+ 'v1.7.4 · Automatic NFL, MLB and NHL player game-log importing where the ESPN service exposes compatible season data; research summaries and projections now operate on those real logs.',
+ 'v1.7.4 · MAJOR QoL: comparison workspace for three historical research snapshots, and clear data source / coverage / refresh center.',
+ 'v1.7.4 · MINOR QoL: jump to probability research, reset matchup/location/scenario filters, and last-checked local timestamps.',
+ 'v1.7.5 · Auto-sync game logs with NBA Stats API, nflverse, MLB Stats API, and NHL Web API; ESPN remains the automatic fallback when a primary provider is blocked or unavailable.',
+ 'v1.7.5 · Added last-40-game history, actual source name and freshness labels, clearer errors, and made CSV import an optional backup rather than the normal setup.',
+ 'No fake betting edges: historical baselines and price comparison are different concepts. Live data availability still depends on provider coverage and your plan.',
+ 'All previous roster, schedule, player game-log, custom bookmaker/Polymarket selection, watchlist and CSV fallback features remain.'
+];
