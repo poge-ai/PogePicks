@@ -1,4 +1,26 @@
-# PogePicks v1.8.0 — Team scores & head-to-head
+# PogePicks v1.9.0 — Focused workspaces & NBA combo builder
+
+Close the previous server, extract the v1.9.0 project to a new folder, copy your private `.env` if you use optional keys, and run `start-windows.bat` on Windows or `npm start` from the folder. Confirm **v1.9.0**. Node LTS is recommended; no packages or frontend build are needed.
+
+## A calmer workspace
+
+The sidebar and workspace dropdown now show one task at a time: overview, player/team analysis, team scores, deeper research, odds, saved research, settings, CSV import and roadmap. Switching views preserves selections and loaded data. Browser Back/Forward and section links still work. Optional player-provider setup lives in **Settings & connections**; source audits and detailed explanations can be expanded when needed.
+
+## Build an NBA combo
+
+1. Open **Combo builder**, then **+ Add play**, or prepare a supported NBA line from the analyzer or Team scores & H2H.
+2. Enter a player/team, market, side, line and actual American odds. Add a game/date label to identify the intended game. Prices must be at least +100 or at most −100; no price is invented for research selections.
+3. Alternatively, load NBA prices in **Live odds explorer** and use **+ Over/Under to combo** or **+ Combo** in the best-price table. The selected quote retains its event, book and update time.
+4. Add at least two different plays (up to ten). Repeated same-player/team markets for the same or an unverified game are rejected, including duplicate sides or alternate lines. Different NBA markets and games can be combined.
+5. Enter a hypothetical USD stake. The builder displays combined American/decimal prices, price-implied break-even, total return including stake, and net profit excluding stake. Edit a leg's price, remove a play, clear the combo or copy a summary. Price edits become manual prices rather than retaining a provider quote label.
+
+The combo saves in this browser, without keys or an account. The pilot accepts NBA plays only, while its shared play format is ready for later league expansion. Manual entry works without an API key. Existing analysis and team research still support all four leagues.
+
+**Calculation limits:** combined decimal price is the product of the entered single-play decimal prices. This is a theoretical price calculation, not a book's parlay quote or a calibrated win probability. Same-game/related selections may be repriced or rejected. Mixed-book prices may not be available together at one book. The builder flags these limitations and stale/unknown quote times. Historical hit rates never determine the leg prices or a combo win probability.
+
+Run `npm test` for the automated suite. Browser validation uses simulated provider responses; live provider access and real sportsbook combo pricing have not been certified.
+
+## Previous release: v1.8.0 — Team scores & head-to-head
 
 ## Start v1.8.0
 

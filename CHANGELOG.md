@@ -1,3 +1,12 @@
+## v1.9.0 — Focused workspaces & NBA combos (October 27, 2026)
+
+- Replaced the single stacked page with focused workspaces, a task-based overview, persistent navigation, mobile workspace switching and browser history support. Research inputs and results survive navigation.
+- Moved optional player-provider settings into Settings & connections, folded detailed audits/explanations, and increased spacing and readability. Team score tables use the available width.
+- Added an NBA combo builder with manual entry, analyzer/team-research preparation and direct single-quote imports from NBA odds cards or best-price tables.
+- Added American/decimal price arithmetic, hypothetical stake, stake-inclusive return, profit, editable/removable plays, copying and browser-local persistence. No historical hit rates are used as prices or joint forecasts.
+- Added NBA scope validation, a ten-play limit, duplicate-market protection, and notices for same-game/related plays, unknown game identities, mixed books and stale/unknown quotes.
+- Quoted odds retain source metadata; edited prices become manual. Quote imports from a response for an obsolete sport/event selection are discarded.
+
 ## v1.8.0 — Team scores & head-to-head (October 27, 2026)
 
 - Added completed team-score history for NBA/NFL/MLB/NHL, using ESPN team schedules with identity matching, final-state checks, validated scores and two seasons of regular-season/playoff coverage.

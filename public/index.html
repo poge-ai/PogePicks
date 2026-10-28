@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark" />
   <meta name="description" content="PogePicks: player and team research, historical hit rates, sample-size-aware estimates, and optional real sportsbook odds." />
-  <title>PogePicks v1.8.0 — Sports research dashboard</title>
+  <title>PogePicks v1.9.0 — Sports research dashboard</title>
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/workspace.css" />
   <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -19,14 +20,13 @@
     <div class="nav-heading">WORKSPACE</div>
     <nav class="side-nav" aria-label="Main navigation">
       <a href="#dashboard" class="active"><span class="nav-icon">▦</span> Overview <span class="nav-end">↗</span></a>
-      <a href="#analyzer"><span class="nav-icon">◉</span> Prop analyzer</a>
-      <a href="#game-log"><span class="nav-icon">▥</span> Game log</a>
+      <a href="#analyzer"><span class="nav-icon">◉</span> Player analysis</a>
       <a href="#team-research"><span class="nav-icon">⇄</span> Team scores &amp; H2H</a>
       <a href="#odds"><span class="nav-icon">◈</span> Live odds explorer</a>
-      <a href="#research"><span class="nav-icon">◎</span> Probabilities & backtest</a>
-      <a href="#compare"><span class="nav-icon">≍</span> Compare</a>
-      <a href="#watchlist"><span class="nav-icon">☆</span> Watchlist</a>
-      <a href="#settings"><span class="nav-icon">⚙</span> Settings &amp; colors</a>
+      <a href="#research"><span class="nav-icon">◎</span> Deeper research</a>
+      <a href="#combo"><span class="nav-icon">＋</span> Combo builder <span class="nav-combo-count" data-combo-count>0</span></a>
+      <a href="#compare"><span class="nav-icon">☆</span> Saved research</a>
+      <a href="#settings"><span class="nav-icon">⚙</span> Settings &amp; connections</a>
       <a href="#roadmap"><span class="nav-icon">◇</span> Roadmap</a>
       <a href="#import"><span class="nav-icon">⇧</span> Optional CSV backup</a>
       <button type="button" data-show-release class="nav-release"><span class="nav-icon">✦</span> What’s New</button>
@@ -34,24 +34,31 @@
     <div class="side-bottom">
       <div class="mini-feature"><span class="mini-feature-icon">✦</span><div><strong>Built for research</strong><p>Check the numbers behind a line, not just the headline.</p></div></div>
       <div class="side-divider"></div>
-      <div class="sidebar-version"><span class="dot dot-good"></span> <span id="sidebar-version">v1.8.0 · local starter</span></div>
+      <div class="sidebar-version"><span class="dot dot-good"></span> <span id="sidebar-version">v1.9.0 · local starter</span></div>
     </div>
   </aside>
 
   <main id="dashboard" class="content">
     <header class="topbar">
-      <div class="breadcrumb"><span id="top-version" class="version-tag">v1.8.0</span> WORKSPACE <span>/</span> <b>ANALYTICS DASHBOARD</b></div>
-      <div class="top-actions"><label class="jump-label" for="jump-section">JUMP TO</label><select id="jump-section" aria-label="Jump to PogePicks section"><option value="">Navigate…</option><option value="dashboard">Overview</option><option value="analyzer">Prop analyzer</option><option value="game-log">Game logs</option><option value="team-research">Team scores &amp; head-to-head</option><option value="research">Probability research</option><option value="compare">Compare analyses</option><option value="watchlist">Watchlist</option><option value="odds">Sportsbook odds</option><option value="settings">Settings & colors</option><option value="roadmap">Roadmap</option></select><a class="subtle-btn settings-shortcut" href="#settings" aria-label="Open appearance settings">⚙ Customize</a><button type="button" data-show-release class="subtle-btn update-trigger">What’s New</button><span id="data-badge" class="status-pill status-demo"><span class="dot dot-warn"></span> DEMO DATA</span><span id="api-badge" class="status-pill"><span class="dot"></span> Checking API</span></div>
+      <div class="breadcrumb"><span id="top-version" class="version-tag">v1.9.0</span> <b>SPORTS RESEARCH WORKSPACE</b></div>
+      <div class="top-actions"><label class="jump-label" for="jump-section">JUMP TO</label><select id="jump-section" aria-label="Jump to PogePicks section"><option value="">Navigate…</option><option value="dashboard">Overview</option><option value="analyzer">Player analysis</option><option value="combo">NBA combo builder</option><option value="game-log">Game logs</option><option value="team-research">Team scores &amp; head-to-head</option><option value="research">Probability research</option><option value="compare">Compare analyses</option><option value="watchlist">Watchlist</option><option value="odds">Sportsbook odds</option><option value="settings">Settings & colors</option><option value="roadmap">Roadmap</option></select><a class="subtle-btn settings-shortcut" href="#settings" aria-label="Open appearance settings">⚙ Customize</a><button type="button" data-show-release class="subtle-btn update-trigger">What’s New</button><span data-workspace="analysis research" hidden id="data-badge" class="status-pill status-demo"><span class="dot dot-warn"></span> DEMO DATA</span><span id="api-badge" class="status-pill"><span class="dot"></span> Checking API</span></div>
     </header>
 
-    <section class="hero">
-      <div class="eyebrow"><span class="eyebrow-line"></span> THE RESEARCH DESK</div>
-      <div class="hero-row"><div><h1>Find the signal <span>in the stats.</span></h1><p>Find real franchises and team rosters, test a sample line, and explore sportsbook prices. Player game logs load automatically from league-specific public data sources where available, without uploading files. CSV is an optional backup.</p></div><div class="hero-emblem" aria-hidden="true"><svg viewBox="0 0 170 95" fill="none"><path d="M3 80h164M3 53h164M3 26h164" stroke="#26374e" stroke-dasharray="4 5"/><path d="M5 72 28 61 48 68 73 37 92 47l24-29 20 8 29-23" stroke="#55e4b5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 72 28 61 48 68 73 37 92 47l24-29 20 8 29-23V95H5Z" fill="url(#g)"/><defs><linearGradient id="g" x1="80" y1="5" x2="80" y2="95"><stop stop-color="#55e4b5" stop-opacity=".22"/><stop offset="1" stop-color="#55e4b5" stop-opacity="0"/></linearGradient></defs></svg></div></div>
+    <div class="workspace-heading"><div><span class="eyebrow">POGEPICKS / YOUR WORKSPACE</span><h1 id="workspace-title" tabindex="-1">Your research desk</h1><p id="workspace-description">Choose one task and keep your research in view.</p></div><a href="#combo" class="workspace-combo-link">NBA combo <span data-combo-count>0</span></a></div>
+    <div class="sportsbar" data-workspace="overview analysis teams research odds"><span class="sports-label">CHOOSE YOUR LEAGUE</span><div id="sport-tabs" class="sport-tabs" role="group" aria-label="Sport league"><button type="button" data-sport="NBA" class="sport-tab selected">🏀 &nbsp; NBA</button><button type="button" data-sport="NFL" class="sport-tab">🏈 &nbsp; NFL</button><button type="button" data-sport="MLB" class="sport-tab">⚾ &nbsp; MLB</button><button type="button" data-sport="NHL" class="sport-tab">🏒 &nbsp; NHL</button></div></div>
+    <section class="workspace-page overview-page" data-workspace="overview">
+      <p class="overview-intro">A calmer place to research a line, compare prices, and put your NBA plays together. Pick a workspace to get started.</p>
+      <div class="overview-grid">
+        <a href="#analyzer" class="overview-card"><span class="overview-card-icon">◉</span><span class="eyebrow">01 / RESEARCH</span><h2>Analyze a play</h2><p>Choose a player or team, review game history, and explore a target line.</p><span class="overview-link">Open analysis →</span></a>
+        <a href="#team-research" class="overview-card"><span class="overview-card-icon">⇄</span><span class="eyebrow">02 / MATCHUPS</span><h2>Compare teams</h2><p>Recent scores, scoring averages and head-to-head meetings in one view.</p><span class="overview-link">Open team research →</span></a>
+        <a href="#combo" class="overview-card overview-card-featured"><span class="overview-card-icon">＋</span><span class="eyebrow">NEW / NBA PILOT</span><h2>Build a combo</h2><p>Add NBA plays and explore combined odds, stake and potential returns.</p><span class="overview-link">Open combo builder <span data-combo-count>0</span> →</span></a>
+        <a href="#odds" class="overview-card"><span class="overview-card-icon">◈</span><span class="eyebrow">03 / COMPARE PRICES</span><h2>Explore odds</h2><p>Compare single-play sportsbook prices and send NBA quotes to your combo.</p><span class="overview-link">Open odds explorer →</span></a>
+      </div>
+      <div class="overview-note"><strong>Your tools stay connected.</strong><p>Selections and research remain in place when you switch workspaces. NBA combos save in this browser; keys stay on your local server.</p><a href="#settings">Settings &amp; connections →</a></div>
     </section>
+    <div class="focus-strip" data-workspace="analysis research" hidden aria-live="polite"><span class="focus-icon">◎</span><div><strong id="focus-title">Current research selection</strong><small id="focus-detail">Select a player or team to view game results.</small></div><a href="#analyzer" class="focus-link">Adjust line</a><a href="#research" class="focus-link">Research</a></div>
 
-    <div class="focus-strip" aria-live="polite"><span class="focus-icon">◎</span><div><strong id="focus-title">Current research selection</strong><small id="focus-detail">Select a player or team to view game results.</small></div><a href="#analyzer" class="focus-link">Adjust line</a><a href="#research" class="focus-link">Research</a></div>
-    <div class="sportsbar"><span class="sports-label">CHOOSE YOUR LEAGUE</span><div id="sport-tabs" class="sport-tabs" role="group" aria-label="Sport league"><button type="button" data-sport="NBA" class="sport-tab selected">🏀 &nbsp; NBA</button><button type="button" data-sport="NFL" class="sport-tab">🏈 &nbsp; NFL</button><button type="button" data-sport="MLB" class="sport-tab">⚾ &nbsp; MLB</button><button type="button" data-sport="NHL" class="sport-tab">🏒 &nbsp; NHL</button></div></div>
-
+    <div class="workspace-page" data-workspace="analysis" hidden>
     <section id="analyzer" class="section-head"><div><div class="eyebrow">01 / PERFORMANCE ANALYSIS</div><h2>Prop analyzer</h2><p>Choose a player, a stat and a line. The chart shows how often that result occurred in earlier games, not the probability of the next game.</p></div><div class="section-aside">Source: <strong id="current-source">Simulated examples (not real game results)</strong></div></section>
 
     <article class="panel live-log-bar" aria-label="Automatic game logs">
@@ -60,13 +67,7 @@
       </div>
       <div class="live-log-actions"><label for="split-select">LOCATION</label><select id="split-select" aria-label="Home away filter"><option value="all">All games</option><option value="home">Home</option><option value="away">Away</option></select><button id="refresh-player-logs" type="button" class="action-btn outline">Sync latest logs</button></div>
     </article>
-    <article class="panel provider-setup" id="data-provider-settings">
-      <div><span class="eyebrow">OPTIONAL DATA SOURCE · ALL FOUR LEAGUES</span><h3>Connect Realtime Sports API</h3>
-      <p class="summary-inline">An authorized additional data feed for game logs. <strong>This is not Real Sports (realsports.io).</strong> Free league feeds stay available without a key. Real Sports doesn't offer a verified public API for this project.</p>
-      <p class="summary-inline">Your key stays in your local <code>.env</code> file. PogePicks tries this provider first, then falls back to its existing league sources. Its free-tier requests are rate-limited; only sync when needed.</p></div>
-      <form id="realtime-key-form" class="provider-key-form"><label for="realtime-key-input">Realtime Sports API key</label><div class="provider-key-controls"><input type="password" id="realtime-key-input" autocomplete="off" placeholder="Paste your key (optional)" maxlength="512" spellcheck="false"/><button class="action-btn" type="submit">Save &amp; verify</button><button id="realtime-key-test" class="action-btn outline" type="button">Test connection</button><button id="realtime-key-clear" class="action-btn outline" type="button">Remove</button></div>
-      <p id="realtime-key-status" role="status" aria-live="polite">Checking local setup…</p><p id="realtime-test-detail" class="summary-inline" role="status">This verifies authentication separately from player game-log coverage. A valid Odds API or Real Sports account key does not work here.</p><small><a href="https://www.realtimesportsapi.com/" target="_blank" rel="noopener noreferrer">Get your developer API key</a> · <a href="https://realsports.io/" target="_blank" rel="noopener noreferrer">Visit Real Sports for manual research</a></small></form>
-    </article>
+    <details class="workspace-details"><summary>Data source &amp; coverage</summary>
     <article class="panel source-center" id="source-center"><div><span class="eyebrow">LIVE DATA CENTER</span><h3>Know what data you are viewing</h3><p class="summary-inline">Real data and simulated examples are always labeled separately. PogePicks identifies the actual data provider and never labels simulated examples as real. CSV upload is optional.</p></div><div class="source-center-meta"><strong id="source-center-status">SIMULATED EXAMPLE</strong><span id="source-center-coverage">No verified player log</span><small id="source-center-refresh">Select an athlete to fetch stats</small></div><button id="source-center-refresh-btn" class="action-btn outline" type="button">Sync selected athlete</button>
       <div class="data-health" aria-label="Data coverage details">
         <div class="health-title"><div><strong>Data quality &amp; stat coverage</strong><p>Counts below use verified completed-game records. A missing stat is not treated as zero. Coverage is NOT prediction accuracy.</p></div><button id="copy-data-report" class="action-btn outline" type="button">Copy data report</button></div>
@@ -74,6 +75,7 @@
         <div id="source-health-stats" class="health-stats"></div>
         <small id="source-health-footnote">Game coverage varies by season, position and data provider.</small>
       </div></article>
+    </details>
     <section class="analysis-grid">
       <div class="left-content">
         <div class="metric-grid" aria-live="polite">
@@ -90,7 +92,7 @@
       </div>
       <article class="panel builder-panel">
         <div class="builder-title"><div class="builder-icon">≋</div><div><h3>Build your analysis</h3><p>Custom criteria &amp; game windows</p></div></div>
-        <div class="form-group"><label for="mode-select">ANALYZE</label><div id="mode-switch" class="segmented"><button data-mode="player" class="selected" type="button">Player</button><button data-mode="team" type="button">Team</button></div></div>
+        <div class="form-group"><span id="mode-select-label" class="control-label">ANALYZE</span><div id="mode-switch" class="segmented" role="group" aria-labelledby="mode-select-label"><button data-mode="player" class="selected" type="button">Player</button><button data-mode="team" type="button">Team</button></div></div>
         <div id="catalog-summary" class="catalog-summary"><span id="catalog-count">NBA · 30 official teams</span><span>Real team names · roster data loaded by team</span></div>
         <div class="form-group" id="team-filter" hidden><label for="team-select">FILTER PLAYERS BY TEAM</label><select id="team-select"></select><div class="roster-line"><span id="roster-status" role="status" aria-live="polite">Choose a team to load its roster.</span><button id="refresh-roster" type="button" class="subtle-btn">Refresh</button></div></div>
         <div class="form-group"><label for="entity-search">FIND A TEAM OR PLAYER <span class="search-hint">(press /)</span></label><div class="search-row"><input id="entity-search" type="search" placeholder="Type a name to filter…" autocomplete="off" aria-describedby="entity-search-help" /><button id="clear-entity-search" type="button" class="action-btn outline" aria-label="Clear team or player search">Clear</button></div><small id="entity-search-help" class="helper-text">Filter the dropdown below; your current selection stays active until you choose another.</small></div>
@@ -101,7 +103,8 @@
         <div class="form-group"><label>BET DIRECTION</label><div id="direction-switch" class="segmented"><button type="button" data-direction="over" class="selected">↑ Over</button><button type="button" data-direction="under">↓ Under</button></div></div>
         <div class="form-group"><label>GAME WINDOW</label><div id="window-switch" class="segmented segmented-four"><button type="button" data-window="5">L5</button><button type="button" data-window="10" class="selected">L10</button><button type="button" data-window="20">L20</button><button type="button" data-window="40">L40</button><button type="button" data-window="all">All available</button></div></div>
         <div class="analysis-actions"><button id="copy-analysis" type="button" class="action-btn outline">Copy summary</button><button id="reset-analysis" type="button" class="action-btn outline">Reset filters</button></div><p id="analysis-action-result" class="helper-text" role="status" aria-live="polite"></p>
-        <div class="builder-note"><span>✦</span> <div><strong>How this estimate works</strong><p id="estimate-explainer">We use a simple Beta(2,2) prior to smooth the observed hit rate. This is not a calibrated game prediction.</p></div></div>
+        <button id="analysis-combo-prepare" type="button" class="action-btn analysis-combo-button">Prepare NBA combo play →</button><p id="analysis-combo-note" class="helper-text">Choose a supported NBA line, then enter its current odds in the builder.</p>
+        <details class="workspace-details"><summary>About historical estimates</summary><div class="builder-note"><span>✦</span> <div><strong>How this estimate works</strong><p id="estimate-explainer">We use a simple Beta(2,2) prior to smooth the observed hit rate. This is not a calibrated game prediction.</p></div></div></details>
       </article>
     </section>
 
@@ -110,6 +113,39 @@
       <article class="panel insights-panel"><div class="panel-top"><div><h3>Quick insights</h3><p>How consistent are the past results? A wider spread means more volatility.</p></div><span class="lightning">✳</span></div><div class="insight-line"><span>Highest result</span><strong id="insight-high">–</strong></div><div class="insight-line"><span>Lowest result</span><strong id="insight-low">–</strong></div><div class="insight-line"><span>Median result</span><strong id="insight-med">–</strong></div><div class="insight-line"><span>Standard deviation</span><strong id="insight-std">–</strong></div><div class="insight-line"><span>Current streak</span><strong id="insight-streak">–</strong></div><div class="insight-callout">A strong recent hit rate can still come from a small sample. Compare sample size, variance, injuries, and matchup context before drawing conclusions.</div></article>
     </section>
 
+    </div>
+    <div class="workspace-page" data-workspace="combo" hidden>
+      <section id="combo" class="combo-workspace" aria-label="NBA combo builder">
+        <div class="combo-intro"><span class="quiet-badge">NBA PILOT</span><p>Add plays from the analyzer, team research or odds explorer, or enter them below. Your combo stays here as you move between workspaces.</p></div>
+        <div class="combo-layout">
+          <div class="combo-main">
+            <article class="panel combo-ticket"><div class="combo-panel-head"><div><span class="eyebrow">YOUR SELECTIONS</span><h2>Combo plays <span id="combo-leg-count">0 / 10 plays</span></h2></div><div class="combo-ticket-actions"><a href="#combo-add" class="subtle-btn">+ Add play</a><button type="button" id="combo-clear" class="subtle-btn" disabled>Clear all</button></div></div><div id="combo-legs"></div><p id="combo-feedback" role="status" aria-live="polite"></p></article>
+            <article id="combo-add" class="panel combo-entry"><div class="combo-panel-head"><div><span class="eyebrow">ADD A PLAY</span><h2>Enter an NBA line</h2></div><a href="#odds" class="subtle-btn">Browse odds →</a></div>
+              <form id="combo-form" class="combo-form">
+                <div class="form-group"><label for="combo-participant">Player / team / matchup</label><input id="combo-participant" type="text" required maxlength="120" placeholder="Player or team name" /></div>
+                <div class="form-group"><label for="combo-market">Market</label><select id="combo-market"></select></div>
+                <div class="form-group" id="combo-side-group"><label for="combo-side">Side</label><select id="combo-side"><option value="over">Over</option><option value="under">Under</option></select></div>
+                <div class="form-group" id="combo-line-group"><label id="combo-line-label" for="combo-line">Target line</label><input id="combo-line" type="number" min="0" max="10000" step="0.5" required placeholder="e.g. 24.5" /></div>
+                <div class="form-group"><label for="combo-price">American odds</label><input id="combo-price" type="text" inputmode="decimal" required maxlength="12" placeholder="e.g. −110 or +150" /></div>
+                <div class="form-group"><label for="combo-event">Game / date <span class="optional-label">optional</span></label><input id="combo-event" type="text" maxlength="160" placeholder="Matchup and game date" /></div>
+                <div class="combo-form-footer"><small>Enter an actual price from a sportsbook. The builder never turns a historical hit rate into odds.</small><button type="submit" class="action-btn">+ Add to combo</button></div>
+              </form><p id="combo-form-feedback" class="helper-text"></p>
+            </article>
+          </div>
+          <aside class="panel combo-summary" aria-label="Combined odds and potential returns">
+            <span class="eyebrow">PRICE CALCULATOR</span><h2>Your combo, priced out</h2><p class="combo-summary-caption">Theoretical single-price multiplication</p>
+            <div class="combo-price-pair"><div><span>American odds</span><strong id="combo-american">—</strong></div><div><span>Decimal odds</span><strong id="combo-decimal">—</strong></div></div>
+            <p id="combo-price-implied" class="helper-text"></p>
+            <label for="combo-stake">Hypothetical stake (USD)</label><div class="combo-stake-wrap"><span>$</span><input id="combo-stake" type="number" min="0" max="1000000" step="0.01" value="10" inputmode="decimal" /></div>
+            <div class="combo-money"><div><span>Potential total return</span><strong id="combo-return">—</strong></div><div><span>Potential profit</span><strong id="combo-profit">—</strong></div></div>
+            <p id="combo-calculation-status" class="helper-text" role="status" aria-live="polite"></p><ul id="combo-warnings" class="combo-warnings" hidden></ul>
+            <p class="combo-assumption">This multiplies the entered single-play odds. Same-game or related plays can be repriced, and prices from different books may not form one ticket. This is not a sportsbook combo quote or a prediction of winning.</p>
+            <button type="button" id="combo-copy" class="action-btn outline" disabled>Copy combo summary</button><p id="combo-storage-note" class="helper-text">Saved in this browser only. No account or API key required for manual plays.</p>
+          </aside>
+        </div>
+      </section>
+    </div>
+    <div class="workspace-page" data-workspace="teams" hidden>
     <section id="team-research" class="section-head with-line"><div><div class="eyebrow">TEAM MATCHUP RESEARCH · <span id="team-history-league">NBA</span></div><h2>Team scores &amp; head-to-head</h2><p>Compare both teams’ recent scoring, points allowed and previous meetings. Change the league using the tabs above. Scores load from completed games without an API key.</p></div></section>
     <article class="panel team-history-panel">
       <div class="team-history-controls">
@@ -122,13 +158,16 @@
         <div class="form-group"><label id="team-history-line-label" for="team-history-line">COMBINED GAME LINE (POINTS)</label><input id="team-history-line" type="number" min="0" step="0.5" value="224.5" inputmode="decimal" /></div>
       </div>
       <div class="team-history-actions"><button id="team-history-load" type="button" class="action-btn">Load team scores</button><button id="team-history-refresh" type="button" class="action-btn outline" disabled>Refresh scores</button><span id="team-history-status" class="helper-text" role="status" aria-live="polite">Choose two teams to load completed scores.</span></div>
+      <div id="team-combo-actions" class="team-combo-actions"><label for="team-combo-side">Use this NBA line</label><select id="team-combo-side"><option value="over">Over</option><option value="under">Under</option></select><button id="team-combo-prepare" type="button" class="action-btn outline">Prepare combo play →</button><small>You’ll enter the current odds and confirm the game.</small></div>
       <p id="team-history-filter-note" class="helper-text"></p>
       <div class="team-history-grid"><div id="team-history-summary-a" class="team-score-card"></div><div id="team-history-summary-b" class="team-score-card"></div></div>
-      <div class="team-history-grid"><div id="team-history-table-a" class="team-score-scroll" tabindex="0" role="region" aria-label="Selected team recent scores"></div><div id="team-history-table-b" class="team-score-scroll" tabindex="0" role="region" aria-label="Opponent recent scores"></div></div>
+      <div class="team-history-grid team-history-tables"><div id="team-history-table-a" class="team-score-scroll" tabindex="0" role="region" aria-label="Selected team recent scores"></div><div id="team-history-table-b" class="team-score-scroll" tabindex="0" role="region" aria-label="Opponent recent scores"></div></div>
       <div class="team-history-h2h"><h3>Head-to-head history</h3><p id="team-history-h2h-note" class="helper-text"></p><div id="team-history-h2h-summary" class="team-score-card"></div><div id="team-history-h2h-table" class="team-score-scroll" tabindex="0" role="region" aria-label="Head-to-head completed scores"></div></div>
       <details class="team-history-provenance"><summary>Score sources &amp; coverage</summary><div id="team-history-sources" class="helper-text"></div></details>
       <p class="research-disclaimer">Your entered line is applied to past final scores; these are not historical sportsbook closing lines. Pushes are excluded from Over/Under percentages. Final scores can include overtime, extra innings or a shootout deciding goal; check your market’s settlement rules. Two-season samples, especially head-to-head meetings, may be small or incomplete. These comparisons provide context, not a calibrated next-game prediction or a guaranteed edge.</p>
     </article>
+    </div>
+    <div class="workspace-page" data-workspace="research" hidden>
     <section id="research" class="section-head with-line"><div><div class="eyebrow">02 / EXPLAINED IN PLAIN ENGLISH</div><h2>Probability research &amp; validation</h2><p>Three questions: How often did this happen? How uncertain is that number? How did a simple estimate perform on later games?</p></div></section>
     <article class="panel model-panel">
       <div class="research-takeaway" role="status" aria-live="polite" aria-atomic="true"><span>YOUR RESEARCH SUMMARY</span><strong id="research-verdict">Waiting for real game logs</strong><p id="research-summary">Choose an NBA, NFL, MLB, or NHL player with real game logs and a target line to see what the evidence actually says.</p><small>Past hit rates and test results do not establish the chance of the next bet winning.</small></div>
@@ -161,10 +200,14 @@
       <div class="research-buttons"><button class="action-btn outline" id="download-backtest" disabled type="button">Download backtest CSV</button></div>
       <p class="research-disclaimer">How to use this section: start with the number of decided games, read the uncertainty range, then check whether the backtest has enough games. A historical percentage alone cannot establish a profitable betting opportunity. The experimental model keeps the same line through past games and does not include injury, minutes, pace or opponent adjustments.</p>
     </article>
+    </div>
+    <div class="workspace-page" data-workspace="saved" hidden>
     <section id="compare" class="section-head with-line"><div><div class="eyebrow">RESEARCH WORKSPACE</div><h2>Compare analyses</h2><p>Save up to three player/stat snapshots side by side. Results are historical and include source labels; comparisons do not imply betting recommendations.</p></div></section>
     <article class="panel comparison-panel"><div class="compare-actions"><button type="button" id="add-to-compare" class="action-btn">+ Add current analysis</button><button type="button" id="clear-comparison" class="action-btn outline">Clear comparison</button><button type="button" id="jump-to-research" class="action-btn outline">Read probability research ↓</button></div><p id="compare-feedback" class="helper-text" role="status">Choose a player with historical logs to compare.</p><div id="compare-items"></div></article>
     <section id="watchlist" class="section-head with-line"><div><div class="eyebrow">03 / RESEARCH WORKFLOW</div><h2>My watchlist</h2><p>Save props you want to revisit. This is a personal research checklist, not a record of recommended or placed bets; saved only in this browser.</p></div></section>
     <article class="panel watchlist-panel"><div class="watchlist-head"><button id="watch-current" type="button" class="action-btn">☆ Save selected prop</button><span id="watchlist-state" class="helper-text" aria-live="polite">Not synced between browsers</span></div><div id="watchlist-items"></div></article>
+    </div>
+    <div class="workspace-page" data-workspace="odds" hidden>
     <section id="odds" class="section-head with-line"><div><div class="eyebrow">04 / SPORTSBOOK DATA</div><h2>Live odds explorer <span class="tiny-live">LIVE WHEN CONNECTED</span></h2><p>Compare how much different providers pay for the same prop and line. “Break-even” describes the payout you would need to overcome, not the athlete’s chance of hitting.</p></div></section>
     <article class="panel odds-panel">
       <div class="key-setup" id="key-setup">
@@ -199,9 +242,13 @@
       </div>
     </article>
 
+    </div>
+    <div class="workspace-page" data-workspace="import" hidden>
     <section id="import" class="section-head with-line"><div><div class="eyebrow">05 / FALLBACK DATA IMPORT</div><h2>CSV fallback</h2><p>Automatic player logs are attempted in all four leagues. Use Team scores &amp; H2H for automatic team scores. Import CSV for additional team metrics or provider outages.</p></div></section>
     <section class="import-grid"><article class="panel import-card"><div class="import-icon">⇧</div><h3>Optional backup: Import a CSV</h3><p>No CSV is required for automatic player analysis when a public provider is online. Use this for additional team metrics, missing stats, or outages. Automatic team scores have their own Team scores &amp; H2H section. Multiple sports and metrics are supported. NBA/NHL combo stats are calculated from same-game rows when all component metrics are present.</p><input type="file" id="csv-file" accept=".csv,text/csv" class="file-hidden"/><div class="import-actions"><button type="button" id="upload-btn" class="action-btn">Choose CSV file</button><button type="button" id="reset-btn" class="action-btn outline">Reset to demo</button></div><div id="import-result" class="import-result">No file imported yet</div></article><article class="panel guide-card"><div class="guide-head"><h3>Optional CSV format</h3><button type="button" id="sample-csv-btn" class="subtle-btn">Download example ↓</button></div><div class="code-sample"><span>sport,type,name,team,opponent,date,stat,value</span><br>NBA,player,Example Player,CHI,BOS,2026-10-25,points,27<br>NBA,player,Example Player,CHI,NYK,2026-10-23,points,22<br>NBA,team,Chicago Team,CHI,BOS,2026-10-25,points,113</div><p><strong>Accepted sports:</strong> NBA, NFL, MLB, NHL. <strong>Type:</strong> player or team. Date format: YYYY-MM-DD. Values must be numeric. No real data is included by default.</p></article></section>
 
+    </div>
+    <div class="workspace-page" data-workspace="settings" hidden>
     <section id="settings" class="section-head with-line"><div><div class="eyebrow">YOUR WORKSPACE · CUSTOM APPEARANCE</div><h2>Settings &amp; colors</h2><p>Make PogePicks your own. Colors apply immediately and are saved only in this browser; changing your theme does not affect odds or player data.</p></div></section>
     <article class="panel appearance-panel" aria-label="Appearance settings">
       <div class="appearance-intro"><div><h3>Personalize your dashboard</h3><p>Select a background palette and any accent color. Your changes preview immediately and persist after restarting the website.</p></div><span class="quiet-badge">LOCAL SETTINGS · NO API CREDITS</span></div>
@@ -212,23 +259,35 @@
       </div>
       <p id="theme-status" class="helper-text" role="status" aria-live="polite">Your appearance preferences stay in this browser.</p>
     </article>
+    <details class="workspace-details"><summary>Optional player data provider</summary>
+    <article class="panel provider-setup" id="data-provider-settings">
+      <div><span class="eyebrow">OPTIONAL DATA SOURCE · ALL FOUR LEAGUES</span><h3>Connect Realtime Sports API</h3>
+      <p class="summary-inline">An authorized additional data feed for game logs. <strong>This is not Real Sports (realsports.io).</strong> Free league feeds stay available without a key. Real Sports doesn't offer a verified public API for this project.</p>
+      <p class="summary-inline">Your key stays in your local <code>.env</code> file. PogePicks tries this provider first, then falls back to its existing league sources. Its free-tier requests are rate-limited; only sync when needed.</p></div>
+      <form id="realtime-key-form" class="provider-key-form"><label for="realtime-key-input">Realtime Sports API key</label><div class="provider-key-controls"><input type="password" id="realtime-key-input" autocomplete="off" placeholder="Paste your key (optional)" maxlength="512" spellcheck="false"/><button class="action-btn" type="submit">Save &amp; verify</button><button id="realtime-key-test" class="action-btn outline" type="button">Test connection</button><button id="realtime-key-clear" class="action-btn outline" type="button">Remove</button></div>
+      <p id="realtime-key-status" role="status" aria-live="polite">Checking local setup…</p><p id="realtime-test-detail" class="summary-inline" role="status">This verifies authentication separately from player game-log coverage. A valid Odds API or Real Sports account key does not work here.</p><small><a href="https://www.realtimesportsapi.com/" target="_blank" rel="noopener noreferrer">Get your developer API key</a> · <a href="https://realsports.io/" target="_blank" rel="noopener noreferrer">Visit Real Sports for manual research</a></small></form>
+    </article>
+    </details>
+    </div>
+    <div class="workspace-page" data-workspace="roadmap" hidden>
     <section id="roadmap" class="section-head with-line"><div><div class="eyebrow">PRODUCT ROADMAP · DATA FIRST</div><h2>PogePicks development roadmap</h2><p>Each update is measured by coverage, reliability, clarity, and real-world model testing—not by claims of guaranteed winning bets.</p></div></section>
     <div class="roadmap-grid">
       <article class="panel roadmap-card"><span class="roadmap-stage">DONE · v1.7.6</span><h3>1. Reliable game logs</h3><p>Authorized provider integration and league fallbacks, without invented results.</p><small>Goal: verified athlete, dates, opponents and complete regular-season game rows.</small></article>
-      <article class="panel roadmap-card"><span class="roadmap-stage">NOW · v1.8.0</span><h3>2. Data coverage dashboard</h3><p>Display per-stat coverage, last completed game, rejected rows, source refresh state and reliable cache fallback; team score history is now available in Team scores &amp; H2H.</p><small>Goal: users can tell when research is insufficient or stale.</small></article>
-      <article class="panel roadmap-card"><span class="roadmap-stage">NEW · v1.8.0</span><h3>3. Team scores &amp; head-to-head</h3><p>Recent final scores for both teams, scored/allowed averages, prior meetings and user-line Over/Under comparisons.</p><small>Further pace, lineup and availability modeling remains planned; these are historical summaries.</small></article>
-      <article class="panel roadmap-card"><span class="roadmap-stage">PLANNED · v1.8.1</span><h3>4. Calibrated forecasts</h3><p>Time-based validation, confidence ranges, seasonal holdouts, Brier score and calibration charts by league.</p><small>Goal: a predicted 60% group actually hits near 60% over enough games.</small></article>
-      <article class="panel roadmap-card"><span class="roadmap-stage">PLANNED · v1.8.2</span><h3>5. Price & market intelligence</h3><p>Accurate best-line offers, no-vig prices, historical line moves, stale-quote warnings and sportsbook market mapping.</p><small>Goal: compare truly identical props, lines and settlement definitions.</small></article>
-      <article class="panel roadmap-card"><span class="roadmap-stage">LATER · v1.9.0</span><h3>6. Responsible research hub</h3><p>Track picks and forecast errors, explain model limits, and offer voluntary budget and exposure tools. No auto-betting.</p><small>Goal: an auditable decision aid, not an assurance of profits.</small></article>
+      <article class="panel roadmap-card"><span class="roadmap-stage">NOW · v1.9.0</span><h3>2. Data coverage dashboard</h3><p>Display per-stat coverage, last completed game, rejected rows, source refresh state and reliable cache fallback; team score history is now available in Team scores &amp; H2H.</p><small>Goal: users can tell when research is insufficient or stale.</small></article>
+      <article class="panel roadmap-card"><span class="roadmap-stage">NEW · v1.9.0</span><h3>3. Team scores &amp; head-to-head</h3><p>Recent final scores for both teams, scored/allowed averages, prior meetings and user-line Over/Under comparisons.</p><small>Further pace, lineup and availability modeling remains planned; these are historical summaries.</small></article>
+      <article class="panel roadmap-card"><span class="roadmap-stage">FUTURE / VALIDATION</span><h3>4. Calibrated forecasts</h3><p>Time-based validation, confidence ranges, seasonal holdouts, Brier score and calibration charts by league.</p><small>Goal: a predicted 60% group actually hits near 60% over enough games.</small></article>
+      <article class="panel roadmap-card"><span class="roadmap-stage">FUTURE / PRICE HISTORY</span><h3>5. Price & market intelligence</h3><p>Accurate best-line offers, no-vig prices, historical line moves, stale-quote warnings and sportsbook market mapping.</p><small>Goal: compare truly identical props, lines and settlement definitions.</small></article>
+      <article class="panel roadmap-card"><span class="roadmap-stage">FUTURE / RESEARCH HISTORY</span><h3>6. Responsible research hub</h3><p>Track picks and forecast errors, explain model limits, and offer voluntary budget and exposure tools. No auto-betting.</p><small>Goal: an auditable decision aid, not an assurance of profits.</small></article>
     </div>
-        <footer><div>© 2026 PogePicks <span id="footer-version">v1.8.0</span> <span>·</span> Independent research dashboard</div><div>Illustrative data is not real performance. Historical rates and smoothed estimates are not guarantees.</div></footer>
+    </div>
+        <footer><div>© 2026 PogePicks <span id="footer-version">v1.9.0</span> <span>·</span> Independent research dashboard</div><div>Illustrative data is not real performance. Historical rates and smoothed estimates are not guarantees.</div></footer>
   </main>
 </div>
 <dialog id="release-dialog" class="release-dialog" aria-labelledby="release-title">
-  <div class="release-head"><div class="release-kicker">POGEPICKS / RELEASE NOTES</div><span class="release-pill" id="release-version">v1.8.0</span></div>
+  <div class="release-head"><div class="release-kicker">POGEPICKS / RELEASE NOTES</div><span class="release-pill" id="release-version">v1.9.0</span></div>
   <h2 id="release-title">What’s New in PogePicks</h2>
   <p class="release-date" id="release-date">October 27, 2026</p>
-  <p class="release-intro">New in v1.8.0: compare recent team scores, scoring averages and head-to-head history, then apply your own team-score or combined-game line to past results. NBA, NFL, MLB and NHL are supported without an API key.</p>
+  <p class="release-intro">New in v1.9.0: focused workspaces, a calmer layout, and an NBA combo builder for actual single-play odds, combined prices and hypothetical returns.</p>
   <ul class="release-list" id="release-changes"></ul>
   <div class="release-foot"><span>PogePicks remains a local research tool; live odds and optional premium data require separate API keys.</span><button class="action-btn" type="button" id="release-dismiss">Go to dashboard</button></div>
 </dialog>
