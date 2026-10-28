@@ -25,3 +25,12 @@ The local API is `GET /api/tools` and JSON `POST /api/tools`. Mutations reject r
 | v1.10.3 | Scheduling, comparison integration, import preview and partial-fill refinements |
 | v1.10.4 | Strict rules, visibility guards, history exploration, corrections and multiple profiles |
 | v1.10.5 | Cooldowns, expiry, concentration limits, reconciliation and portable backups |
+
+## v1.10.3 refinements
+
+- Opt into automatic polling while the page stays open. Arming with the checkbox off keeps checks manual. Each scheduled tick uses the same server budget/interval lock. A reload does not resume automatic polling. Rearm a triggered alert explicitly to notify again.
+- Price comparisons use recorded rule signatures (period, overtime, push and void policy). Different recorded signatures and unreviewed groups stay separate. A group with unreviewed rules is explicitly price-only; source review remains the user’s responsibility.
+- Exposure groups can be selected individually and show each group’s overlapping share of total hypothetical open stake.
+- Preview/validate a historical file before importing. Re-imports with the same source reference and origin merge exact duplicate observations instead of inflating the dataset.
+- Simulate partial fills with explicit USD fill size. Integer cents enforce remaining-stake limits; repeated fill IDs return the original receipt, and reused IDs with changed values are rejected. Settlement closes any unfilled remainder.
+- Profile comparison ranks fee-adjusted decimal payouts within exact contracts. Commissions apply only to single-winning profit; actual exchanges may charge differently across a net market position.

@@ -302,7 +302,7 @@ async function handleTools(req,res){
   else if(command.type==='budget.poll'){
    const health=await diagnostic();if(!health.verified)return json(res,503,{error:health.message});result=await priceAlerts.poll(command.payload?.sessionId);
   }else if(command.type==='alert.check')result=await priceAlerts.check(command.payload?.context);
-  else if(/^(profile|rule|alert|history|paper)\.(save|delete|import|preview|queue|fill|cancel|settle)$/.test(command.type||''))result=(await toolsStore.command(command)).result;
+  else if(/^(profile|rule|alert|history|paper)\.(save|delete|import|preview|queue|fill|cancel|settle|rearm)$/.test(command.type||''))result=(await toolsStore.command(command)).result;
   else return json(res,400,{error:'Unsupported research-tools command.'});
   return json(res,200,{result,state:await toolsStore.read(),alerts:await priceAlerts.status()});
  }catch(error){return json(res,error instanceof SyntaxError?400:error.status||500,{error:error instanceof SyntaxError?'Invalid JSON.':error.status?error.message:'Research tools could not be saved.'});}

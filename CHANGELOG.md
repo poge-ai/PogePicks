@@ -1,3 +1,8 @@
+## v1.10.3 — Research Tools series (October 28, 2026)
+
+- Added browser-active scheduled alert polling and rearming, rule-aware comparison groups, exposure grouping controls, import previews and merge protection, partial paper fills and fee-adjusted book comparison.
+- All six tools retain their first-release workflows, with private per-user persistence across release folders and additional regression coverage.
+
 ## v1.10.2 — Research Tools series (October 28, 2026)
 
 - Six working Research Tools foundations: sportsbook preferences and assumed commissions, source-referenced settlement rules, exact-price alerts, hypothetical exposure mapping, historical CSV imports and a paper-order ledger.

@@ -536,6 +536,7 @@ function renderOddsView(){
  if(!latestOdds)return;
  const engine=marketOffers(workbench.filterQuotes(latestOdds.outcomes),{freshOnly:$('hide-stale').checked});
  allComparisons=engine.offers;
+ text('tools-comparison-note',workbench.state.rules.length?'Recorded settlement-rule groups are kept separate. Unreviewed groups remain price-only comparisons.':'Unreviewed settlement terms: price-only comparison. Add reviewed policies in Research tools.');
  const q=quoteSummary(engine.allQuotes.map(best=>({best})));
  text('freshness-summary',`${q.recent} recent · ${q.aging} aging · ${q.stale} stale · ${q.unknown} unknown. ${engine.excluded} quotes excluded before ranking; ${engine.rejected+(latestOdds.rejected||0)} invalid/ambiguous records rejected. No-vig requires complete same-book prices with known times ≤20 minutes old.`);
  text('best-odds-summary',`${allComparisons.length} exact selection/line contracts · ${$('hide-stale').checked?'known, non-stale timestamps only':'all snapshots, including potentially unavailable old prices'}. Different lines and 2-way/3-way results stay separate.`);
@@ -562,7 +563,7 @@ function renderBestOdds(){
   button.setAttribute('aria-expanded',String(open.has(item.key)));cell.append(button,node('small','quote-status',item.best.updatedAt?localStart(item.best.updatedAt):'Time unknown'));tr.append(cell);
   const detail=node('tr','ranking-row');detail.dataset.offerKey=item.key;detail.hidden=!open.has(item.key);
   const td=node('td');td.colSpan=9;
-  td.append(node('p','helper-text',`${item.participant} · ${selectionLabel(item)} · ${item.settlement}. Fair prices use proportional margin removal, not a winning forecast.`));
+  td.append(node('p','helper-text',`${item.participant} · ${selectionLabel(item)} · ${item.best.termsLabel||item.settlement}. Fair prices use proportional margin removal, not a winning forecast.`));
   const table=node('table','ranked-table'),head=node('tr');
   for(const value of ['Book','Price','Break-even','Fair (no-vig)','Book margin','Updated'])head.append(node('th','',value));table.append(head);
   for(const quote of item.ranking){
@@ -584,7 +585,7 @@ function renderPriceCards(rows){
   const card=node('article','price-shopping-card quote-'+item.best.age.status),head=node('div','price-shopping-head'),identity=node('div'),price=node('strong','shopping-price',usPrice(item.best.price));
   identity.append(node('small','',`#${index+1} · ${marketLabel(state.sport,item.market)}`),node('h4','',item.participant));head.append(identity,price);card.append(head,node('p','selection-chip '+item.side,selectionLabel(item)));
   const books=node('div','book-price-chips');for(const q of item.ranking.slice(0,5))books.append(node('span',q===item.best?'best-book':'',`${q.bookmaker} ${usPrice(q.price)}`));card.append(books);
-  const meta=node('div','price-shopping-meta');meta.append(node('span','',`${item.providers} ${item.providers===1?'book':'books'} · ${item.best.age.status}`),node('strong','',item.advantage==null?'One quote':`${percentagePoints(item.advantage)} price gap`));card.append(meta,node('small','snapshot-source',`Best quote: ${item.best.updatedAt?localStart(item.best.updatedAt):'unknown time'} · ${item.settlement}`));
+  const meta=node('div','price-shopping-meta');meta.append(node('span','',`${item.providers} ${item.providers===1?'book':'books'} · ${item.best.age.status}`),node('strong','',item.advantage==null?'One quote':`${percentagePoints(item.advantage)} price gap`));card.append(meta,node('small','snapshot-source',`Best quote: ${item.best.updatedAt?localStart(item.best.updatedAt):'unknown time'} · ${item.best.termsLabel||item.settlement}`));
   if(['stale','unknown'].includes(item.best.age.status))card.append(node('small','quote-warning',`${item.best.age.label} · snapshot availability unverified`));
   const detail=node('details','shopping-details');detail.append(node('summary','','All quotes & fair price'));detail.append(node('p','helper-text',item.noVigConsensus==null?'No synchronized complete same-book market available for a fair price.':`Proportional no-vig consensus: ${usPrice(Math.round(item.noVigPrice))} (${(100*item.noVigConsensus).toFixed(1)}%), ${item.noVigBooks} books. This is market pricing, not a forecast.`));
   for(const q of item.ranking)detail.append(node('p','helper-text',`${q.bookmaker} · ${usPrice(q.price)} · ${q.age.status} · ${q.updatedAt?localStart(q.updatedAt):'unknown time'}`));card.append(detail);
@@ -592,7 +593,7 @@ function renderPriceCards(rows){
  }
  if(!rows.length)box.append(node('p','helper-text','No eligible prices match these filters.'));
 }
-function comboQuoteAllowed(quote){return latestOdds?.sport==='NBA'&&(quote.market!=='h2h'||quote.settlement==='h2h:2-way');}
+function comboQuoteAllowed(quote){return latestOdds?.sport==='NBA'&&(quote.market!=='h2h'||(quote.providerSettlement||quote.settlement)==='h2h:2-way');}
 function displayOdds(){
  const search=$('odds-player-search').value,sort=$('odds-sort').value;
  const rows=filterBestOdds([...allComparisons],{search,side:sort==='over'||sort==='under'?sort:'both',sort:sort==='over'||sort==='under'?'price':'player'});
@@ -602,7 +603,7 @@ function displayOdds(){
   const card=node('article','odds-card');
   card.append(node('h4','',offer.participant),node('p','odds-line',`${marketLabel(state.sport,offer.market)} · ${selectionLabel(offer)}`));
   card.append(node('strong','market-best-price',usPrice(offer.best.price)),node('p','helper-text',`${offer.best.bookmaker} · ${offer.best.age.label} · ${offer.providers} returned books`));
-  if(offer.market==='h2h')card.append(node('p','helper-text',offer.settlement==='h2h:3-way'?'Three-way result · Draw included':'Two-way moneyline · verify tie/overtime rules'));
+  if(offer.market==='h2h')card.append(node('p','helper-text',(offer.best.providerSettlement||offer.settlement)==='h2h:3-way'?'Three-way result · Draw included':'Two-way moneyline · verify tie/overtime rules'));
   if(offer.noVigConsensus!==null)card.append(node('p','helper-text',`No-vig fair price ${usPrice(Math.round(offer.noVigPrice))} · ${(100*offer.noVigConsensus).toFixed(1)}% market estimate (${offer.noVigBooks} complete books).`));
   if(offer.bestLineAtPrice)card.append(node('p','market-line-badge',`Best threshold among returned lines priced ${usPrice(offer.best.price)}`));
   const metric=MARKET_TO_STAT[offer.market],history=metric&&state.rows.find(r=>r.sport===state.sport&&r.type==='player'&&r.stat===metric&&r.name.toLowerCase()===offer.participant.toLowerCase());

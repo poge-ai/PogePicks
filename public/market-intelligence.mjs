@@ -9,7 +9,7 @@ export function marketOffers(outcomes,{freshOnly=true,now=Date.now()}={}){
     if(!validPrice(raw.price)||!raw.participant||!raw.bookmakerKey||!['over','under','win','spread'].includes(raw.side)||
       raw.side==='win'&&(raw.market!=='h2h'||raw.point!==null)||raw.side==='spread'&&raw.market!=='spreads'||
       raw.side!=='win'&&(!Number.isFinite(raw.point)||Math.abs(raw.point)>=10000)||['over','under'].includes(raw.side)&&raw.point<0){rejected++;continue;}
-    const quote={...raw,implied:impliedProbability(raw.price),age:quoteAge(raw.updatedAt,now)};
+    const quote={...raw,bookmaker:typeof raw.bookmaker==='string'&&raw.bookmaker?raw.bookmaker:raw.bookmakerKey,implied:impliedProbability(raw.price),age:quoteAge(raw.updatedAt,now)};
     const key=quoteContract(quote)+':'+raw.bookmakerKey;
     const previous=all.get(key),time=Date.parse(raw.updatedAt)||0,old=Date.parse(previous?.updatedAt)||0;
     if(!previous||time>old){all.set(key,quote);ambiguous.delete(key);}

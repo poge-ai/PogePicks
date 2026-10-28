@@ -66,3 +66,32 @@ test('scheduled alert checks are serialized, interval-limited, budgeted and paus
   const restarted=createPriceAlerts({store,resolveContext:()=>context,fetchQuotes:async()=>{calls++;}});assert.equal((await restarted.status()).active,false);assert.equal((await restarted.status()).budget.used,2);
  }finally{await fs.rm(dir,{recursive:true,force:true});}
 });
+
+test('recorded settlement signatures separate unlike books and group matching recorded terms',async()=>{
+ const {ruleTerms}=await import('../public/workbench.mjs');const {marketOffers}=await import('../public/market-intelligence.mjs');
+ const quotes=[{...quote,bookmakerKey:'one'},{...quote,bookmakerKey:'two'}];
+ const base={sport:'NBA',market:'h2h',settlement:'h2h:2-way',period:'full_game',overtime:'included',push:'refund',voids:'Postponed void'};
+ assert.equal(marketOffers(ruleTerms(quotes,[]),{now:Date.parse(now)}).offers.length,1);
+ assert.equal(marketOffers(ruleTerms(quotes,[{...base,bookmakerKey:'one'},{...base,bookmakerKey:'two',overtime:'excluded'}]),{now:Date.parse(now)}).offers.length,2);
+ assert.equal(marketOffers(ruleTerms(quotes,[{...base,bookmakerKey:'one'},{...base,bookmakerKey:'two'}]),{now:Date.parse(now)}).offers.length,1);
+});
+test('net payout comparison ranks assumed fee-adjusted prices within exact contracts',async()=>{
+ const {feeComparisons}=await import('../public/workbench.mjs');const rows=feeComparisons([{...quote,updatedAt:new Date().toISOString(),bookmakerKey:'fee'},{...quote,updatedAt:new Date().toISOString(),bookmakerKey:'free',price:115}],{books:[],fees:{fee:30}});
+ assert.equal(rows[0].bookmakerKey,'free');assert.equal(rows[0].netRank,1);assert.equal(rows[1].net.commission,30);
+});
+test('repeated imports from the same provenance merge without increasing observation counts',()=>{
+ const payload={id:'first',csv:historyCsv([quote]),source:'Licensed export',rights:true};let state=command(emptyWorkbench(),'history.import',payload).state;
+ const repeated=command(state,'history.import',{...payload,id:'second'});assert.equal(repeated.result.addedRows,0);assert.equal(repeated.state.imports.length,1);assert.equal(repeated.state.imports[0].rows.length,1);
+});
+test('partial fills use integer cents, reject overfills and replay fill IDs idempotently',()=>{
+ let state=command(emptyWorkbench(),'paper.preview',{clientId:'partial',quote,stake:10}).state;state=command(state,'paper.queue',{id:'partial'}).state;
+ const first={id:'partial',fillId:'first',quote,fillStake:3.33};state=command(state,'paper.fill',first).state;assert.equal(state.paper[0].status,'partial');assert.equal(exposureMap({orders:state.paper}).totalCents,1000);
+ state=command(state,'paper.fill',first).state;assert.equal(state.paper[0].fills.length,1);
+ assert.throws(()=>command(state,'paper.fill',{...first,fillStake:3.34}),/reused/);
+ assert.throws(()=>command(state,'paper.fill',{id:'partial',fillId:'second',quote,fillStake:7}),/remaining/);
+ state=command(state,'paper.fill',{id:'partial',fillId:'second',quote:{...quote,price:130},fillStake:6.67}).state;assert.equal(state.paper[0].status,'filled');
+ state=command(state,'paper.settle',{id:'partial',outcome:'win'}).state;assert.equal(state.paper[0].settlement.returnCents,2267);
+});
+test('explicit rearming permits another notification while ordinary checks remain deduplicated',()=>{
+ let state=command(emptyWorkbench(),'alert.save',{id:'a',quote,minimumPrice:100}).state;state=command(state,'alert.observe',{quotes:[quote]}).state;state=command(state,'alert.rearm',{id:'a'}).state;state=command(state,'alert.observe',{quotes:[quote]}).state;assert.equal(state.notifications.length,2);
+});
