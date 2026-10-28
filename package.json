@@ -1,7 +1,7 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.9.1",
-  "description": "PogePicks v1.9.1: moneylines, totals, exact-contract price intelligence, no-vig prices and observed line movement.",
+  "version": "1.10.0",
+  "description": "PogePicks: research studio, saved lines, guided research, line shopping and persistent private API settings.",
   "type": "module",
   "scripts": {
     "start": "node server.js",

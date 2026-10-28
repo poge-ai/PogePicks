@@ -1,7 +1,7 @@
 /** PogePicks appearance settings — local only, no external requests. */
 export const THEME_KEY='pogepicks_appearance_v178';
 export const PALETTES={
- midnight:{label:'Midnight',bg:'#090e18',side:'#0b1020',panel:'#111b2b',border:'#263447',accent:'#5be5b4'},
+ midnight:{label:'Midnight',bg:'#0c0d10',side:'#101114',panel:'#191a20',border:'#2b2d35',accent:'#c4a1fb'},
  ocean:{label:'Deep Ocean',bg:'#071925',side:'#081d2b',panel:'#102d3d',border:'#285166',accent:'#6ed9f2'},
  violet:{label:'Royal Violet',bg:'#150e25',side:'#17112b',panel:'#251b39',border:'#44365b',accent:'#c5a1fb'},
  forest:{label:'Forest',bg:'#091911',side:'#0b2018',panel:'#14291f',border:'#315443',accent:'#92e5a5'},

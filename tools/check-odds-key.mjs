@@ -1,19 +1,15 @@
 /** Validate a The Odds API (the-odds-api.com) v4 key without spending quota credits.
- *  Uses the /v4/sports endpoint; does not print the key or persist credentials.
+ *  Uses the /v4/sports endpoint; never prints the key. Legacy .env credentials migrate to private shared settings.
  */
-import fs from 'node:fs/promises';
+import {createUserConfig} from '../lib/user-config.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const env = await fs.readFile(path.join(root, '.env'), 'utf8').catch(() => '');
-let key = process.env.ODDS_API_KEY?.trim() || '';
-for (const line of env.split(/\r?\n/)) {
-  const match = /^\s*ODDS_API_KEY\s*=\s*(.*?)\s*$/.exec(line);
-  if (match && !key) key = match[1].replace(/^['"]|['"]$/g, '').trim();
-}
+const config=await createUserConfig({root});
+const key=config.keys.ODDS_API_KEY;
 if (!key || key === 'PASTE_YOUR_API_KEY_HERE' || /your[_ -]?(api[_ -]?)?key/i.test(key)) {
-  console.error('No API key found. Open the .env file beside server.js and fill in ODDS_API_KEY=...');
+  console.error('No API key found. Launch PogePicks and use Connect API Key in the odds workspace.');
   process.exitCode = 1;
 } else {
   const url = new URL('https://api.the-odds-api.com/v4/sports/');
