@@ -1,6 +1,6 @@
 # Automated betting: feasibility assessment for PogePicks
 
-Status: research and design only, prepared with v1.9.1. There is no order-placement endpoint, stored sportsbook login or real-money automation in this release.
+Status: the six-tool series through v1.10.5 now includes bounded price alerts and a persistent paper-execution lab with partial fills, corrections, duplicate protection and reconciliation. See [Research Tools](RESEARCH_TOOLS.md). There is no real order-placement endpoint, stored sportsbook login or real-money automation. The provider assessment below was prepared with v1.9.1; live execution access has not been verified.
 
 ## What the available evidence establishes
 
@@ -25,4 +25,4 @@ Implement provider-specific handling for exchange commission, partial fills, voi
 
 ## Recommendation
 
-Build the paper-execution lab and price alerts first. The present research estimates and theoretical combo prices do not establish a validated positive betting edge. Licensed API access and an explicitly authorized execution task would be prerequisites for a later real-money integration.
+Use the implemented paper lab and bounded alerts to test the research workflow first. Simulated fills do not demonstrate real liquidity or acceptance. The present research estimates and theoretical combo prices do not establish a validated positive betting edge. Licensed API access and an explicitly authorized execution task would be prerequisites for a later real-money integration.

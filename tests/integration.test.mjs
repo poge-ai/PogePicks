@@ -45,7 +45,7 @@ test('current release server serves valid ES modules, team history and safe in-a
     assert.match(page,/id="team-research"/);
     assert.equal((await fetch(base+'/team-view.mjs')).status,200);
     assert.equal((await fetch(base+'/team-research.mjs')).status,200);
-    for(const name of ['workspace.css','workspace.mjs','combo.mjs','combo-view.mjs','markets.mjs','market-intelligence.mjs','market-history-view.mjs','market.css','studio.css','workbench.css','workbench.mjs','workbench-view.mjs','imported-history-view.mjs','polish.css','research-studio.mjs','studio-view.mjs'])assert.equal((await fetch(base+'/'+name)).status,200);
+    for(const name of ['workspace.css','workspace.mjs','combo.mjs','combo-view.mjs','markets.mjs','market-intelligence.mjs','market-history-view.mjs','market.css','studio.css','workbench.css','workbench.mjs','workbench-audit.mjs','workbench-view.mjs','imported-history-view.mjs','polish.css','research-studio.mjs','studio-view.mjs'])assert.equal((await fetch(base+'/'+name)).status,200);
     assert.match(page,/id="combo-form"/);
     assert.match(page,/data-workspace="combo"/);
     assert.deepEqual(status.teamCounts,{NBA:30,NFL:32,MLB:30,NHL:32});

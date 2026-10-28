@@ -13,7 +13,7 @@ The six roadmap initiatives share a local Research Tools workspace. Use the side
 
 ## Storage and privacy
 
-Settings, imported datasets and paper receipts persist in `research-tools.json` beside the private per-user credentials file. No credentials are stored in this research file. Atomic mode-0600 writes and serialized mutations protect ordinary concurrent updates. A malformed file is not silently replaced. Browser-local board cards and NBA combos retain their existing storage scope.
+Settings, imported datasets and paper receipts persist in `research-tools.json` beside the private per-user credentials file. No credentials are stored in this research file. Atomic mode-0600 writes and filesystem-locked mutations protect ordinary concurrent updates, including two server instances sharing a folder. Prefer running one server per private folder. A malformed file is not silently replaced. Browser-local board cards and NBA combos retain their existing storage scope.
 
 The local API is `GET /api/tools` and JSON `POST /api/tools`. Mutations reject remote origins. Alerts use server-side budgets, interval checks and an in-flight lock; arming never itself fetches paid odds. A server restart always leaves monitoring paused.
 
@@ -43,3 +43,22 @@ The local API is `GET /api/tools` and JSON `POST /api/tools`. Mutations reject r
 - Historical filters select provenance, event, book and market. Source-specific charts keep actual dots and gaps over 30 minutes unconnected, and do not mix imports with local observations. Conflicting same-source book/contract/timestamp prices reject the import.
 - Cancel the unfilled remainder of a partial paper order without deleting its fills. Corrections require a reason and retain prior settlements; displayed returns derive from the current settlement, without adding payouts twice.
 - Save up to five profiles and activate them independently. Apply an active profile to request controls explicitly; it changes the selected region/books without fetching prices. Requests support up to ten known custom book IDs; broader/unknown lists retain regional requests plus display filtering. Paper previews retain the fee assumptions captured at creation.
+
+## v1.10.5 reliability and recovery
+
+- Alerts support **Once until rearmed** and **Fresh threshold crossings**. After the first match, another crossing needs a later timestamped nonmatching quote followed by a matching quote, and obeys a configurable 0–86,400-second cooldown. Repeated provider timestamps and missing/old observations do not create new crossings. Monitoring remains opt-in, pregame and subject to the persisted shared interval/budget.
+- Choose a review lifetime of 1–365 days for settlement policies. Expired, incomplete and future-dated reviews do not qualify in strict mode. Mark a policy reviewed only after checking its cited source. Fee assumptions remain separate from settlement terms: a missing commission is **unknown**, not a ranked zero-fee offer. Enter `book_id=0` explicitly when a zero-fee scenario is intended.
+- Set an advisory hypothetical open-stake limit and a maximum known-group share in the exposure panel. Warnings describe overlapping concentration; they do not block orders, invent a stake for research cards or calculate correlation. Unknown team mappings are not claimed as known concentration groups.
+- CSV exports retain source reference, origin kind and import identity, with original provenance preserved when reimported under a new declared source. Only the ten basic columns listed above are required for an import. Backfill means importing an authorized historical file; no paid historical API adapter runs automatically.
+- The paper lab accepts whole cents only. Fills retain quote timestamps/source type, reject stale/mismatched/worse prices and reject live pregame quotes after the recorded event start. An unchanged retry after a lost preview/fill response reuses its operation ID. Changing the simulated size or quote creates a new operation. Reconciliation checks fill totals, status and current settlement math; correcting a result replaces derived returns without counting old payouts again. Exported ledger CSV uses one monetary summary per order.
+- Paper fees are hypothetical supplied commissions on single-winning profit. Missing fees are displayed as an unspecified scenario. Manual/imported quotes do not establish real liquidity or acceptance, and reconciliation is an internal consistency check rather than provider confirmation.
+
+## Back up and restore
+
+1. Open **Research-tools backup & recovery** below the six tool panels and select **Download research backup**. The JSON includes all six tools and their audit records, not credentials, local observed-price cache, browser-local board cards or NBA combos.
+2. To restore, choose that JSON file, select **Preview backup**, review the counts and explicitly check the replacement confirmation. Every new preview clears the previous confirmation. Validation alone changes no stored research.
+3. Select **Replace research data from backup**. This replaces the six-tool workspace, pauses monitoring, preserves the current request counter/interval and writes a recovery copy of the previous workspace. Server-side validation rejects malformed/tampered receipt arithmetic before replacement.
+
+The five newest recovery files stay beside `research-tools.json` under names like `research-tools-recovery-…json`. They use the same importable backup format. **Backup & clear closed paper records** downloads a backup and also creates a server-side recovery copy before removing settled or closed-unfilled records; unresolved filled positions remain. Preserve the download in a private location.
+
+The research file and backups are limited to 20 MB. Additional limits include five profiles, ten historical datasets/10,000 observations total, 2,000 rows/1.5 MB per CSV, 200 paper orders and 200 fills per order. Export and remove old records when needed. A damaged research file is preserved; close the server and copy that file aside before recovering. Never put private storage under `public/` or commit it to GitHub.

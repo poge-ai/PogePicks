@@ -70,13 +70,13 @@ test('scheduled alert checks are serialized, interval-limited, budgeted and paus
 test('recorded settlement signatures separate unlike books and group matching recorded terms',async()=>{
  const {ruleTerms}=await import('../public/workbench.mjs');const {marketOffers}=await import('../public/market-intelligence.mjs');
  const quotes=[{...quote,bookmakerKey:'one'},{...quote,bookmakerKey:'two'}];
- const base={sport:'NBA',market:'h2h',settlement:'h2h:2-way',period:'full_game',overtime:'included',push:'refund',voids:'Postponed void'};
- assert.equal(marketOffers(ruleTerms(quotes,[]),{now:Date.parse(now)}).offers.length,1);
- assert.equal(marketOffers(ruleTerms(quotes,[{...base,bookmakerKey:'one'},{...base,bookmakerKey:'two',overtime:'excluded'}]),{now:Date.parse(now)}).offers.length,2);
- assert.equal(marketOffers(ruleTerms(quotes,[{...base,bookmakerKey:'one'},{...base,bookmakerKey:'two'}]),{now:Date.parse(now)}).offers.length,1);
+ const base={sport:'NBA',market:'h2h',settlement:'h2h:2-way',period:'full_game',overtime:'included',push:'refund',voids:'Postponed void',reviewedAt:now};
+ assert.equal(marketOffers(ruleTerms(quotes,[],{now:Date.parse(now)}),{now:Date.parse(now)}).offers.length,1);
+ assert.equal(marketOffers(ruleTerms(quotes,[{...base,bookmakerKey:'one'},{...base,bookmakerKey:'two',overtime:'excluded'}],{now:Date.parse(now)}),{now:Date.parse(now)}).offers.length,2);
+ assert.equal(marketOffers(ruleTerms(quotes,[{...base,bookmakerKey:'one'},{...base,bookmakerKey:'two'}],{now:Date.parse(now)}),{now:Date.parse(now)}).offers.length,1);
 });
 test('net payout comparison ranks assumed fee-adjusted prices within exact contracts',async()=>{
- const {feeComparisons}=await import('../public/workbench.mjs');const rows=feeComparisons([{...quote,updatedAt:new Date().toISOString(),bookmakerKey:'fee'},{...quote,updatedAt:new Date().toISOString(),bookmakerKey:'free',price:115}],{books:[],fees:{fee:30}});
+ const {feeComparisons}=await import('../public/workbench.mjs');const rows=feeComparisons([{...quote,updatedAt:new Date().toISOString(),bookmakerKey:'fee'},{...quote,updatedAt:new Date().toISOString(),bookmakerKey:'free',price:115}],{books:[],fees:{fee:30,free:0}});
  assert.equal(rows[0].bookmakerKey,'free');assert.equal(rows[0].netRank,1);assert.equal(rows[1].net.commission,30);
 });
 test('repeated imports from the same provenance merge without increasing observation counts',()=>{

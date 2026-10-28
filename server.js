@@ -22,6 +22,7 @@ import {createUserConfig} from './lib/user-config.mjs';
 import {resolveBookSelection} from './public/bookmakers.mjs';
 import {createWorkbenchStore} from './lib/workbench-store.mjs';
 import {createPriceAlerts} from './lib/price-alerts.mjs';
+import {parseBackup,auditPaper} from './public/workbench-audit.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
@@ -295,14 +296,19 @@ async function handleTools(req,res){
  if(!String(req.headers['content-type']||'').startsWith('application/json'))return json(res,415,{error:'Expected JSON.'});
  let raw='';
  try{
-  for await(const chunk of req){raw+=chunk.toString('utf8');if(Buffer.byteLength(raw)>2_000_000)return json(res,413,{error:'Research-tools request exceeds 2 MB.'});}
+  for await(const chunk of req){raw+=chunk.toString('utf8');if(Buffer.byteLength(raw)>22_000_000)return json(res,413,{error:'Research-tools request exceeds 22 MB.'});}
   const command=JSON.parse(raw);let result;
-  if(command.type==='budget.start')result=await priceAlerts.start(command.payload||{});
+  if(!command||typeof command!=='object'||Array.isArray(command))return json(res,400,{error:'Expected a research-tools command object.'});
+  if(command.payload!=null&&(typeof command.payload!=='object'||Array.isArray(command.payload)))return json(res,400,{error:'Expected a command payload object.'});
+  if(command.type==='backup.preview')result=parseBackup(command.payload?.text).summary;
+  else if(command.type==='backup.restore'){if(command.payload?.confirm!==true)return json(res,400,{error:'Preview and explicitly confirm replacement before restoring.'});await priceAlerts.pause();const restored=await toolsStore.restore(command.payload.text);result={...restored.result,recoveryFile:restored.recoveryFile};}
+  else if(command.type==='paper.reconcile')result=auditPaper((await toolsStore.read()).paper);
+  else if(command.type==='budget.start')result=await priceAlerts.start(command.payload||{});
   else if(command.type==='budget.pause')result=await priceAlerts.pause(command.payload?.sessionId);
   else if(command.type==='budget.poll'){
    if(!isConfigured(KEY))return json(res,503,{error:'Connect an Odds API key before polling.'});result=await priceAlerts.poll(command.payload?.sessionId);
   }else if(command.type==='alert.check')result=await priceAlerts.check(command.payload?.context);
-  else if(/^(profile|rule|alert|history|paper|settings)\.(save|delete|import|preview|queue|fill|cancel|settle|rearm|activate|correct)$/.test(command.type||''))result=(await toolsStore.command(command)).result;
+  else if(/^(profile|rule|alert|history|paper|settings)\.(save|delete|import|preview|queue|fill|cancel|settle|rearm|activate|correct|review|prune)$/.test(command.type||''))result=(await toolsStore.command(command)).result;
   else return json(res,400,{error:'Unsupported research-tools command.'});
   return json(res,200,{result,state:await toolsStore.read(),alerts:await priceAlerts.status()});
  }catch(error){return json(res,error instanceof SyntaxError?400:error.status||500,{error:error instanceof SyntaxError?'Invalid JSON.':error.status?error.message:'Research tools could not be saved.'});}

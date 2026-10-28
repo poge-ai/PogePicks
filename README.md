@@ -1,28 +1,28 @@
-# PogePicks v1.10.4 — Research Tools controls
+# PogePicks v1.10.5 — Research Tools
 
-All six tools now include visibility-aware alerts, strict reviewed-rule comparisons, filled/reserved exposure, historical filters/charts, paper corrections and multiple profiles. Open **Research tools** for book preferences, reviewed settlement rules, bounded price alerts, hypothetical exposure, historical CSV imports and a paper-order lab. See [the Research Tools guide](docs/RESEARCH_TOOLS.md).
+A local sports research dashboard for NBA, NFL, MLB and NHL. This release completes the six roadmap improvements across v1.10.2–v1.10.5, including each intermediate release's refinements. No npm dependencies or frontend build are required.
 
-Close the previous server, extract this release and run `start-windows.bat`. Existing keys are reused on the same computer/account. Research Tools settings and receipts save privately across release folders.
+Open **Research tools** in the sidebar or mobile menu:
 
-# PogePicks v1.10.1 — Readability & workflow fixes
+| Tool | Included in v1.10.5 |
+| --- | --- |
+| Price alerts | Exact-book/contract targets, optional polling while the page is visible, daily attempt caps, pause, crossing alerts and cooldowns |
+| Settlement rules | Source-referenced policies, review expiry, comparable-term groups and optional strict comparisons |
+| Exposure map | Shared games/teams/athletes, filled versus reserved hypothetical stake, optional NBA combo scenario and advisory concentration limits |
+| History imports | Authorized CSV/backfill files, preview, deduplication, conflict checks, filters, source-specific charts and provenance exports |
+| Paper lab | Persistent previews, queues, partial fills, cancellation, settlement corrections, retry protection and ledger reconciliation |
+| Book profiles | Up to five profiles, book/region preferences, explicit request-control application and comparisons using supplied fee assumptions |
 
-A local sports research dashboard for NBA, NFL, MLB and NHL. This patch improves text size, aligned research comparisons, navigation and mobile controls, and fixes five reproduced workflow bugs. No npm dependencies or frontend build are required.
+Research Tools data saves privately across release folders. Export/preview/restore backups exclude API keys and browser-local board/combo data. Restoring pauses monitoring and retains current request usage. Paper orders are simulations; no real bets are placed. See [the Research Tools guide](docs/RESEARCH_TOOLS.md) for workflows, storage limits and release-by-release changes.
 
-## What changed in v1.10.1
-
-- **Readable comparisons:** desktop research rows align each line with its L5/L10/L20/H2H counts and recent results. Switch to cards if preferred; smaller screens automatically use cards. Mobile **Filters & sort** expands the secondary controls so results appear sooner. Sample counts, the selected H2H opponent and source times stay available.
-- **Easier navigation:** grouped sidebar links, a real mobile menu, visible mobile What’s New access, and breadcrumbs. Main workspace changes return to the top so the header stays in view. On phones, analysis controls appear before the chart.
-- **Custom lines stay put:** refreshing a roster preserves the current line and selected increment when the selected player/stat still exists.
-- **Imports stay selected:** automatically loading a roster no longer replaces your imported records with provider results. Use **Sync latest logs** when you want to switch to provider data. Imported opponents are available for H2H research.
-- **Edited text stays intact:** changing write-up angles preserves a manually edited draft. **Replace draft using selected angles** explicitly rebuilds it if wanted.
-- **Cleared combos stay cleared:** removing/clearing plays saves even while the stake is blank or invalid. The last valid stake is retained for storage until a valid new amount is entered.
+The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.10.5 and v1.10.4.
 
 ## Open this version on Windows
 
 1. Close the previous PogePicks server terminal.
 2. Download this branch using GitHub’s **Code → Download ZIP**, then extract the ZIP to a new folder.
 3. Double-click **start-windows.bat**. Install [Node.js LTS](https://nodejs.org/) first if prompted.
-4. Confirm **v1.10.4** in the dashboard. Leave the terminal open while using the app.
+4. Confirm **v1.10.5** in the dashboard. Leave the terminal open while using the app.
 
 On Mac/Linux run `sh start-mac-linux.sh`, or run `npm start` from the project folder and open `http://127.0.0.1:3000`. Node 18+ is required; current LTS is recommended. If an old dashboard appears, close its server and press Ctrl+Shift+R in the new tab.
 
@@ -40,7 +40,7 @@ Keys save on the Node server in your private computer-account configuration fold
 
 Future releases on the same computer and account reuse this file automatically. Keys are never returned to the browser, put into browser storage, or included in this repository or release archive. The file is local plaintext protected by account permissions; Unix files use mode 0600. It is not encrypted or synced between computers.
 
-**One-time migration from v1.9.1 or earlier:** copy your existing private `.env` into the newly extracted v1.10.1 folder before the first launch, or enter your keys once using the forms. Startup imports existing keys into the shared settings. Thereafter you do not need to copy `.env` for keys. A blank template does not erase a saved key.
+**One-time migration from v1.9.1 or earlier:** copy your existing private `.env` into the newly extracted release folder before the first launch, or enter your keys once using the forms. Startup imports existing keys into the shared settings. Thereafter you do not need to copy `.env` for keys. A blank template does not erase a saved key.
 
 **Remove a key** using its form. This clears the shared saved value, so an older `.env` in a v1.10.0-or-newer folder does not restore it. Existing legacy `.env` files are left untouched; releases older than v1.10.0 still use those files. Explicit nonempty process environment credentials override saved settings on startup; remove that environment override if you want the saved removal to apply after restart.
 
@@ -73,7 +73,7 @@ No-vig fair prices use proportional margin removal from a complete, same-book ou
 
 **Observed line movement** charts actual fetched observations, with no invented opening/closing prices or backfill. Gaps over 30 minutes are not connected. Local history persists in ignored `.cache/market-history/`, bounded to 30 days, 2,400 records per event-market and 100 files. `POGEPICKS_HISTORY_DIR` can override its directory. Unlike shared keys, this history remains release-folder-local unless you choose a shared history directory.
 
-**Get current odds** bypasses the short cache and may consume API credits. Filters, quote-age updates and local history reads do not fetch paid odds. There is no background odds polling. Sportsbook & market mapping displays only returned coverage and explicit provider IDs.
+**Get current odds** bypasses the short cache and may consume API credits. Filters, quote-age updates and local history reads do not fetch paid odds. Scheduled checks require explicit arming in Research tools with a daily attempt cap and interval; automatic checks also require the opt-in checkbox and a visible page. Reloading does not resume them. Manual requests and provider credit billing are separate from the alert-attempt cap. Sportsbook & market mapping displays only returned coverage and explicit provider IDs.
 
 ## NBA combo builder
 
@@ -88,13 +88,13 @@ The result is a price calculation, not a sportsbook parlay offer or joint win fo
 - **No players/logs:** refresh the team roster or sync the athlete, read source errors, and try another athlete. CSV remains an optional backup.
 - **Saved but unverified key:** use Test connection. Authentication, quota, network access and actual player-game coverage are separate checks.
 - **Empty odds:** verify the key, upcoming event, selected books, posted market and API plan.
-- Appearance, analysis controls, board cards and NBA combos save in the current browser/origin. Keys save in the separate computer-account file.
+- Appearance, analysis controls, board cards and NBA combos save in the current browser/origin. Keys and Research Tools data save in separate computer-account files.
 
 ## Development and release notes
 
 Run `npm test` for the automated calculation, data, server and persistence suite.
 
-For optional reproducible browser checks, use Node 22+ with Chrome/Chromium installed and run `npm run test:browser`. Set `CHROME_BIN` to the executable if it is not in a standard location. This separate development check starts isolated fixture-backed servers and a temporary headless browser, exercises the five regression fixes and layouts at 320, 390, 768 and 1440 pixels, and shuts them down afterward. Screenshots save in the OS temporary directory under `pogepicks-browser-artifacts`; `BROWSER_ARTIFACT_DIR` overrides that path. The application itself still supports Node 18+.
+For optional reproducible browser checks, use Node 22+ with Chrome/Chromium installed and run `npm run test:browser`. Set `CHROME_BIN` to the executable if it is not in a standard location. This separate development check starts isolated fixture-backed servers and a temporary headless browser, exercises existing workflow regressions plus all six tools, lost-response retries and backup/restore, and checks layouts at 320, 390, 768 and 1440 pixels. It shuts down its processes afterward. Screenshots save in the OS temporary directory under `pogepicks-browser-artifacts`; `BROWSER_ARTIFACT_DIR` overrides that path. The application itself still supports Node 18+.
 
 Automated HTTP and browser checks use provider-shaped fixtures; no personal provider credentials are required. Live provider accuracy, access and availability have not been certified in this cloud environment.
 

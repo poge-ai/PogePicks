@@ -1,6 +1,8 @@
 /** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
-export const VERSION='1.10.4';
+export const VERSION='1.10.5';
 export const RELEASES=[
+ {version:"1.10.5",changes:["Completed the six-tool refinement series: alert cooldown/crossing controls, reviewed-rule expiry, exposure concentration limits, portable history provenance, paper-ledger reconciliation and research-tools backups.", "Added regression fixes for concurrent requests, duplicate fills, exact-contract matching, reload persistence, dataset limits and narrow-screen layouts. Dashboard release notes show only this version and v1.10.4."]},
+
  {version:"1.10.4",changes:["Added alert visibility/event-start protections, strict reviewed-rule comparisons, reserved-versus-filled exposure, imported-history filters/charts, paper remainder cancellation and settlement corrections, and multiple book profiles.", "Improved all six tools with explicit unknown-data handling, account-fee assumptions and source-aware historical views."]},
 
  {version:"1.10.3",changes:["Added browser-active scheduled alert polling and rearming, rule-aware comparison groups, exposure grouping controls, import previews and merge protection, partial paper fills and fee-adjusted book comparison.", "All six tools retain their first-release workflows, with private per-user persistence across release folders and additional regression coverage."]},

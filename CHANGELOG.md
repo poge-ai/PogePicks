@@ -1,3 +1,9 @@
+## v1.10.5 — Research Tools series (October 28, 2026)
+
+- Completed the six-tool refinement series: alert cooldown/crossing controls, reviewed-rule expiry, exposure concentration limits, portable history provenance, paper-ledger reconciliation and research-tools backups.
+- Added regression fixes for concurrent requests, duplicate fills, exact-contract matching, reload persistence, dataset limits and narrow-screen layouts. Dashboard release notes show only this version and v1.10.4.
+- Fixed stale backup-preview confirmation, rejected reuse of a paper preview ID for another book, and added filesystem locking plus importable recovery copies. Validated with 165 automated tests and fixture-backed desktop/mobile browser workflows; live paid-provider coverage is not certified by these checks.
+
 ## v1.10.4 — Research Tools series (October 28, 2026)
 
 - Added alert visibility/event-start protections, strict reviewed-rule comparisons, reserved-versus-filled exposure, imported-history filters/charts, paper remainder cancellation and settlement corrections, and multiple book profiles.
