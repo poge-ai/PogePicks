@@ -1,4 +1,10 @@
-# PogePicks roadmap (updated for v1.8.0)
+# PogePicks roadmap (updated for v1.9.0)
+
+## Completed in v1.9.0
+- Focused workspaces, a simpler research home page, mobile navigation and less visual crowding.
+- NBA combo price calculator shared by manual entry, analysis, team research and odds selections.
+- Price arithmetic, potential returns and persistent legs, with correlation/source limitations kept explicit.
+- Next combo milestones: add league-specific market validation for other sports and obtain actual same-game combo quotes from an authorized provider before labeling any calculated price as a sportsbook offer.
 
 ## Completed in v1.8.0
 - Recent completed scores and scoring/allowed averages for both teams, across all four leagues.
@@ -21,7 +27,7 @@
 ---
 
 # PogePicks product roadmap
-**Updated October 27, 2026 · Current release v1.8.0**
+**Updated October 27, 2026 · Current release v1.9.0**
 
 PogePicks should become easier to use **and** statistically more trustworthy. The roadmap below sets intended priorities, not promised release dates. Statistically sound results may show *no edge* and should never be presented as guaranteed wins.
 
@@ -38,12 +44,13 @@ PogePicks should become easier to use **and** statistically more trustworthy. Th
 | Target | Goal | Concrete deliverables | Quality bar before calling it complete |
 |---|---|---|---|
 | **v1.7.6 — Done** | Rebrand and add an optional authorized provider | PogePicks name; Realtime Sports API key form; player logs with automatic fallback; roadmap; release notes | Existing dashboard passes regression checks; adapter validates sport/team/player and rejects unplayed games |
-| **v1.7.10 — Now** | Reliability & visibility | Per-stat coverage, last-game date, synced/stale labeling, safer on-disk fallback and basic identity-field audits | Fixture tests verify rejection and coverage; live league/provider access, full identity matching and team logs are still outstanding |
+| **v1.7.10 — Done** | Reliability & visibility | Per-stat coverage, last-game date, synced/stale labeling, safer on-disk fallback and basic identity-field audits | Fixture tests verify rejection and coverage; source access still depends on provider availability |
 | **v1.8.0 — Done** | Team matchup research | Completed team scores, scored/allowed averages, H2H history and user-line Over/Under comparisons | Final/identity/score checks, partial-source labels and explicit sample sizes; live ESPN access still needs validation |
 | **Future matchup context** | Availability and tempo | Opponent defensive ratings, minutes/snaps/usage, pace, depth chart and licensed player availability | Features tied to dates with no future information and no unsupported accuracy claims |
-| **v1.8.1** | Defensible probabilities | Time-ordered walk-forward backtests by league/market; training vs test separation; Brier/log-loss, calibration and intervals | Forecast bins demonstrably calibrated on held-out games; publish sample and failure cases; abstain where evidence weak |
-| **v1.8.2** | Bet-price research | Opening/current quotes and timestamps, book rankings, matching settlement rules, break-even and no-vig estimates | No line comparisons between different props; stale odds excluded or labeled; quote collection lawful and budgeted |
-| **v1.9.0** | Friendly decision workflow | Explanation cards, dashboard presets, saved research, source notices, prediction performance history, accessibility and budget tracking | A newcomer can distinguish hit rate from forecast from price, audit a recommendation, and see when there is no validated edge |
+| **v1.9.0 — Done** | Focused workspaces & NBA combo prices | Task-based navigation, preserved research context, single-play odds imports, manual NBA plays and theoretical combo returns | Validated price math, persistent plays and explicit same-game/source limitations; no modeled joint win probability |
+| **Future probabilities** | Defensible probabilities | Time-ordered walk-forward backtests by league/market; training vs test separation; Brier/log-loss, calibration and intervals | Forecast bins demonstrably calibrated on held-out games; publish sample and failure cases; abstain where evidence weak |
+| **Future price research** | Bet-price research | Opening/current quotes and timestamps, licensed combo quotes, matching settlement rules and historical line movement | No line comparisons between different props; stale odds excluded or labeled; quote collection lawful and budgeted |
+| **Future research history** | Friendly decision workflow | Dashboard presets, prediction performance history, broader accessibility and optional budget tracking | Users can audit evidence and distinguish historical rates, forecasts and market prices |
 
 ## Priority order for models
 - Start with NBA points/rebounds/assists and NFL receiving/passing yards, then add MLB/NHL once enough verified history exists.

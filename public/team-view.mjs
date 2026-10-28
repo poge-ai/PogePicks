@@ -1,7 +1,7 @@
 import {TEAMS,teamFor} from './teams.mjs';
 import {SCORE_UNITS,TEAM_LINES,TOTAL_LINES,filterTeamGames,scoreSummary,headToHeadGames} from './team-research.mjs';
 
-export function initTeamResearch(initialSport='NBA'){
+export function initTeamResearch(initialSport='NBA',{prepareCombo}={}){
   const $=id=>document.getElementById(id);
   let sport=initialSport,data=[null,null],failures=[],token=0,controller=null;
   const fmt=value=>Number.isFinite(value)?value.toFixed(1):'—';
@@ -25,6 +25,7 @@ export function initTeamResearch(initialSport='NBA'){
     choices($('team-history-team'),TEAMS[sport],own.code);
     choices($('team-history-opponent'),opponents,(opponents.find(t=>t.code==='BOS')||opponents[0]).code);
     txt('team-history-league',sport);
+    $('team-combo-actions').hidden=sport!=='NBA';
     $('team-history-line').value=$('team-history-market').value==='total'?TOTAL_LINES[sport]:TEAM_LINES[sport];
     clear('Choose two teams, then load their completed scores. No API key required.');
   }
@@ -114,6 +115,14 @@ export function initTeamResearch(initialSport='NBA'){
   for(const id of ['team-history-window','team-history-location','team-history-season'])$(id).addEventListener('change',render);
   $('team-history-market').addEventListener('change',()=>{$('team-history-line').value=$('team-history-market').value==='total'?TOTAL_LINES[sport]:TEAM_LINES[sport];render();});
   $('team-history-line').addEventListener('input',render);
+  $('team-combo-prepare').addEventListener('click',()=>{
+    if(sport!=='NBA')return;
+    const options=settings(),[team,opponent]=selectedNames();
+    if(!Number.isFinite(options.line)||options.line<0){txt('team-history-status','Enter a valid line before preparing a combo play.');return;}
+    prepareCombo?.({sport,participant:options.market==='total'?`${team.name} vs ${opponent.name}`:team.name,
+      market:options.market==='total'?'totals':'team_points',side:$('team-combo-side').value,line:options.line,
+      eventLabel:`${team.name} vs ${opponent.name}`,source:'team_research'});
+  });
   setSport(initialSport);
   return {setSport};
 }

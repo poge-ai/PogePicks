@@ -11,7 +11,7 @@ const project=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
 async function freePort(){const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const port=s.address().port;await new Promise(r=>s.close(r));return port;}
 
-test('v1.8.0 server serves valid ES modules, team history and safe in-app API setup',async()=>{
+test('v1.9.0 server serves valid ES modules, team history and safe in-app API setup',async()=>{
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'pogepicks-integration-'));
   let child;
   try {
@@ -27,7 +27,7 @@ test('v1.8.0 server serves valid ES modules, team history and safe in-app API se
     assert.match(js.headers.get('x-content-type-options'),/nosniff/);
     for(const name of ['demo.mjs','release.mjs','teams.mjs','comparison.mjs','projections.mjs']) assert.match((await fetch(base+'/'+name)).headers.get('content-type'),/^text\/javascript/);
     const status=await fetch(base+'/api/status').then(r=>r.json());
-    assert.equal(status.version,'1.8.0');
+    assert.equal(status.version,'1.9.0');
     const teamResponse=await fetch(base+'/api/team-logs?sport=NBA&team=CHI');
     assert.equal(teamResponse.status,200);
     const history=await teamResponse.json();
@@ -42,6 +42,9 @@ test('v1.8.0 server serves valid ES modules, team history and safe in-app API se
     assert.match(page,/id="team-research"/);
     assert.equal((await fetch(base+'/team-view.mjs')).status,200);
     assert.equal((await fetch(base+'/team-research.mjs')).status,200);
+    for(const name of ['workspace.css','workspace.mjs','combo.mjs','combo-view.mjs'])assert.equal((await fetch(base+'/'+name)).status,200);
+    assert.match(page,/id="combo-form"/);
+    assert.match(page,/data-workspace="combo"/);
     assert.deepEqual(status.teamCounts,{NBA:30,NFL:32,MLB:30,NHL:32});
     const response=await fetch(base+'/api/roster?sport=NBA&team=CHI');
     assert.equal(response.status,200);

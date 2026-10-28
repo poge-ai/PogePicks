@@ -1,7 +1,7 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.8.0",
-  "description": "PogePicks v1.8.0: recent team scores, head-to-head history and over/under score research across four leagues.",
+  "version": "1.9.0",
+  "description": "PogePicks v1.9.0: focused research workspaces and an NBA combo odds builder.",
   "type": "module",
   "scripts": {
     "start": "node server.js",

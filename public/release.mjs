@@ -1,6 +1,9 @@
-/** PogePicks v1.8.0 — cumulative updates since 1.6.7. */
-export const VERSION='1.8.0';
+/** PogePicks v1.9.0 — cumulative updates since 1.6.7. */
+export const VERSION='1.9.0';
 export const CHANGES=[
+ 'v1.9.0 · Focused workspaces replace the single long dashboard: overview, analysis, team research, odds, saved research and settings keep their own space and preserve selections.',
+ 'v1.9.0 · NBA combo builder: add actual single-play odds from the odds explorer, prepare lines from analysis/team research, or enter plays manually. See theoretical combined American/decimal odds, stake-inclusive return and profit.',
+ 'v1.9.0 · Editable and removable plays, browser-local saving, duplicate-market protection and same-game/mixed-book/stale-quote notices. No historical hit rates are multiplied into betting forecasts.',
  'v1.8.0 · NEW Team scores & head-to-head: recent final scores for both selected teams across NBA, NFL, MLB and NHL, with points/runs/goals scored, allowed and combined per game.',
  'v1.8.0 · Compare your team-score or combined-game line against past scores, with Over/Under/push counts, L5/L10/L20 windows, location filters and optional playoffs. These are historical comparisons, not validated predictions.',
  'v1.8.0 · Head-to-head merges both team schedules, deduplicates meetings and shows the selected team’s record and score averages. Source timestamps, incomplete season coverage and small samples remain visible.',
