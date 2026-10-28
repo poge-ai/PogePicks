@@ -18,5 +18,6 @@ test('sort, filter and CSV respect displayed figures',()=>{
  const csv=comparisonCsv(result,{sport:'NBA'});assert.match(csv,/"John, Jr"/);assert.match(csv,/improvement_vs_worst_pp/);assert.equal(usPrice(-105),'-105');assert.equal(usPrice(+105),'+105');
 });
 test('invalid lines or prices excluded',()=>{assert.equal(bestOddsComparison([q('A','over',2,0,'B'),q('A','over',2,99,'B'),q('A','over',null,-110,'B')]).length,0)});
+test('display preserves the offered price rather than rounding a fractional quote',()=>{assert.equal(usPrice(125.5),'+125.5');assert.equal(usPrice(-110.25),'-110.25');});
 
 test('CSV does not permit spreadsheet formula injection from provider labels',()=>{const [item]=bestOddsComparison([q('=CMD()','over',20.5,-110,'@badbook')],'player_points');const csv=comparisonCsv([item]);assert.match(csv,/\'=CMD\(\)/);assert.match(csv,/\'@badbook/);});

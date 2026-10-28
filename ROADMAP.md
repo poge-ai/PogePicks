@@ -1,4 +1,22 @@
-# PogePicks roadmap (updated for v1.9.0)
+# PogePicks roadmap (updated for v1.9.1)
+
+## Completed in v1.9.1
+- Team moneylines, game totals and spreads alongside player props, with explicit provider market keys and returned sportsbook coverage.
+- Optional 2/3/5-season team score requests, bounded in flight and labeled for incomplete coverage.
+- Freshness-filtered exact-contract price rankings, proportional same-book no-vig prices, and same-price threshold comparison.
+- Locally recorded quote observations with line/price movement views and exports. This does not backfill sportsbook opening or closing prices.
+- Automated betting feasibility assessment: see [AUTOMATED_BETTING.md](docs/AUTOMATED_BETTING.md). No orders are placed by this release.
+
+## Six new initiatives after v1.9.1
+
+1. **Budget-aware price alerts.** Notify on a chosen line/price change with a book, event and freshness filter. Require a visible provider-call budget, rate limit and pause control before any scheduled fetching.
+2. **Settlement-rule library.** Track overtime, regulation-only periods, tie/push handling, exchange commission and market void rules by provider contract. Use it to prevent unlike-contract comparisons.
+3. **Cross-pick exposure map.** Group saved plays by shared game, team and athlete to reveal concentration. Show relationships and stake exposure without inventing correlation coefficients or joint win probabilities.
+4. **Licensed history workspace.** Import authorized sportsbook/paid-provider historical CSV snapshots and optional backfills, retaining source rights, quote time, observation time and gaps. Keep imported/backfilled history separate from local observations.
+5. **Paper-execution lab.** Simulate order previews, delay, price changes, rejection, partial fills and settlement. Verify duplicate prevention and reconciliation before considering an approved execution adapter.
+6. **Personal sportsbook profiles.** Let users choose their available books, region preferences and fee assumptions; hide unusable offers and compare net payouts where fee rules are known. A preference profile does not certify legal eligibility or account access.
+
+These six items are future work, with no promised release date.
 
 ## Completed in v1.9.0
 - Focused workspaces, a simpler research home page, mobile navigation and less visual crowding.
@@ -27,7 +45,7 @@
 ---
 
 # PogePicks product roadmap
-**Updated October 27, 2026 · Current release v1.9.0**
+**Updated October 27, 2026 · Current release v1.9.1**
 
 PogePicks should become easier to use **and** statistically more trustworthy. The roadmap below sets intended priorities, not promised release dates. Statistically sound results may show *no edge* and should never be presented as guaranteed wins.
 
@@ -48,6 +66,7 @@ PogePicks should become easier to use **and** statistically more trustworthy. Th
 | **v1.8.0 — Done** | Team matchup research | Completed team scores, scored/allowed averages, H2H history and user-line Over/Under comparisons | Final/identity/score checks, partial-source labels and explicit sample sizes; live ESPN access still needs validation |
 | **Future matchup context** | Availability and tempo | Opponent defensive ratings, minutes/snaps/usage, pace, depth chart and licensed player availability | Features tied to dates with no future information and no unsupported accuracy claims |
 | **v1.9.0 — Done** | Focused workspaces & NBA combo prices | Task-based navigation, preserved research context, single-play odds imports, manual NBA plays and theoretical combo returns | Validated price math, persistent plays and explicit same-game/source limitations; no modeled joint win probability |
+| **v1.9.1 — Done** | Price & market intelligence | Team markets, exact-contract/freshness ranking, no-vig prices, local observed movement and sportsbook mapping | Complete synchronized same-book outcomes; no fabricated opening/closing lines, historical gaps or guaranteed future accuracy |
 | **Future probabilities** | Defensible probabilities | Time-ordered walk-forward backtests by league/market; training vs test separation; Brier/log-loss, calibration and intervals | Forecast bins demonstrably calibrated on held-out games; publish sample and failure cases; abstain where evidence weak |
 | **Future price research** | Bet-price research | Opening/current quotes and timestamps, licensed combo quotes, matching settlement rules and historical line movement | No line comparisons between different props; stale odds excluded or labeled; quote collection lawful and budgeted |
 | **Future research history** | Friendly decision workflow | Dashboard presets, prediction performance history, broader accessibility and optional budget tracking | Users can audit evidence and distinguish historical rates, forecasts and market prices |

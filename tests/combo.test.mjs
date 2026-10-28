@@ -68,3 +68,12 @@ test('saved combos restore validated plays only and never retain extra secret-li
   assert.equal(normalizeLeg(leg(' A  Name ',{price:'−110'})).participant,'A Name');
   for(const raw of ['bad',JSON.stringify({legs:[leg('A'),leg('A')]}),JSON.stringify({legs:[leg('A',{sport:'NFL'})]}),JSON.stringify({legs:[leg('A',{price:0})]})])assert.deepEqual(parseSavedCombo(raw),{legs:[],stake:10});
 });
+test('opposing same-game team moneylines and non-overlapping spreads cannot form a winning combo',()=>{
+  const home=normalizeLeg(leg('Chicago Bulls',{market:'h2h',eventId:'game1'}));
+  assert.throws(()=>addComboLeg([home],leg('Boston Celtics',{market:'h2h',eventId:'game1'})),/cannot both win/);
+  assert.equal(comboTotals([home,leg('Boston Celtics',{market:'h2h',eventId:'game1'})],10).available,false);
+  assert.equal(addComboLeg([home],leg('Boston Celtics',{market:'h2h',eventId:'game2'})).length,2);
+  const spread=normalizeLeg(leg('Chicago Bulls',{market:'spreads',line:-3.5,eventId:'game1'}));
+  assert.throws(()=>addComboLeg([spread],leg('Boston Celtics',{market:'spreads',line:3.5,eventId:'game1'})),/cannot both win/);
+  assert.equal(addComboLeg([spread],leg('Boston Celtics',{market:'spreads',line:4.5,eventId:'game1'})).length,2);
+});

@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import {verifyOddsKey, isConfigured, healthMessage} from './lib/odds-health.mjs';
 import {getTeamRoster} from './lib/rosters.mjs';
 import {getTeamLogs} from './lib/team-logs.mjs';
+import {normalizeMarketPayload} from './public/markets.mjs';
+import {createMarketHistory,validateHistoryQuery} from './lib/market-history.mjs';
 import {getAutoPlayerLogs} from './lib/auto-provider-logs.mjs';
 import {getRealtimePlayerLogs} from './lib/realtime-sports.mjs';
 import {verifyRealtimeKey,normalizeRealtimeKey} from './lib/realtime-auth.mjs';
@@ -31,6 +33,7 @@ try {
 } catch { /* .env is optional */ }
 
 const PORT = Number(process.env.PORT || 3000);
+const marketHistory=createMarketHistory();
 let KEY = process.env.ODDS_API_KEY?.trim() || '';
 let REALTIME_KEY = process.env.REALTIME_SPORTS_API_KEY?.trim() || '';
 const playerLogRequests = new Map();
@@ -95,8 +98,13 @@ async function providerFetch(url, cacheKey, ttlMs, force=false) {
 }
 
 async function handleApi(url, res) {
+  if(url.pathname==='/api/odds-history'){
+    const sport=url.searchParams.get('sport'),eventId=url.searchParams.get('eventId'),market=url.searchParams.get('market');
+    try{validateHistoryQuery(sport,eventId,market);return json(res,200,{quotes:await marketHistory.read(sport,eventId,market),source:'Locally observed provider quotes',retentionDays:30,maxRecords:2400});}
+    catch(error){return json(res,error.status||500,{error:error.status?error.message:'Local quote history could not be read.'});}
+  }
   if (url.pathname === '/api/team-logs') {
-    try {return json(res,200,await getTeamLogs({sport:url.searchParams.get('sport'),team:url.searchParams.get('team'),refresh:url.searchParams.get('refresh')==='1'}));}
+    try {return json(res,200,await getTeamLogs({sport:url.searchParams.get('sport'),team:url.searchParams.get('team'),seasonCount:Number(url.searchParams.get('seasons')??2),refresh:url.searchParams.get('refresh')==='1'}));}
     catch(error){return json(res,error.status||502,{error:`Could not load completed team scores: ${error.message}`});}
   }
   if (url.pathname === '/api/realtime-verify') return json(res,200,await realtimeDiagnostic(true));
@@ -203,17 +211,18 @@ async function handleApi(url, res) {
       // Selected books are sent upstream, not merely filtered after an expensive request.
       // A custom set of up to ten books counts as one region per The Odds API docs.
       const selector=selection.mode==='bookmakers'?`bookmakers=${encodeURIComponent(selection.value)}`:`regions=${encodeURIComponent(selection.value)}`;
-      const value = await providerFetch(`/v4/sports/${sport}/events/${encodeURIComponent(eventId)}/odds?markets=${encodeURIComponent(market)}&${selector}`, `odds-${sport}-${eventId}-${market}-${selection.id}`, 30_000);
-      const normalized = [];
-      for (const bookmaker of value.data?.bookmakers || []) {
-        for (const m of bookmaker.markets || []) {
-          if (m.key !== market) continue;
-          for (const outcome of m.outcomes || []) {
-            normalized.push({ bookmaker: bookmaker.title, bookmakerKey: bookmaker.key, market: m.key, side: outcome.name, participant: outcome.description || '', point: outcome.point ?? null, price: outcome.price, updatedAt: m.last_update || bookmaker.last_update });
-          }
-        }
+      const value = await providerFetch(`/v4/sports/${sport}/events/${encodeURIComponent(eventId)}/odds?markets=${encodeURIComponent(market)}&${selector}`, `odds-${sport}-${eventId}-${market}-${selection.id}`, 30_000,url.searchParams.get('refresh')==='1');
+      const league={basketball_nba:'NBA',americanfootball_nfl:'NFL',baseball_mlb:'MLB',icehockey_nhl:'NHL'}[sport];
+      const normalized=normalizeMarketPayload(value.data,{sport:league,eventId,market});
+      if(selection.mode==='bookmakers'){
+        const count=normalized.outcomes.length;
+        normalized.outcomes=normalized.outcomes.filter(q=>selection.keys.includes(q.bookmakerKey));
+        normalized.rejected+=count-normalized.outcomes.length;
       }
-      return json(res, 200, { event: { id: value.data?.id, homeTeam: value.data?.home_team, awayTeam: value.data?.away_team }, market, selection:selection.label, sourceCount:new Set(normalized.map(item=>item.bookmakerKey)).size, outcomes: normalized, remaining: value.remaining, fetchedAt: value.fetchedAt });
+      let historyWarning=null;
+      try{await marketHistory.append(sport,eventId,market,normalized.outcomes,value.fetchedAt);}
+      catch{historyWarning='Prices loaded, but this observation could not be saved to local history.';}
+      return json(res, 200, {...normalized,market,selection:selection.label,sourceCount:new Set(normalized.outcomes.map(item=>item.bookmakerKey)).size,remaining:value.remaining,fetchedAt:value.fetchedAt,historyWarning});
     }
     return json(res, 404, { error: 'Unknown API route.' });
   } catch (err) {

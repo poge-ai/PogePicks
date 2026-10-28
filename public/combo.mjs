@@ -42,14 +42,19 @@ export function addComboLeg(legs,value){
   if(legs.length>=MAX_LEGS)throw Error(`A combo can contain up to ${MAX_LEGS} plays.`);
   const leg=normalizeLeg(value);
   if(legs.some(existing=>sameMarket(existing,leg)))throw Error('This player/team market is already in the combo for that game. Remove it before adding another line or side.');
+  for(const existing of legs){
+    const sameGame=existing.eventId&&leg.eventId?existing.eventId===leg.eventId:existing.eventLabel&&leg.eventLabel&&norm(existing.eventLabel)===norm(leg.eventLabel);
+    if(!sameGame||norm(existing.participant)===norm(leg.participant))continue;
+    if(existing.market==='h2h'&&leg.market==='h2h')throw Error('Opposing moneyline selections for the same game cannot both win.');
+    if(existing.market==='spreads'&&leg.market==='spreads'&&existing.line+leg.line<=0)throw Error('These opposing spreads cannot both win at the entered lines.');
+  }
   return [...legs,leg];
 }
 export function comboTotals(legs,stake,{now=Date.now()}={}){
   if(legs.length<2)return {available:false,reason:'Add at least two NBA plays to calculate a combo.'};
   if(legs.length>MAX_LEGS)return {available:false,reason:`Use up to ${MAX_LEGS} plays.`};
   let valid;
-  try{valid=legs.map(normalizeLeg);}catch(error){return {available:false,reason:error.message};}
-  if(valid.some((leg,i)=>valid.slice(0,i).some(previous=>sameMarket(previous,leg))))return {available:false,reason:'Remove duplicate markets before calculating the combo.'};
+  try{valid=legs.reduce((result,leg)=>addComboLeg(result,leg),[]);}catch(error){return {available:false,reason:error.message};}
   const decimal=valid.reduce((product,leg)=>product*decimalOdds(leg.price),1);
   const stakeValid=typeof stake==='number'&&Number.isFinite(stake)&&stake>=0&&stake<=1000000;
   const warnings=[];

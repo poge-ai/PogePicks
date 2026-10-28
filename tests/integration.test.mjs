@@ -11,7 +11,7 @@ const project=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
 async function freePort(){const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const port=s.address().port;await new Promise(r=>s.close(r));return port;}
 
-test('v1.9.0 server serves valid ES modules, team history and safe in-app API setup',async()=>{
+test('v1.9.1 server serves valid ES modules, team history and safe in-app API setup',async()=>{
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'pogepicks-integration-'));
   let child;
   try {
@@ -27,13 +27,15 @@ test('v1.9.0 server serves valid ES modules, team history and safe in-app API se
     assert.match(js.headers.get('x-content-type-options'),/nosniff/);
     for(const name of ['demo.mjs','release.mjs','teams.mjs','comparison.mjs','projections.mjs']) assert.match((await fetch(base+'/'+name)).headers.get('content-type'),/^text\/javascript/);
     const status=await fetch(base+'/api/status').then(r=>r.json());
-    assert.equal(status.version,'1.9.0');
+    assert.equal(status.version,'1.9.1');
     const teamResponse=await fetch(base+'/api/team-logs?sport=NBA&team=CHI');
     assert.equal(teamResponse.status,200);
     const history=await teamResponse.json();
     assert.equal(history.team,'CHI');assert.equal(history.games.length,2);
     assert.equal(history.games[0].scoreFor,118);assert.equal(history.games[0].total,228);
     assert.equal(history.partial,false);
+    const moreHistory=await fetch(base+'/api/team-logs?sport=NBA&team=CHI&seasons=3').then(r=>r.json());assert.equal(moreHistory.seasons.length,3);
+    assert.equal((await fetch(base+'/api/team-logs?sport=NBA&team=CHI&seasons=9')).status,400);
     assert.equal((await fetch(base+'/api/team-logs?sport=NBA&team=BAD')).status,400);
     assert.equal((await fetch(base+'/api/team-logs?sport=BAD&team=CHI')).status,400);
     const opponent=await fetch(base+'/api/team-logs?sport=NBA&team=BOS').then(r=>r.json());
@@ -42,7 +44,7 @@ test('v1.9.0 server serves valid ES modules, team history and safe in-app API se
     assert.match(page,/id="team-research"/);
     assert.equal((await fetch(base+'/team-view.mjs')).status,200);
     assert.equal((await fetch(base+'/team-research.mjs')).status,200);
-    for(const name of ['workspace.css','workspace.mjs','combo.mjs','combo-view.mjs'])assert.equal((await fetch(base+'/'+name)).status,200);
+    for(const name of ['workspace.css','workspace.mjs','combo.mjs','combo-view.mjs','markets.mjs','market-intelligence.mjs','market-history-view.mjs','market.css'])assert.equal((await fetch(base+'/'+name)).status,200);
     assert.match(page,/id="combo-form"/);
     assert.match(page,/data-workspace="combo"/);
     assert.deepEqual(status.teamCounts,{NBA:30,NFL:32,MLB:30,NHL:32});
@@ -118,6 +120,27 @@ test('v1.9.0 server serves valid ES modules, team history and safe in-app API se
     assert.equal(odds.outcomes.length,2);
     assert.equal(odds.market,'player_rebounds_assists');
     assert.equal(odds.outcomes[0].participant,'Example Player');
+    const moneyline=await fetch(base+'/api/event-odds?sport=basketball_nba&eventId=exampleevent123456&market=h2h').then(r=>r.json());
+    assert.equal(moneyline.outcomes.length,8);
+    assert.equal(moneyline.outcomes[0].participant,'Chicago Bulls');assert.equal(moneyline.outcomes[0].point,null);
+    assert.equal(moneyline.outcomes[0].side,'win');assert.equal(moneyline.outcomes[0].price,-120);
+    const historyUrl=base+'/api/odds-history?sport=basketball_nba&eventId=exampleevent123456&market=h2h';
+    const before=await fetch(historyUrl).then(r=>r.json());assert.equal(before.quotes.length,8);
+    await fetch(base+'/api/event-odds?sport=basketball_nba&eventId=exampleevent123456&market=h2h');
+    assert.equal((await fetch(historyUrl).then(r=>r.json())).quotes.length,8,'cached fetch is not a new historical observation');
+    const refreshed=await fetch(base+'/api/event-odds?sport=basketball_nba&eventId=exampleevent123456&market=h2h&refresh=1').then(r=>r.json());
+    assert.equal(refreshed.outcomes[0].price,-130);
+    assert.equal((await fetch(historyUrl).then(r=>r.json())).quotes.length,16);
+    const totals=await fetch(base+'/api/event-odds?sport=basketball_nba&eventId=exampleevent123456&market=totals').then(r=>r.json());
+    assert.equal(totals.outcomes[0].participant,'Game total');assert.equal(totals.outcomes[0].point,224.5);
+    for(const [sport,eventId] of [['americanfootball_nfl','eventnfl12345678'],['baseball_mlb','eventmlb12345678'],['icehockey_nhl','eventnhl12345678']]){
+      const r=await fetch(base+`/api/event-odds?sport=${sport}&eventId=${eventId}&market=h2h`);assert.equal(r.status,200);
+      assert.equal((await r.json()).outcomes[0].side,'win');
+    }
+    assert.equal((await fetch(base+'/api/odds-history?sport=bad&eventId=exampleevent123456&market=h2h')).status,400);
+    assert.ok(!JSON.stringify(before).includes('test_1234567890123456'));
+    const custom=await fetch(base+'/api/event-odds?sport=basketball_nba&eventId=exampleevent123456&market=h2h&books=custom:draftkings').then(r=>r.json());
+    assert.equal(custom.outcomes.length,0,'unexpected books are not included in a custom selection');assert.ok(custom.rejected>0);
     assert.equal((await setup({action:'clear'})).status,200);
     assert.equal((await fetch(base+'/api/status').then(r=>r.json())).configured,false);
     assert.doesNotMatch(await fs.readFile(path.join(root,'.env'),'utf8'),/test_1234567890123456/);

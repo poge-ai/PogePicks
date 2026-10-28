@@ -1,3 +1,13 @@
+## v1.9.1 — Price & market intelligence (October 27, 2026)
+
+- Added team moneyline, game total and spread market selection for all four leagues, with normalized team selections, null moneyline thresholds, signed handicaps, and two/three-way outcome-set separation.
+- Added optional 3/5-season team score history with bounded request batches and explicit coverage limits; older rosters are not treated as current lineup evidence.
+- Added exact-contract price ranking with stale/unknown individual quotes excluded by default before selecting the best book; threshold badges compare only the same offered price.
+- Added synchronized same-book no-vig probabilities/fair American prices and overround, with incomplete, stale, unknown-time or mismatched-line pairs excluded.
+- Added bounded on-disk local quote observations, line/price movement charts, observed-change summaries and CSV exports. Cached responses are deduplicated; no opening/closing or unobserved history is fabricated.
+- Added returned sportsbook/market mapping, source timestamps, age updates without API polling, and forced odds refresh with a visible credit-use notice.
+- Added an official-source automated-betting feasibility assessment and six future roadmap initiatives. No order-placement or account-login automation was added.
+
 ## v1.9.0 — Focused workspaces & NBA combos (October 27, 2026)
 
 - Replaced the single stacked page with focused workspaces, a task-based overview, persistent navigation, mobile workspace switching and browser history support. Research inputs and results survive navigation.

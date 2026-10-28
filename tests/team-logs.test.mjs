@@ -83,6 +83,14 @@ test('ambiguous team directories are rejected instead of selecting a potentially
   const fetchImpl=async()=>Response.json({sports:[{leagues:[{teams:[{team:{id:'1',displayName:'Chicago Bulls'}},{team:{id:'2',displayName:'Chicago Bulls'}}]}]}]});
   await assert.rejects(()=>getTeamLogs({sport:'NBA',team:'CHI',now,fetchImpl}),/uniquely/);
 });
+test('optional 3/5-season coverage is explicit, bounded in flight, and validates requested depth',async()=>{
+  const {fetchImpl,calls}=fixture();let active=0,maximum=0;
+  const limited=async url=>{active++;maximum=Math.max(maximum,active);await new Promise(r=>setTimeout(r,1));try{return await fetchImpl(url);}finally{active--;}};
+  const result=await getTeamLogs({sport:'NBA',team:'CHI',seasonCount:5,now,fetchImpl:limited});
+  assert.deepEqual(result.seasons,[2027,2026,2025,2024,2023]);assert.equal(calls.length,11);assert.ok(maximum<=4);
+  assert.equal(result.checked.length,10);assert.equal(result.games.length,1);
+  await assert.rejects(()=>getTeamLogs({sport:'NBA',team:'CHI',seasonCount:1,fetchImpl}),e=>e.status===400);
+});
 test('coalesces concurrent requests, caches scores and honors explicit refresh',async()=>{
   const original=globalThis.fetch,{fetchImpl,calls}=fixture();
   globalThis.fetch=fetchImpl;clearTeamLogsCache();
