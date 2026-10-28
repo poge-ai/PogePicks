@@ -13,7 +13,7 @@ const num=(value,min,max,label)=>{const n=typeof value==='number'?value:typeof v
 const choice=(value,values,label)=>{if(!values.includes(value))fail(`Choose a supported ${label}.`);return value;};
 const timestamp=(value,label)=>{const n=Date.parse(value);if(!Number.isFinite(n))fail(`Invalid ${label}.`);return new Date(n).toISOString();};
 const cents=value=>Math.round(num(value,.01,1_000_000,'paper stake')*100);
-export function emptyWorkbench(){return {schema:1,revision:0,profiles:[],activeProfileId:'',rules:[],alerts:[],notifications:[],imports:[],paper:[],budget:{day:'',used:0,limit:0},audit:[]};}
+export function emptyWorkbench(){return {schema:1,revision:0,preferences:{strictRules:false},profiles:[],activeProfileId:'',rules:[],alerts:[],notifications:[],imports:[],paper:[],budget:{day:'',used:0,limit:0},audit:[]};}
 export function validateState(value){
  if(value?.schema!==1||!Number.isSafeInteger(value.revision)||value.revision<0||!['profiles','rules','alerts','notifications','imports','paper','audit'].every(k=>Array.isArray(value[k])))fail('The research-tools file is invalid. Restore a valid backup; it has not been overwritten.');
  return value;
@@ -51,14 +51,15 @@ export function cleanRule(value,now){
 }
 export function ruleFor(quote,rules){return rules.find(r=>r.sport===quote.sport&&r.market===quote.market&&r.bookmakerKey===quote.bookmakerKey&&r.settlement===(quote.providerSettlement||quote.settlement))||null;}
 export function ruleSignature(rule){return JSON.stringify([rule.period,rule.overtime,rule.push,norm(rule.voids)]);}
-export function ruleTerms(quotes,rules){
- return quotes.map(q=>{const rule=ruleFor(q,rules),base=q.providerSettlement||q.settlement,signature=rule?ruleSignature(rule):'unreviewed';
+export function reviewedRule(rule){return Boolean(rule&&['full_game','regulation'].includes(rule.period)&&rule.voids&&!/^Unspecified/i.test(rule.voids)&&!(rule.period==='regulation'&&rule.overtime!=='excluded'));}
+export function ruleTerms(quotes,rules,{strict=false}={}){
+ return quotes.map(q=>{const candidate=ruleFor(q,rules),rule=reviewedRule(candidate)?candidate:null,base=q.providerSettlement||q.settlement,signature=rule?ruleSignature(rule):strict?'unreviewed:'+q.bookmakerKey:'unreviewed';
   return {...q,providerSettlement:base,settlement:`${base}|terms:${signature}`,pairKey:JSON.stringify([q.pairKey,signature]),
    termsLabel:rule?`${rule.period.replaceAll('_',' ')} · overtime ${rule.overtime} · push ${rule.push}`:'Settlement terms not reviewed'};
  });
 }
-export function feeComparisons(quotes,profile,rules=[]){
- return marketOffers(ruleTerms(profileQuotes(quotes,profile),rules)).offers.flatMap(offer=>offer.ranking.map(q=>({...q,net:netQuote(q,profile)})).sort((a,b)=>b.net.decimal-a.net.decimal).map((q,index)=>({...q,netRank:index+1})));
+export function feeComparisons(quotes,profile,rules=[],options={}){
+ return marketOffers(ruleTerms(profileQuotes(quotes,profile),rules,options)).offers.flatMap(offer=>offer.ranking.map(q=>({...q,net:netQuote(q,profile)})).sort((a,b)=>b.net.decimal-a.net.decimal).map((q,index)=>({...q,netRank:index+1})));
 }
 export function cleanAlert(value){
  const quote=cleanQuote(value.quote),minimumPrice=num(value.minimumPrice,-100000,100000,'minimum American price');if(!validPrice(minimumPrice))fail('Alert price must be at least +100 or at most −100.');
@@ -68,6 +69,8 @@ export function alertMatches(alert,quote,now=Date.now()){
  return alert.enabled&&quoteContract(alert.quote)===quoteContract(quote)&&alert.quote.bookmakerKey===quote.bookmakerKey&&
   ['recent','aging'].includes(quoteAge(quote.updatedAt,now).status)&&decimalOdds(quote.price)>=decimalOdds(alert.minimumPrice);
 }
+export function historyIdentity(q){return JSON.stringify([quoteContract(q),q.bookmakerKey,q.updatedAt,q.observedAt]);}
+export function historicalRows(state,{source='all',book='',event='',market=''}={}){return state.imports.filter(item=>source==='all'||item.id===source).flatMap(item=>item.rows.map(q=>({...q,importId:item.id,sourceReference:item.source,originKind:item.kind}))).filter(q=>norm(q.bookmakerKey+' '+q.bookmaker).includes(norm(book))&&norm(q.eventId+' '+q.eventLabel).includes(norm(event))&&norm(q.market).includes(norm(market)));}
 export function importHistory({csv,source,rights,kind='import'},now){
  if(rights!==true)fail('Confirm you have permission to use this dataset.');
  source=text(source,300);if(!source)fail('Give the dataset a source and usage reference.');
@@ -76,7 +79,7 @@ export function importHistory({csv,source,rights,kind='import'},now){
  const required=['sport','eventId','market','participant','side','point','price','bookmakerKey','updatedAt','observedAt'];
  if(!headers||required.some(k=>!headers.includes(k)))fail('CSV requires: '+required.join(', '));
  if(table.length>2000)fail('Use at most 2,000 historical quotes per file.');
- const rows=[],seen=new Set();let duplicates=0;
+ const rows=[],seen=new Map();let duplicates=0;
  for(const [i,values] of table.entries()){
   if(values.every(v=>!v.trim()))continue;
   try{
@@ -84,7 +87,7 @@ export function importHistory({csv,source,rights,kind='import'},now){
    const q=cleanQuote({...input,sourceKind:kind});
    if(!q.updatedAt||!q.observedAt)fail('Both timestamps are required.');
    if(Date.parse(q.updatedAt)>Date.parse(q.observedAt)||Date.parse(q.observedAt)>Date.parse(now))fail('Quote time must be at or before observation time, with no future observations.');
-   const signature=JSON.stringify(q);if(seen.has(signature)){duplicates++;continue;}seen.add(signature);rows.push(q);
+   const signature=historyIdentity(q);if(seen.has(signature)){if(seen.get(signature)!==q.price)fail('Conflicting prices for the same book, contract and timestamps.');duplicates++;continue;}seen.set(signature,q.price);rows.push(q);
   }catch(error){fail(`CSV row ${i+2}: ${error.message}`);}
  }
  if(!rows.length)fail('No usable historical quotes in this file.');
@@ -103,10 +106,10 @@ export function paperReturn(order,result){
  const total=filledCents(order);if(result==='loss')return 0;if(['push','void'].includes(result))return total;
  return Math.round(order.fills.reduce((sum,f)=>sum+f.stakeCents*(1+(decimalOdds(f.price)-1)*(1-order.feePercent/100)),0));
 }
-export function exposureMap({orders=[],combo=null}={}){
+export function exposureMap({orders=[],combo=null,research=[]}={}){
  const tickets=[];
- for(const order of orders){if(order.settlement)continue;const stakeCents=filledCents(order)+(!order.remainingClosed&&['queued','partial'].includes(order.status)?order.stakeCents-filledCents(order):0);if(stakeCents)tickets.push({id:order.id,stakeCents,legs:[order.quote]});}
- if(combo?.legs?.length&&Number.isFinite(combo.stake)&&combo.stake>0)tickets.push({id:'current-combo',stakeCents:Math.round(combo.stake*100),legs:combo.legs.map(q=>({...q,point:q.line,team:['h2h','spreads','team_points'].includes(q.market)?q.participant:'',eventId:q.eventId||'',eventLabel:q.eventLabel||'Unspecified game'}))});
+ for(const order of orders){if(order.settlement)continue;const filled=filledCents(order),reserved=!order.remainingClosed&&['queued','partial'].includes(order.status)?order.stakeCents-filled:0,stakeCents=filled+reserved;if(stakeCents)tickets.push({id:order.id,stakeCents,filledCents:filled,reservedCents:reserved,scenarioCents:0,legs:[order.quote]});}
+ if(combo?.legs?.length&&Number.isFinite(combo.stake)&&combo.stake>0)tickets.push({id:'current-combo',stakeCents:Math.round(combo.stake*100),filledCents:0,reservedCents:0,scenarioCents:Math.round(combo.stake*100),legs:combo.legs.map(q=>({...q,point:q.line,team:['h2h','spreads','team_points'].includes(q.market)?q.participant:'',eventId:q.eventId||'',eventLabel:q.eventLabel||'Unspecified game'}))});
  const groups={event:new Map(),team:new Map(),participant:new Map()};
  for(const ticket of tickets){
   const used={event:new Set(),team:new Set(),participant:new Set()};
@@ -118,12 +121,16 @@ export function exposureMap({orders=[],combo=null}={}){
    }
   }
  }
- return {totalCents:tickets.reduce((sum,t)=>sum+t.stakeCents,0),tickets:tickets.length,...Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,[...v.values()].sort((a,b)=>b.stakeCents-a.stakeCents)]))};
+ const researchLines=research.length;
+ for(const card of research){const labels={event:'Unassigned research event',team:'Unknown team',participant:card.entity};for(const category of Object.keys(groups)){const id=norm(labels[category]),g=groups[category].get(id)||{label:labels[category],stakeCents:0,tickets:0};g.unassignedLines=(g.unassignedLines||0)+1;groups[category].set(id,g);}}
+ return {researchLines,filledCents:tickets.reduce((n,t)=>n+(t.filledCents||0),0),reservedCents:tickets.reduce((n,t)=>n+(t.reservedCents||0),0),scenarioCents:tickets.reduce((n,t)=>n+(t.scenarioCents||0),0),totalCents:tickets.reduce((sum,t)=>sum+t.stakeCents,0),tickets:tickets.length,...Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,[...v.values()].sort((a,b)=>b.stakeCents-a.stakeCents)]))};
 }
 export function applyWorkbench(previous,{type,payload={}},now=new Date().toISOString()){
  const state=structuredClone(validateState(previous));let result=null;
  const upsert=(name,item,max)=>{if(!state[name].some(x=>x.id===item.id)&&state[name].length>=max)fail(`Reached the ${name} limit (${max}).`);state[name]=[item,...state[name].filter(x=>x.id!==item.id)];};
- if(type==='profile.save'){const item=cleanProfile(payload);upsert('profiles',item,1);state.activeProfileId=item.id;result=item;}
+ if(type==='profile.save'){const item=cleanProfile(payload);upsert('profiles',item,5);state.activeProfileId=item.id;result=item;}
+ else if(type==='profile.activate'){if(!state.profiles.some(p=>p.id===payload.id))fail('Profile not found.');state.activeProfileId=payload.id;}
+ else if(type==='settings.save'){state.preferences={...state.preferences,strictRules:payload.strictRules===true};}
  else if(type==='profile.delete'){state.profiles=state.profiles.filter(x=>x.id!==payload.id);if(state.activeProfileId===payload.id)state.activeProfileId='';}
  else if(type==='rule.save'){const item=cleanRule(payload,now);state.rules=state.rules.filter(r=>r.id===item.id||!(r.sport===item.sport&&r.market===item.market&&r.bookmakerKey===item.bookmakerKey&&r.settlement===item.settlement));upsert('rules',item,100);result=item;}
  else if(type==='rule.delete')state.rules=state.rules.filter(x=>x.id!==payload.id);
@@ -138,17 +145,19 @@ export function applyWorkbench(previous,{type,payload={}},now=new Date().toISOSt
  else if(type==='history.import'){
   const incoming={id:key(payload.id),...importHistory(payload,now)},existing=state.imports.find(x=>x.source===incoming.source&&x.kind===incoming.kind);
   let item=incoming;
-  if(existing){const signatures=new Set(existing.rows.map(q=>JSON.stringify(q))),added=incoming.rows.filter(q=>{const k=JSON.stringify(q);if(signatures.has(k))return false;signatures.add(k);return true;});item={...existing,rows:[...existing.rows,...added],lastImportedAt:now,duplicates:existing.duplicates+incoming.duplicates+incoming.rows.length-added.length};result={...item,addedRows:added.length};}
+  if(existing){const signatures=new Map(existing.rows.map(q=>[historyIdentity(q),q.price])),added=incoming.rows.filter(q=>{const k=historyIdentity(q);if(signatures.has(k)){if(signatures.get(k)!==q.price)fail('This file conflicts with an existing price at the same source/book/contract/timestamps.');return false;}signatures.set(k,q.price);return true;});item={...existing,rows:[...existing.rows,...added],lastImportedAt:now,duplicates:existing.duplicates+incoming.duplicates+incoming.rows.length-added.length};result={...item,addedRows:added.length};}
   const total=state.imports.filter(x=>x.id!==item.id).reduce((n,x)=>n+x.rows.length,0)+item.rows.length;if(total>10000)fail('The imported-history limit is 10,000 quotes. Remove a dataset first.');upsert('imports',item,10);result=result||{...item,addedRows:item.rows.length};
  }
  else if(type==='history.delete')state.imports=state.imports.filter(x=>x.id!==payload.id);
  else if(type==='paper.preview'){
   const item=paperPreview(payload,state.rules,activeProfile(state),now),old=state.paper.find(x=>x.clientId===item.clientId);
   if(old){if(quoteContract(old.quote)!==quoteContract(item.quote)||old.stakeCents!==item.stakeCents||old.quote.price!==item.quote.price||old.minimumPrice!==item.minimumPrice||old.delaySeconds!==item.delaySeconds)fail('This paper request ID was already used with different contents.');return {state:previous,result:old};}
+  if(state.preferences?.strictRules&&!reviewedRule(item.ruleSnapshot))fail('Strict mode needs a complete matching reviewed rule before creating a paper preview.');
   upsert('paper',item,200);result=item;
  }
  else if(type.startsWith('paper.')){
   const order=state.paper.find(x=>x.id===payload.id);if(!order)fail('Paper order not found.');
+  if(['paper.queue','paper.fill'].includes(type)&&state.preferences?.strictRules){if(!reviewedRule(order.ruleSnapshot)||!reviewedRule(ruleFor(order.quote,state.rules))||ruleSignature(order.ruleSnapshot)!==ruleSignature(ruleFor(order.quote,state.rules)))fail('Strict mode needs matching captured and current reviewed terms; create a new preview after rule changes.');}
   if(type==='paper.queue'){
    if(order.status==='preview'){order.status='queued';order.readyAt=new Date(Date.parse(now)+order.delaySeconds*1000).toISOString();order.events.push({at:now,type:'queued'});}
    else if(order.status!=='queued')fail('Only a preview can be queued.');
@@ -163,7 +172,10 @@ export function applyWorkbench(previous,{type,payload={}},now=new Date().toISOSt
    if(decimalOdds(quote.price)<decimalOdds(order.minimumPrice)){order.status=order.fills.length?'partial':'rejected';order.remainingClosed=true;order.events.push({at:now,type:'price_rejected'});}
    else{order.fills.push({id:fillId,stakeCents:fillStake,price:quote.price,at:now});order.remainingClosed=filledCents(order)===order.stakeCents;order.status=order.remainingClosed?'filled':'partial';order.events.push({at:now,type:order.status,stakeCents:fillStake});}
   }else if(type==='paper.cancel'){
-   if(!['preview','queued'].includes(order.status))fail('Only an unfilled preview/queue can be canceled.');order.status='canceled';order.remainingClosed=true;order.events.push({at:now,type:'canceled'});
+   if(order.status==='canceled')return {state:previous,result:previous.paper.find(x=>x.id===order.id)};if(!['preview','queued','partial'].includes(order.status)||order.remainingClosed)fail('This paper order has no open remainder to cancel.');order.status='canceled';order.remainingClosed=true;order.events.push({at:now,type:'canceled'});
+  }else if(type==='paper.correct'){
+   if(!order.settlement)fail('Only a settled paper order can be corrected.');const reason=text(payload.reason,300);if(!reason)fail('Record a reason for the settlement correction.');
+   const outcome=choice(payload.outcome,['win','loss','push','void'],'paper result');order.settlementHistory=order.settlementHistory||[];if(order.settlementHistory.length>=20)fail('Settlement correction history is full.');order.settlementHistory.push({...order.settlement,correctedAt:now,reason});order.settlement={outcome,at:now,returnCents:paperReturn(order,outcome),reason};order.events.push({at:now,type:'corrected',outcome,reason});
   }else if(type==='paper.settle'){
    if(order.settlement||!filledCents(order))fail('Only an unsettled filled paper order can be settled.');
    const outcome=choice(payload.outcome,['win','loss','push','void'],'paper result');order.remainingClosed=true;order.settlement={outcome,at:now,returnCents:paperReturn(order,outcome)};order.status='settled';order.events.push({at:now,type:'settled',outcome});

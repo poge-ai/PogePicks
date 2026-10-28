@@ -110,7 +110,7 @@ async function fetchEventPrices({sport,eventId,market,books='us'},force=false){
  try{await marketHistory.append(sport,eventId,market,normalized.outcomes,value.fetchedAt);}catch{historyWarning='Prices loaded, but this observation could not be saved to local history.';}
  const context={sport,eventId,market,books:selection.id,startsAt:normalized.event.startsAt,outcomes:normalized.outcomes.map(q=>({...q,eventLabel:`${normalized.event.awayTeam} @ ${normalized.event.homeTeam}`,startsAt:normalized.event.startsAt,observedAt:value.fetchedAt,sourceKind:'live'}))};
  oddsContexts.set(contextId(context),context);if(oddsContexts.size>100)oddsContexts.delete(oddsContexts.keys().next().value);
- return {...normalized,outcomes:context.outcomes,market,selection:selection.label,sourceCount:new Set(normalized.outcomes.map(q=>q.bookmakerKey)).size,remaining:value.remaining,fetchedAt:value.fetchedAt,historyWarning};
+ return {...normalized,outcomes:context.outcomes,market,selection:selection.label,selectionId:selection.id,sourceCount:new Set(normalized.outcomes.map(q=>q.bookmakerKey)).size,remaining:value.remaining,fetchedAt:value.fetchedAt,historyWarning};
 }
 
 async function handleApi(url, res) {
@@ -298,11 +298,11 @@ async function handleTools(req,res){
   for await(const chunk of req){raw+=chunk.toString('utf8');if(Buffer.byteLength(raw)>2_000_000)return json(res,413,{error:'Research-tools request exceeds 2 MB.'});}
   const command=JSON.parse(raw);let result;
   if(command.type==='budget.start')result=await priceAlerts.start(command.payload||{});
-  else if(command.type==='budget.pause')result=await priceAlerts.pause();
+  else if(command.type==='budget.pause')result=await priceAlerts.pause(command.payload?.sessionId);
   else if(command.type==='budget.poll'){
-   const health=await diagnostic();if(!health.verified)return json(res,503,{error:health.message});result=await priceAlerts.poll(command.payload?.sessionId);
+   if(!isConfigured(KEY))return json(res,503,{error:'Connect an Odds API key before polling.'});result=await priceAlerts.poll(command.payload?.sessionId);
   }else if(command.type==='alert.check')result=await priceAlerts.check(command.payload?.context);
-  else if(/^(profile|rule|alert|history|paper)\.(save|delete|import|preview|queue|fill|cancel|settle|rearm)$/.test(command.type||''))result=(await toolsStore.command(command)).result;
+  else if(/^(profile|rule|alert|history|paper|settings)\.(save|delete|import|preview|queue|fill|cancel|settle|rearm|activate|correct)$/.test(command.type||''))result=(await toolsStore.command(command)).result;
   else return json(res,400,{error:'Unsupported research-tools command.'});
   return json(res,200,{result,state:await toolsStore.read(),alerts:await priceAlerts.status()});
  }catch(error){return json(res,error instanceof SyntaxError?400:error.status||500,{error:error instanceof SyntaxError?'Invalid JSON.':error.status?error.message:'Research tools could not be saved.'});}

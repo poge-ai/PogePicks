@@ -34,3 +34,12 @@ The local API is `GET /api/tools` and JSON `POST /api/tools`. Mutations reject r
 - Preview/validate a historical file before importing. Re-imports with the same source reference and origin merge exact duplicate observations instead of inflating the dataset.
 - Simulate partial fills with explicit USD fill size. Integer cents enforce remaining-stake limits; repeated fill IDs return the original receipt, and reused IDs with changed values are rejected. Settlement closes any unfilled remainder.
 - Profile comparison ranks fee-adjusted decimal payouts within exact contracts. Commissions apply only to single-winning profit; actual exchanges may charge differently across a net market position.
+
+## v1.10.4 controls
+
+- Automatic checks pause when this page is hidden or closed and require explicit arming to resume. Event starts stop the server session. Shared persisted intervals survive rearming; stale pause tokens cannot stop a replacement session. Alert polling sends one odds request per reserved attempt; manual requests and provider billing remain separate.
+- Optional strict mode isolates every unreviewed/incomplete book from comparable rule groups. Strict paper previews/queues/fills require matching captured and current reviewed terms. User-entered policies are still not provider-certified.
+- Exposure separates simulated filled positions, pending reserved stake and an unsubmitted combo scenario. Saved research lines without stakes are shown as unassigned, not zero-risk bets. Settled orders leave open exposure.
+- Historical filters select provenance, event, book and market. Source-specific charts keep actual dots and gaps over 30 minutes unconnected, and do not mix imports with local observations. Conflicting same-source book/contract/timestamp prices reject the import.
+- Cancel the unfilled remainder of a partial paper order without deleting its fills. Corrections require a reason and retain prior settlements; displayed returns derive from the current settlement, without adding payouts twice.
+- Save up to five profiles and activate them independently. Apply an active profile to request controls explicitly; it changes the selected region/books without fetching prices. Requests support up to ten known custom book IDs; broader/unknown lists retain regional requests plus display filtering. Paper previews retain the fee assumptions captured at creation.

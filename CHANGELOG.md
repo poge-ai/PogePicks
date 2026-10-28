@@ -1,3 +1,8 @@
+## v1.10.4 — Research Tools series (October 28, 2026)
+
+- Added alert visibility/event-start protections, strict reviewed-rule comparisons, reserved-versus-filled exposure, imported-history filters/charts, paper remainder cancellation and settlement corrections, and multiple book profiles.
+- Improved all six tools with explicit unknown-data handling, account-fee assumptions and source-aware historical views.
+
 ## v1.10.3 — Research Tools series (October 28, 2026)
 
 - Added browser-active scheduled alert polling and rearming, rule-aware comparison groups, exposure grouping controls, import previews and merge protection, partial paper fills and fee-adjusted book comparison.

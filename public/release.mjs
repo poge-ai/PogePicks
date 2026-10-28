@@ -1,6 +1,8 @@
 /** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
-export const VERSION='1.10.3';
+export const VERSION='1.10.4';
 export const RELEASES=[
+ {version:"1.10.4",changes:["Added alert visibility/event-start protections, strict reviewed-rule comparisons, reserved-versus-filled exposure, imported-history filters/charts, paper remainder cancellation and settlement corrections, and multiple book profiles.", "Improved all six tools with explicit unknown-data handling, account-fee assumptions and source-aware historical views."]},
+
  {version:"1.10.3",changes:["Added browser-active scheduled alert polling and rearming, rule-aware comparison groups, exposure grouping controls, import previews and merge protection, partial paper fills and fee-adjusted book comparison.", "All six tools retain their first-release workflows, with private per-user persistence across release folders and additional regression coverage."]},
 
  {version:"1.10.2",changes:["Six working Research Tools foundations: sportsbook preferences and assumed commissions, source-referenced settlement rules, exact-price alerts, hypothetical exposure mapping, historical CSV imports and a paper-order ledger.", "Alert provider checks require an explicit request budget and interval; local checks use already-loaded quotes. Historical imports retain declared rights and timestamps separately from observed quotes.", "Paper previews, explicit queues, exact-contract repricing, full simulated fills and user-entered settlement use persistent private records. No real-money orders are sent."]},

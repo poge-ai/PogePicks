@@ -505,17 +505,17 @@ async function fetchOdds(refresh=false) {
   if(oddsLoading)return;
   const eventId=$('event-select').value,market=$('market-select').value;
   if(!eventId){apiMessage('Choose a matchup','Select an upcoming game first.',true);return;}
-  const requestedSport=state.sport;
+  const requestedSport=state.sport,requestedBooks=selectedBooks();
   oddsLoading=true;$('fetch-odds').disabled=true;text('fetch-odds','Loading...');
   clearOddsView();
   try {
     let selection;
-    try{selection=resolveBookSelection(selectedBooks());}
+    try{selection=resolveBookSelection(requestedBooks);}
     catch(error){apiMessage('Choose a sportsbook',error.message,true);return;}
     const query = new URLSearchParams({sport:SPORT_KEYS[state.sport],eventId,market,books:selection.id});
     if(refresh===true)query.set('refresh','1');
     const response=await request(`/api/event-odds?${query}`);
-    if(state.sport!==requestedSport||$('event-select').value!==eventId||$('market-select').value!==market)return;
+    if(state.sport!==requestedSport||$('event-select').value!==eventId||$('market-select').value!==market||selectedBooks()!==requestedBooks)return;
     const outcomes=response.outcomes||[];
     if(!outcomes.length){clearOddsView();apiMessage('No lines from the selected sportsbooks',`The provider returned no ${marketLabel(state.sport,market)} prices for ${response.selection||'this selection'} at this event. Try other sportsbooks or a different market. Some exchanges do not offer player props.`);return;}
     $('api-message').style.display='none';
@@ -536,7 +536,7 @@ function renderOddsView(){
  if(!latestOdds)return;
  const engine=marketOffers(workbench.filterQuotes(latestOdds.outcomes),{freshOnly:$('hide-stale').checked});
  allComparisons=engine.offers;
- text('tools-comparison-note',workbench.state.rules.length?'Recorded settlement-rule groups are kept separate. Unreviewed groups remain price-only comparisons.':'Unreviewed settlement terms: price-only comparison. Add reviewed policies in Research tools.');
+ text('tools-comparison-note',workbench.state.preferences?.strictRules?'Strict comparison: incomplete or unreviewed terms are isolated by book.':workbench.state.rules.length?'Recorded settlement-rule groups are kept separate. Unreviewed groups remain price-only comparisons.':'Unreviewed settlement terms: price-only comparison. Add reviewed policies in Research tools.');
  const q=quoteSummary(engine.allQuotes.map(best=>({best})));
  text('freshness-summary',`${q.recent} recent · ${q.aging} aging · ${q.stale} stale · ${q.unknown} unknown. ${engine.excluded} quotes excluded before ranking; ${engine.rejected+(latestOdds.rejected||0)} invalid/ambiguous records rejected. No-vig requires complete same-book prices with known times ≤20 minutes old.`);
  text('best-odds-summary',`${allComparisons.length} exact selection/line contracts · ${$('hide-stale').checked?'known, non-stale timestamps only':'all snapshots, including potentially unavailable old prices'}. Different lines and 2-way/3-way results stay separate.`);
@@ -864,7 +864,9 @@ $('realtime-key-clear')?.addEventListener('click',async()=>{
  catch(error){text('realtime-key-status',`Could not remove key: ${error.message}`);}
 });
 void refreshRealtimeKeyStatus();
-const workbench=initWorkbench({getMarket:()=>latestOdds,navigate:target=>workspaces.go(target),onChange:()=>{if(latestOdds)renderOddsView();},onMarketResponse:response=>{if(latestOdds&&response.event.id===latestOdds.eventId&&response.market===latestOdds.market){latestOdds.outcomes=response.outcomes;renderOddsView();}}});
+const workbench=initWorkbench({getMarket:()=>latestOdds,navigate:target=>workspaces.go(target),onChange:()=>{if(latestOdds)renderOddsView();},onMarketResponse:response=>{if(latestOdds&&response.event.id===latestOdds.eventId&&response.market===latestOdds.market&&response.selectionId===latestOdds.books&&response.outcomes.every(q=>q.sport===latestOdds.sport)){latestOdds.outcomes=response.outcomes;renderOddsView();}},onApplyProfile:profile=>{
+ const known=profile.books.filter(key=>BOOKMAKERS.some(book=>book.key===key));activeBookPreset=known.length&&known.length<=10&&known.length===profile.books.length?'custom':profile.region;activeBookKeys=known.slice(0,10);$('bookmaker-preset').value=activeBookPreset;for(const input of $('bookmaker-options').querySelectorAll('input'))input.checked=activeBookKeys.includes(input.value);saveBookPrefs();clearOddsView();updateBookmakerNote();workspaces.go('odds');apiMessage('Profile request controls ready','Review the selected books/regions, then Get current odds. The active profile also filters returned quotes; changing controls makes no provider request.');
+}});
 const studio=initResearchStudio({getContext:()=>({sport:state.sport,entity:state.entity,stat:state.stat,statLabel:statName(state.stat),target:state.target,direction:state.direction,split:state.dataMode==='live'?state.split:'all',opponent:state.opponent,isDemo:state.isDemo,rows:matchingRows(),source:state.dataMode==='live'?(state.liveMeta?.source||'Verified game logs'):'Imported CSV'}),navigate:target=>workspaces.go(target)});
 const historyView=initMarketHistory();
 const comboBuilder=initComboBuilder({navigate:target=>workspaces.go(target)});

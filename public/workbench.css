@@ -38,3 +38,6 @@
 @media(max-width:600px) { .tools-panel,.tools-context { padding: 20px 16px; }.tools-form-grid,.tools-budget { grid-template-columns: 1fr; }.tools-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }.tools-tabs button { padding: 11px 6px; font-size: 12px; }.tools-total { font-size: 18px; }.tools-panel h3 { font-size: 20px; } }
 .tools-form-actions, .tools-form-actions small { min-width: 0; overflow-wrap: anywhere; }
 @media(max-width:600px) { .tools-form-grid,.tools-budget { grid-template-columns: minmax(0,1fr); } }
+#import-history-chart { width: 100%; max-height: 260px; background: var(--side); border: 1px solid var(--border); border-radius: 10px; color: var(--muted); }
+#profile-select { margin: 9px 0 15px; }
+#profile-apply { margin-bottom: 10px; }
