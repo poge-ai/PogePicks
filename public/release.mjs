@@ -1,6 +1,8 @@
 /** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
-export const VERSION='1.10.1';
+export const VERSION='1.10.2';
 export const RELEASES=[
+ {version:"1.10.2",changes:["Six working Research Tools foundations: sportsbook preferences and assumed commissions, source-referenced settlement rules, exact-price alerts, hypothetical exposure mapping, historical CSV imports and a paper-order ledger.", "Alert provider checks require an explicit request budget and interval; local checks use already-loaded quotes. Historical imports retain declared rights and timestamps separately from observed quotes.", "Paper previews, explicit queues, exact-contract repricing, full simulated fills and user-entered settlement use persistent private records. No real-money orders are sent."]},
+
  {version:'1.10.1',changes:[
   'Larger, clearer text and aligned desktop research rows inspired by the supplied reference. Switch between rows and cards; phones keep a readable card layout.',
   'Grouped navigation, a working mobile menu and visible What’s New access. Player controls appear before the chart on smaller screens.',

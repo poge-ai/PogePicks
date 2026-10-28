@@ -1,4 +1,9 @@
-# PogePicks roadmap (updated for v1.9.1)
+# PogePicks roadmap — Research Tools series v1.10.2–v1.10.5
+
+## v1.10.2 foundations
+
+- Profiles, source-referenced settlement rules, bounded manual alert checks, hypothetical exposure groups, source-separated historical imports and a persistent paper-order ledger.
+- Later series releases add scheduling, strict comparisons, partial fills, multiple profiles, reconciliation and portable backups.
 
 ## Completed in v1.10.1
 
@@ -20,7 +25,7 @@
 - Locally recorded quote observations with line/price movement views and exports. This does not backfill sportsbook opening or closing prices.
 - Automated betting feasibility assessment: see [AUTOMATED_BETTING.md](docs/AUTOMATED_BETTING.md). No orders are placed by this release.
 
-## Six new initiatives after v1.9.1
+## Six research-tool initiatives
 
 1. **Budget-aware price alerts.** Notify on a chosen line/price change with a book, event and freshness filter. Require a visible provider-call budget, rate limit and pause control before any scheduled fetching.
 2. **Settlement-rule library.** Track overtime, regulation-only periods, tie/push handling, exchange commission and market void rules by provider contract. Use it to prevent unlike-contract comparisons.
@@ -29,7 +34,7 @@
 5. **Paper-execution lab.** Simulate order previews, delay, price changes, rejection, partial fills and settlement. Verify duplicate prevention and reconciliation before considering an approved execution adapter.
 6. **Personal sportsbook profiles.** Let users choose their available books, region preferences and fee assumptions; hide unusable offers and compare net payouts where fee rules are known. A preference profile does not certify legal eligibility or account access.
 
-These six items are future work, with no promised release date.
+Working foundations for all six are included in v1.10.2. Follow the refinement series and usage limits in [RESEARCH_TOOLS.md](docs/RESEARCH_TOOLS.md).
 
 ## Completed in v1.9.0
 - Focused workspaces, a simpler research home page, mobile navigation and less visual crowding.
@@ -58,7 +63,7 @@ These six items are future work, with no promised release date.
 ---
 
 # PogePicks product roadmap
-**Updated October 27, 2026 · Current release v1.9.1**
+**Updated October 28, 2026 · Research Tools series**
 
 PogePicks should become easier to use **and** statistically more trustworthy. The roadmap below sets intended priorities, not promised release dates. Statistically sound results may show *no edge* and should never be presented as guaranteed wins.
 

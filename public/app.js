@@ -16,6 +16,7 @@ import {researchExplanation,projectionExplanation} from './research-guide.mjs';
 import {initTeamResearch} from './team-view.mjs';
 import {initWorkspace} from './workspace.mjs';
 import {initComboBuilder} from './combo-view.mjs';
+import {initWorkbench} from './workbench-view.mjs';
 import {initResearchStudio} from './studio-view.mjs';
 import {COMBO_MARKETS} from './combo.mjs';
 
@@ -32,7 +33,7 @@ let latestOdds=null;
 let allComparisons=[];
 function saveBookPrefs(){try{localStorage.setItem(BOOK_PREF_KEY,JSON.stringify({preset:activeBookPreset,keys:activeBookKeys}));}catch{}}
 function selectedBooks(){return activeBookPreset==='custom'?'custom:'+activeBookKeys.join(','):activeBookPreset;}
-function clearOddsView(){historyView.clear();$('market-mapping').hidden=true;latestOdds=null;allComparisons=[];document.getElementById('odds-tools').hidden=true;document.getElementById('odds-results').replaceChildren();document.getElementById('odds-footer').hidden=true;document.getElementById('best-odds').hidden=true;document.getElementById('best-odds-body').replaceChildren();$('price-cards').replaceChildren();}
+function clearOddsView(){historyView.clear();$('market-mapping').hidden=true;latestOdds=null;allComparisons=[];workbench.marketChanged();document.getElementById('odds-tools').hidden=true;document.getElementById('odds-results').replaceChildren();document.getElementById('odds-footer').hidden=true;document.getElementById('best-odds').hidden=true;document.getElementById('best-odds-body').replaceChildren();$('price-cards').replaceChildren();}
 const $ = id => document.getElementById(id);
 const storeKey = 'statedge_demo_import_v1';
 let saved = null;
@@ -518,8 +519,8 @@ async function fetchOdds(refresh=false) {
     const outcomes=response.outcomes||[];
     if(!outcomes.length){clearOddsView();apiMessage('No lines from the selected sportsbooks',`The provider returned no ${marketLabel(state.sport,market)} prices for ${response.selection||'this selection'} at this event. Try other sportsbooks or a different market. Some exchanges do not offer player props.`);return;}
     $('api-message').style.display='none';
-    latestOdds={outcomes,market,sport:requestedSport,eventId,event:response.event,rejected:response.rejected,eventLabel:$('event-select').selectedOptions[0]?.textContent||''};$('odds-tools').hidden=false;$('best-odds').hidden=false;
-    renderOddsView();
+    latestOdds={outcomes,market,sport:requestedSport,eventId,books:selection.id,event:response.event,rejected:response.rejected,eventLabel:$('event-select').selectedOptions[0]?.textContent||''};$('odds-tools').hidden=false;$('best-odds').hidden=false;
+    renderOddsView();workbench.marketChanged();
     void historyView.load({sport:SPORT_KEYS[requestedSport],eventId,market,historyWarning:response.historyWarning});
     $('odds-footer').hidden=false;
     text('odds-footer',`${response.sourceCount||0} providers · ${response.selection} · The Odds API · Retrieved ${new Date(response.fetchedAt).toLocaleString()} · Credits left: ${response.remaining ?? 'not reported'}. Availability varies by provider, market and plan. Prices change; no guarantees.`);
@@ -533,7 +534,7 @@ function addQuoteToCombo(quote,{participant,market,line,side}){
 }
 function renderOddsView(){
  if(!latestOdds)return;
- const engine=marketOffers(latestOdds.outcomes,{freshOnly:$('hide-stale').checked});
+ const engine=marketOffers(workbench.filterQuotes(latestOdds.outcomes),{freshOnly:$('hide-stale').checked});
  allComparisons=engine.offers;
  const q=quoteSummary(engine.allQuotes.map(best=>({best})));
  text('freshness-summary',`${q.recent} recent · ${q.aging} aging · ${q.stale} stale · ${q.unknown} unknown. ${engine.excluded} quotes excluded before ranking; ${engine.rejected+(latestOdds.rejected||0)} invalid/ambiguous records rejected. No-vig requires complete same-book prices with known times ≤20 minutes old.`);
@@ -862,6 +863,7 @@ $('realtime-key-clear')?.addEventListener('click',async()=>{
  catch(error){text('realtime-key-status',`Could not remove key: ${error.message}`);}
 });
 void refreshRealtimeKeyStatus();
+const workbench=initWorkbench({getMarket:()=>latestOdds,navigate:target=>workspaces.go(target),onChange:()=>{if(latestOdds)renderOddsView();},onMarketResponse:response=>{if(latestOdds&&response.event.id===latestOdds.eventId&&response.market===latestOdds.market){latestOdds.outcomes=response.outcomes;renderOddsView();}}});
 const studio=initResearchStudio({getContext:()=>({sport:state.sport,entity:state.entity,stat:state.stat,statLabel:statName(state.stat),target:state.target,direction:state.direction,split:state.dataMode==='live'?state.split:'all',opponent:state.opponent,isDemo:state.isDemo,rows:matchingRows(),source:state.dataMode==='live'?(state.liveMeta?.source||'Verified game logs'):'Imported CSV'}),navigate:target=>workspaces.go(target)});
 const historyView=initMarketHistory();
 const comboBuilder=initComboBuilder({navigate:target=>workspaces.go(target)});

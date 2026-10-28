@@ -1,3 +1,9 @@
+# PogePicks v1.10.2 — Research Tools
+
+All six roadmap tools now have working foundations. Open **Research tools** for book preferences, reviewed settlement rules, bounded price alerts, hypothetical exposure, historical CSV imports and a paper-order lab. See [the Research Tools guide](docs/RESEARCH_TOOLS.md).
+
+Close the previous server, extract this release and run `start-windows.bat`. Existing keys are reused on the same computer/account. Research Tools settings and receipts save privately across release folders.
+
 # PogePicks v1.10.1 — Readability & workflow fixes
 
 A local sports research dashboard for NBA, NFL, MLB and NHL. This patch improves text size, aligned research comparisons, navigation and mobile controls, and fixes five reproduced workflow bugs. No npm dependencies or frontend build are required.
@@ -16,7 +22,7 @@ A local sports research dashboard for NBA, NFL, MLB and NHL. This patch improves
 1. Close the previous PogePicks server terminal.
 2. Download this branch using GitHub’s **Code → Download ZIP**, then extract the ZIP to a new folder.
 3. Double-click **start-windows.bat**. Install [Node.js LTS](https://nodejs.org/) first if prompted.
-4. Confirm **v1.10.1** in the dashboard. Leave the terminal open while using the app.
+4. Confirm **v1.10.2** in the dashboard. Leave the terminal open while using the app.
 
 On Mac/Linux run `sh start-mac-linux.sh`, or run `npm start` from the project folder and open `http://127.0.0.1:3000`. Node 18+ is required; current LTS is recommended. If an old dashboard appears, close its server and press Ctrl+Shift+R in the new tab.
 

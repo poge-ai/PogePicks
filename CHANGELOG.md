@@ -1,3 +1,9 @@
+## v1.10.2 — Research Tools series (October 28, 2026)
+
+- Six working Research Tools foundations: sportsbook preferences and assumed commissions, source-referenced settlement rules, exact-price alerts, hypothetical exposure mapping, historical CSV imports and a paper-order ledger.
+- Alert provider checks require an explicit request budget and interval; local checks use already-loaded quotes. Historical imports retain declared rights and timestamps separately from observed quotes.
+- Paper previews, explicit queues, exact-contract repricing, full simulated fills and user-entered settlement use persistent private records. No real-money orders are sent.
+
 ## v1.10.1 — Readability & workflow fixes (October 28, 2026)
 
 - Added aligned desktop research rows with L5/L10/L20/H2H cells, explicit sample counts and H2H opponent labels, result strips and source/time disclosures. A saved Rows/Cards preference and automatic cards with expandable mobile filters retain the existing research board data.
