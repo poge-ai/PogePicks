@@ -1,7 +1,7 @@
 import {SPORT_KEYS, STATS, STAT_LABELS, PROP_MARKETS, MARKET_TO_STAT, DEFAULT_LINES, outcome, summarize, importGameLogs, availableImportedStats,derivedGameRows} from './analytics.mjs';
 import {demoRowsFor} from './demo.mjs';
 import {TEAMS, TEAM_COUNTS, teamFor} from './teams.mjs';
-import {VERSION, CHANGES} from './release.mjs';
+import {VERSION, RELEASES, recentReleases} from './release.mjs';
 import {initAppearance} from './theme.mjs';
 import {quoteAge,quoteSummary} from './freshness.mjs';
 import {BOOKMAKERS, resolveBookSelection} from './bookmakers.mjs';
@@ -16,6 +16,7 @@ import {researchExplanation,projectionExplanation} from './research-guide.mjs';
 import {initTeamResearch} from './team-view.mjs';
 import {initWorkspace} from './workspace.mjs';
 import {initComboBuilder} from './combo-view.mjs';
+import {initResearchStudio} from './studio-view.mjs';
 import {COMBO_MARKETS} from './combo.mjs';
 
 const BOOK_PREF_KEY='statedge_bookmakers_v167';
@@ -31,7 +32,7 @@ let latestOdds=null;
 let allComparisons=[];
 function saveBookPrefs(){try{localStorage.setItem(BOOK_PREF_KEY,JSON.stringify({preset:activeBookPreset,keys:activeBookKeys}));}catch{}}
 function selectedBooks(){return activeBookPreset==='custom'?'custom:'+activeBookKeys.join(','):activeBookPreset;}
-function clearOddsView(){historyView.clear();$('market-mapping').hidden=true;latestOdds=null;allComparisons=[];document.getElementById('odds-tools').hidden=true;document.getElementById('odds-results').replaceChildren();document.getElementById('odds-footer').hidden=true;document.getElementById('best-odds').hidden=true;document.getElementById('best-odds-body').replaceChildren();}
+function clearOddsView(){historyView.clear();$('market-mapping').hidden=true;latestOdds=null;allComparisons=[];document.getElementById('odds-tools').hidden=true;document.getElementById('odds-results').replaceChildren();document.getElementById('odds-footer').hidden=true;document.getElementById('best-odds').hidden=true;document.getElementById('best-odds-body').replaceChildren();$('price-cards').replaceChildren();}
 const $ = id => document.getElementById(id);
 const storeKey = 'statedge_demo_import_v1';
 let saved = null;
@@ -349,6 +350,7 @@ function updateAnalysis() {
   renderDataCenter();
   renderCompareTray();
   updateFocusStrip();
+  studio.update();
   savePreferences();
 }
 
@@ -537,6 +539,7 @@ function selectedComparisons(){
 }
 function renderBestOdds(){
  const rows=selectedComparisons(),body=$('best-odds-body');
+ renderPriceCards(rows);
  const open=new Set([...body.querySelectorAll('[data-offer-key]')].filter(row=>!row.hidden).map(row=>row.dataset.offerKey));body.replaceChildren();
  text('best-odds-count',`Showing ${Math.min(rows.length,80)} of ${rows.length} contracts`);
  if(!rows.length){const tr=node('tr'),td=node('td','','No eligible quotes. Check freshness settings, market or search; an unknown timestamp is not a verified fresh price.');td.colSpan=9;tr.append(td);body.append(tr);return;}
@@ -563,6 +566,20 @@ function renderBestOdds(){
   }
   body.append(tr,detail);
  }
+}
+function renderPriceCards(rows){
+ const box=$('price-cards');box.replaceChildren();
+ for(const [index,item] of rows.slice(0,80).entries()){
+  const card=node('article','price-shopping-card quote-'+item.best.age.status),head=node('div','price-shopping-head'),identity=node('div'),price=node('strong','shopping-price',usPrice(item.best.price));
+  identity.append(node('small','',`#${index+1} · ${marketLabel(state.sport,item.market)}`),node('h4','',item.participant));head.append(identity,price);card.append(head,node('p','selection-chip '+item.side,selectionLabel(item)));
+  const books=node('div','book-price-chips');for(const q of item.ranking.slice(0,5))books.append(node('span',q===item.best?'best-book':'',`${q.bookmaker} ${usPrice(q.price)}`));card.append(books);
+  const meta=node('div','price-shopping-meta');meta.append(node('span','',`${item.providers} ${item.providers===1?'book':'books'} · ${item.best.age.status}`),node('strong','',item.advantage==null?'One quote':`${percentagePoints(item.advantage)} price gap`));card.append(meta,node('small','snapshot-source',`Best quote: ${item.best.updatedAt?localStart(item.best.updatedAt):'unknown time'} · ${item.settlement}`));
+  if(['stale','unknown'].includes(item.best.age.status))card.append(node('small','quote-warning',`${item.best.age.label} · snapshot availability unverified`));
+  const detail=node('details','shopping-details');detail.append(node('summary','','All quotes & fair price'));detail.append(node('p','helper-text',item.noVigConsensus==null?'No synchronized complete same-book market available for a fair price.':`Proportional no-vig consensus: ${usPrice(Math.round(item.noVigPrice))} (${(100*item.noVigConsensus).toFixed(1)}%), ${item.noVigBooks} books. This is market pricing, not a forecast.`));
+  for(const q of item.ranking)detail.append(node('p','helper-text',`${q.bookmaker} · ${usPrice(q.price)} · ${q.age.status} · ${q.updatedAt?localStart(q.updatedAt):'unknown time'}`));card.append(detail);
+  if(comboQuoteAllowed(item.best)){const add=node('button','combo-quote-add','＋ Add to NBA combo');add.type='button';add.addEventListener('click',()=>addQuoteToCombo(item.best,{participant:item.participant,market:item.market,line:item.point,side:item.side}));card.append(add);}box.append(card);
+ }
+ if(!rows.length)box.append(node('p','helper-text','No eligible prices match these filters.'));
 }
 function comboQuoteAllowed(quote){return latestOdds?.sport==='NBA'&&(quote.market!=='h2h'||quote.settlement==='h2h:2-way');}
 function displayOdds(){
@@ -638,6 +655,7 @@ function initBookmakerFilter(){
  updateBookmakerNote();
 }
 function updateBookmakerNote(){
+ text('bookmaker-summary',`Sportsbooks & exchanges · ${{us:'US sportsbooks',us_ex:'US exchanges',all_us:'All US sources',custom:activeBookKeys.length+' selected books'}[activeBookPreset]}`);
  $('bookmaker-custom').hidden=activeBookPreset!=='custom';
  let explanation='';
  if(activeBookPreset==='us')explanation='Regular US sportsbooks. Keeps the original v1.6.6 API request cost.';
@@ -700,7 +718,7 @@ function configureEvents() {
   $('clear-comparison').addEventListener('click',()=>{comparisonTray=[];persistComparison();renderCompareTray();text('compare-feedback','Comparison cleared.');});
   $('jump-to-research').addEventListener('click',()=>workspaces.go('research'));
   $('reset-context').addEventListener('click',()=>{state.split='all';state.opponent='all';$('split-select').value='all';$('research-opponent').value='';$('projection-factor').value='1';updateAnalysis();text('context-reset-state','✓ Location, opponent, and projection scenario reset.');});
-  $('research-opponent').addEventListener('change',e=>{state.opponent=e.target.value||'all';renderResearch();});
+  $('research-opponent').addEventListener('change',e=>{state.opponent=e.target.value||'all';renderResearch();studio.update();});
   $('projection-factor').addEventListener('change',renderMatchupProjection);
   $('split-select').addEventListener('change',e=>{state.split=e.target.value;updateAnalysis();});
   $('watch-current').addEventListener('click',()=>{
@@ -750,7 +768,7 @@ function configureEvents() {
     finally{$('key-save').disabled=false;text('key-save','Save & verify');}
   });
   $('key-remove').addEventListener('click',async()=>{
-    if(!confirm('Remove the saved API key from this local PogePicks website?'))return;
+    if(!confirm('Remove the saved API key for all PogePicks releases using this computer account?'))return;
     $('key-remove').disabled=true;
     try {
       const r=await fetch('/api/configure',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'clear'})});
@@ -786,9 +804,14 @@ function initReleaseNotes() {
   text('top-version',`v${VERSION}`);
   text('footer-version',`v${VERSION}`);
   text('release-version',`v${VERSION}`);
-  text('release-date','October 27, 2026');
+  text('release-date','October 28, 2026');
   const list=$('release-changes');list.replaceChildren();
-  for(const item of CHANGES) {list.append(node('li','',item));}
+  for(const release of recentReleases(RELEASES,VERSION)) {
+    const li=node('li','release-group');li.append(node('h3','',`v${release.version}`));
+    const ul=node('ul');for(const change of release.changes)ul.append(node('li','',change));li.append(ul);list.append(li);
+    const preview=node('details','release-preview'),summary=node('summary','',`v${release.version} · ${release.version===VERSION?'Current release':'Previous release'}`);preview.append(summary);
+    const previewList=node('ul');for(const change of release.changes)previewList.append(node('li','',change));preview.append(previewList);$('overview-release-notes').append(preview);
+  }
   const dialog=$('release-dialog');
   const dismiss=()=>{if(dialog.open)dialog.close();try{localStorage.setItem(`pogepicks_seen_v${VERSION}`,'1');}catch{}};
   $('release-dismiss').addEventListener('click',dismiss);
@@ -800,6 +823,7 @@ function initReleaseNotes() {
 // Optional data-provider settings; never send keys to the browser after save.
 async function refreshRealtimeKeyStatus(){
  try{const status=await request('/api/status');
+  text('credential-storage-status',status.credentialStorage?.warning||'API keys save privately for this computer and user account and are reused across releases. They are never stored in your browser.');
   const service=status.dataService||{};
   const auth=status.realtimeAuth||{};
   const message=!status.realtimeConfigured?'No Realtime Sports API key saved. Free public league sources remain active.':auth.verified?`✓ Realtime Sports API key VERIFIED. Last successful player sync: ${service.lastSuccess?new Date(service.lastSuccess).toLocaleString():'not yet tested'}; player data coverage varies.`:auth.code==='AUTH_REJECTED'?'Provider rejected the key (401). Check your Realtime Sports API account; public fallback remains available.':auth.code==='RATE_LIMITED'?'Provider quota exceeded. This does not mean the key is invalid.':'Key saved; provider authentication not verified. Click Test connection to learn why.';
@@ -828,6 +852,7 @@ $('realtime-key-clear')?.addEventListener('click',async()=>{
  catch(error){text('realtime-key-status',`Could not remove key: ${error.message}`);}
 });
 void refreshRealtimeKeyStatus();
+const studio=initResearchStudio({getContext:()=>({sport:state.sport,entity:state.entity,stat:state.stat,statLabel:statName(state.stat),target:state.target,direction:state.direction,split:state.dataMode==='live'?state.split:'all',opponent:state.opponent,isDemo:state.isDemo,rows:matchingRows(),source:state.dataMode==='live'?(state.liveMeta?.source||'Verified game logs'):'Imported CSV'}),navigate:target=>workspaces.go(target)});
 const historyView=initMarketHistory();
 const comboBuilder=initComboBuilder({navigate:target=>workspaces.go(target)});
 const teamResearchView=initTeamResearch(state.sport,{prepareCombo:value=>comboBuilder.prepare(value)});

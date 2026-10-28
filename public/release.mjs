@@ -1,41 +1,18 @@
-/** PogePicks v1.9.1 — cumulative updates since 1.6.7. */
-export const VERSION='1.9.1';
-export const CHANGES=[
- 'v1.9.1 · Team moneylines, game totals and spreads join player props. Price rankings use exact contracts; stale or unknown-time quotes are excluded by default before a best price is chosen.',
- 'v1.9.1 · Same-book proportional no-vig prices require complete synchronized outcomes, with two-way/three-way results and opposite spread handicaps kept distinct. Compare thresholds only at the same price.',
- 'v1.9.1 · Local observed quote history, line/price charts, CSV exports and sportsbook/market coverage mapping. History starts with actual fetched observations; opening/closing prices and missing intervals are not invented.',
- 'v1.9.1 · Added six roadmap initiatives and an authorized-API/paper-execution assessment. No real-money order placement is included.',
- 'v1.9.0 · Focused workspaces replace the single long dashboard: overview, analysis, team research, odds, saved research and settings keep their own space and preserve selections.',
- 'v1.9.0 · NBA combo builder: add actual single-play odds from the odds explorer, prepare lines from analysis/team research, or enter plays manually. See theoretical combined American/decimal odds, stake-inclusive return and profit.',
- 'v1.9.0 · Editable and removable plays, browser-local saving, duplicate-market protection and same-game/mixed-book/stale-quote notices. No historical hit rates are multiplied into betting forecasts.',
- 'v1.8.0 · NEW Team scores & head-to-head: recent final scores for both selected teams across NBA, NFL, MLB and NHL, with points/runs/goals scored, allowed and combined per game.',
- 'v1.8.0 · Compare your team-score or combined-game line against past scores, with Over/Under/push counts, L5/L10/L20 windows, location filters and optional playoffs. These are historical comparisons, not validated predictions.',
- 'v1.8.0 · Head-to-head merges both team schedules, deduplicates meetings and shows the selected team’s record and score averages. Source timestamps, incomplete season coverage and small samples remain visible.',
- 'v1.7.10 · Realtime Sports API: verify credentials directly against the documented sports endpoint, distinguish 401/403/429/network problems and accept opaque tokens containing punctuation.',
- 'v1.7.10 · Schedule verification now checks each future date individually to avoid missing matchups from incomplete month responses; outdated games are removed from the cached list.',
- 'v1.7.10 · Player Data Center displays the last recorded completed game separately from the time data was fetched; odds event refresh bypasses the old cache, with shorter quote caching.',
- 'v1.7.9 · Polish: a quick-jump selector and live research context bar make the current league, player, prop, target and data source visible at a glance.',
- 'v1.7.9 · Polish: configurable 0.5, 1 or 5 point adjustment steps for the target-line buttons, saved locally; repaired L40 preference restoration and source labeling in copied research summaries.',
- 'v1.7.9 · Polish: sportsbook quote age labels, an optional stale-price filter, and a transparent summary of fresh/aging/stale/unknown provider timestamps — without additional API requests.',
- 'v1.7.8 · NEW Settings & Colors section: five selectable background palettes, custom HEX accent picker, live preview, local persistence and one-click reset. Appearance never changes player stats or uses API credits.',
- 'v1.7.7 · Source-quality audit rejects invalid, future, same-day-unverified or mismatched records; per-stat game coverage and last-game date appear in Data Center.',
- 'v1.7.7 · Optional authenticated provider now has an on-disk cache with safe offline fallback, 30-minute normal TTL and limited retry cooldown after authentication/rate-limit failures.',
- 'v1.7.7 · Simultaneous duplicate athlete syncs are combined to avoid unnecessary API calls; force refresh and data-report copying improved.',
- 'v1.7.6 · Renamed StatEdge to PogePicks in the website, server, launcher, and release downloads.',
- 'v1.7.6 · Optional authenticated Realtime Sports API integration for player game logs across NBA, NFL, MLB and NHL, with source-aware fallback to existing public feeds.',
- 'v1.7.6 · Dedicated, locally saved data-provider key form; no scraping of realsports.io or unofficial access to its private APIs.',
- 'v1.7.6 · In-app product roadmap focused on data integrity, lineup/matchup context, time-split model validation, and price comparisons.',
- 'v1.6.8 · Historical matchup comparison: player performance against a selected opponent, overall baseline, sample size and home/away context.',
- 'v1.6.9 · Recency-weighted historical stat projections, middle-50% observed range and manual usage scenario multiplier (clearly not calibrated probabilities).',
- 'v1.7.0 · Best available sportsbook odds table with exact matching on player, prop, line and Over/Under side; best American odds and implied break-even probability.',
- 'v1.7.1 · Rank the providers per exact line, show percentage-point improvement versus the worst available price, inspect same-book no-vig market estimates and source timestamps.',
- 'v1.7.2 · Filter odds by side, search and sort best-price results, expand bookmaker rankings, copy summaries and export full CSV rankings without spending new API credits.',
- 'v1.7.3 · Simplified Probability Research with a source-aware research summary, understandable hit counts and uncertainty ranges, a plain-language backtest score, and explanations for each section.',
- 'v1.7.4 · Automatic NFL, MLB and NHL player game-log importing where the ESPN service exposes compatible season data; research summaries and projections now operate on those real logs.',
- 'v1.7.4 · MAJOR QoL: comparison workspace for three historical research snapshots, and clear data source / coverage / refresh center.',
- 'v1.7.4 · MINOR QoL: jump to probability research, reset matchup/location/scenario filters, and last-checked local timestamps.',
- 'v1.7.5 · Auto-sync game logs with NBA Stats API, nflverse, MLB Stats API, and NHL Web API; ESPN remains the automatic fallback when a primary provider is blocked or unavailable.',
- 'v1.7.5 · Added last-40-game history, actual source name and freshness labels, clearer errors, and made CSV import an optional backup rather than the normal setup.',
- 'No fake betting edges: historical baselines and price comparison are different concepts. Live data availability still depends on provider coverage and your plan.',
- 'All previous roster, schedule, player game-log, custom bookmaker/Polymarket selection, watchlist and CSV fallback features remain.'
+/** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
+export const VERSION='1.10.0';
+export const RELEASES=[
+ {version:'1.10.0',changes:[
+  'A refreshed charcoal workspace with violet navigation, compact stat tiles, clearer spacing and responsive line-shopping cards.',
+  'Research board: save actual loaded lines, search and filter your cards, compare L5 / L10 / L20 / H2H counts and inspect recent-result strips. Cards are dated snapshots, not generated picks.',
+  'A six-step research checklist and editable write-ups with counted historical angles, copied text and downloadable research images.',
+  'API keys now save in a private computer-account folder shared across releases. Existing keys in this release’s .env migrate automatically; saved keys never go to browser storage.',
+  'Dashboard and What’s New show only this release and the immediately previous release. Full release history remains in CHANGELOG.md.'
+ ]},
+ {version:'1.9.1',changes:[
+  'Team moneylines, game totals and spreads alongside player props, with exact-contract best-price comparison and stale-quote filtering.',
+  'Synchronized same-book no-vig prices, locally observed line/price history, CSV exports and sportsbook market coverage mapping.',
+  'Optional deeper team score history, six roadmap initiatives and an assessment of authorized API and paper-execution approaches.'
+ ]}
 ];
+export function recentReleases(releases,current=VERSION){const index=releases.findIndex(r=>r.version===current);return index<0?[]:releases.slice(index,index+2);}
+export const CHANGES=recentReleases(RELEASES).flatMap(r=>r.changes.map(change=>`v${r.version} · ${change}`));

@@ -18,24 +18,21 @@ import {createHash} from 'node:crypto';
 import {getSchedule,reconcileOddsEvents} from './lib/schedule.mjs';
 import {TEAM_COUNTS} from './public/teams.mjs';
 import {VERSION} from './public/release.mjs';
+import {createUserConfig} from './lib/user-config.mjs';
 import {resolveBookSelection} from './public/bookmakers.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
 
-// Tiny .env reader so beginners don't need to install a package.
-try {
-  const env = await fs.readFile(path.join(ROOT, '.env'), 'utf8');
-  for (const line of env.split(/\r?\n/)) {
-    const match = line.match(/^\s*([A-Z][A-Z0-9_]*)\s*=\s*(.*)\s*$/);
-    if (match && !process.env[match[1]]) process.env[match[1]] = match[2].replace(/^['"]|['"]$/g, '');
-  }
-} catch { /* .env is optional */ }
+const userConfig=await createUserConfig({root:ROOT});
+// Preserve existing non-secret project settings; credentials use the shared store.
+for(const [name,value] of Object.entries(userConfig.legacy))
+  if(!['ODDS_API_KEY','REALTIME_SPORTS_API_KEY'].includes(name)&&!process.env[name])process.env[name]=value;
 
 const PORT = Number(process.env.PORT || 3000);
 const marketHistory=createMarketHistory();
-let KEY = process.env.ODDS_API_KEY?.trim() || '';
-let REALTIME_KEY = process.env.REALTIME_SPORTS_API_KEY?.trim() || '';
+let KEY = userConfig.keys.ODDS_API_KEY;
+let REALTIME_KEY = userConfig.keys.REALTIME_SPORTS_API_KEY;
 const playerLogRequests = new Map();
 const REALTIME_TTL = 30 * 60 * 1000;
 const REALTIME_STALE_TTL = 24 * 60 * 60 * 1000;
@@ -51,7 +48,6 @@ async function realtimeDiagnostic(force=false){
 }
 let realtimeLastSuccess = null;
 let realtimeCooldownUntil = 0;
-const ENV_FILE = path.join(ROOT, '.env');
 let healthCache = null;
 async function diagnostic(force = false) {
   if (!force && healthCache && healthCache.expires > Date.now()) return healthCache.value;
@@ -108,7 +104,7 @@ async function handleApi(url, res) {
     catch(error){return json(res,error.status||502,{error:`Could not load completed team scores: ${error.message}`});}
   }
   if (url.pathname === '/api/realtime-verify') return json(res,200,await realtimeDiagnostic(true));
-  if (url.pathname === '/api/status') return json(res, 200, {configured:isConfigured(KEY), provider:'The Odds API', version:VERSION, teamCounts:TEAM_COUNTS, statsSource:REALTIME_KEY?'Realtime Sports API (optional) → NBA Stats / nflverse / MLB / NHL Web API → ESPN fallback':'NBA Stats / nflverse / MLB / NHL Web API → ESPN fallback', realtimeConfigured:Boolean(REALTIME_KEY),realtimeProvider:'Realtime Sports API (not Real Sports / realsports.io)',realtimeAuth:{verified:realtimeAuth.verified,code:realtimeAuth.code,message:realtimeAuth.message,checkedAt:realtimeAuth.checkedAt||null,remaining:realtimeAuth.remaining??null},dataService:{premium:REALTIME_KEY?(realtimeCooldownUntil>Date.now()?'paused':realtimeLastSuccess?'last_sync_ok':realtimeLastError?'error':'not_tested'):'not_configured',lastSuccess:realtimeLastSuccess,lastError:realtimeLastError?.at||null,cooldownUntil:realtimeCooldownUntil>Date.now()?new Date(realtimeCooldownUntil).toISOString():null}, oddsSource:'The Odds API (optional)'});
+  if (url.pathname === '/api/status') return json(res, 200, {configured:isConfigured(KEY), provider:'The Odds API', version:VERSION, teamCounts:TEAM_COUNTS,credentialStorage:{scope:'This computer and user account, shared across releases',warning:userConfig.warning}, statsSource:REALTIME_KEY?'Realtime Sports API (optional) → NBA Stats / nflverse / MLB / NHL Web API → ESPN fallback':'NBA Stats / nflverse / MLB / NHL Web API → ESPN fallback', realtimeConfigured:Boolean(REALTIME_KEY),realtimeProvider:'Realtime Sports API (not Real Sports / realsports.io)',realtimeAuth:{verified:realtimeAuth.verified,code:realtimeAuth.code,message:realtimeAuth.message,checkedAt:realtimeAuth.checkedAt||null,remaining:realtimeAuth.remaining??null},dataService:{premium:REALTIME_KEY?(realtimeCooldownUntil>Date.now()?'paused':realtimeLastSuccess?'last_sync_ok':realtimeLastError?'error':'not_tested'):'not_configured',lastSuccess:realtimeLastSuccess,lastError:realtimeLastError?.at||null,cooldownUntil:realtimeCooldownUntil>Date.now()?new Date(realtimeCooldownUntil).toISOString():null}, oddsSource:'The Odds API (optional)'});
   if (url.pathname === '/api/roster') {
     const sport = url.searchParams.get('sport');
     const team = url.searchParams.get('team');
@@ -234,14 +230,7 @@ async function handleApi(url, res) {
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 // Only accept browser configuration requests from this local website. Keep credentials server-side.
 async function saveKeyFile(value,envName='ODDS_API_KEY') {
-  const previous = await fs.readFile(ENV_FILE, 'utf8').catch(error => {
-    if (error.code === 'ENOENT') return '';
-    throw error;
-  });
-  const entries = previous.split(/\r?\n/).filter(line => !new RegExp(`^\\s*${envName}\\s*=`).test(line) && line.trim() !== '');
-  entries.unshift(`${envName}=${value}`);
-  await fs.writeFile(ENV_FILE, entries.join('\n') + '\n', {mode:0o600});
-  try { await fs.chmod(ENV_FILE, 0o600); } catch { /* Windows permissions differ */ }
+  await userConfig.save(envName,value);
   if(envName==='ODDS_API_KEY'){KEY=value;healthCache=null;cache.clear();}
   else{REALTIME_KEY=value;realtimeLastSuccess=null;realtimeLastError=null;realtimeCooldownUntil=0;realtimeAuth={verified:false,code:'NOT_TESTED',message:'Key saved. Test connection to verify.'};realtimeAuthExpiry=0;playerLogRequests.clear();}
 }
@@ -266,7 +255,7 @@ async function handleConfig(req, res,provider='odds') {
     const key = String(data.key ?? '').trim();
     if (data.action === 'clear') {
       await saveKeyFile('',provider==='realtime'?'REALTIME_SPORTS_API_KEY':'ODDS_API_KEY');
-      return json(res, 200, {configured:false, verified:false, message:'Saved API key removed from this PogePicks installation.'});
+      return json(res, 200, {configured:false, verified:false, message:'Saved API key removed from the shared configuration for this computer account.'});
     }
     if(provider==='realtime'){
       let clean;
@@ -288,7 +277,7 @@ async function handleConfig(req, res,provider='odds') {
   } catch (err) {
     if (err instanceof SyntaxError) return json(res, 400, {error:'Invalid connection form data.'});
     console.error('Could not save connection configuration:', err.code || err.name);
-    return json(res, 500, {error:'Could not save .env. Check that the extracted PogePicks folder is writable.'});
+    return json(res, 500, {error:'Could not save shared credentials. Check your private user configuration folder permissions.'});
   }
 }
 http.createServer(async (req, res) => {

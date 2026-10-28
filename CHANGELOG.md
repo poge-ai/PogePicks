@@ -1,3 +1,12 @@
+## v1.10.0 — Research studio & persistent settings (October 28, 2026)
+
+- Refreshed the dashboard with charcoal surfaces, violet navigation, league cards, clearer spacing and responsive exact-contract line-shopping cards. Existing appearance choices remain available.
+- Added a browser-local research board with search, league/direction filters, snapshot sorting, L5/L10/L20/H2H counts, sample sizes and recent hit/miss/push strips from actual loaded records. Demo records cannot be saved as research cards.
+- Added a six-step contextual research checklist with personal session assessments, and editable write-ups with selected historical angles, copy text and escaped SVG image export.
+- Moved server-side API credentials to a private computer-account configuration folder shared across extracted releases, with one-time legacy .env migration, atomic restricted-permission writes, environment overrides and persistent removal tombstones. No secrets go into browser storage or public responses.
+- Limited dashboard update previews and What’s New to the current and immediately previous release while retaining the complete changelog.
+- Retained team history, exact-market/no-vig calculations, observed quote history, NBA combo building and data-source audits. No new prediction, defense-rank or automated betting data is fabricated.
+
 ## v1.9.1 — Price & market intelligence (October 27, 2026)
 
 - Added team moneyline, game total and spread market selection for all four leagues, with normalized team selections, null moneyline thresholds, signed handicaps, and two/three-way outcome-set separation.

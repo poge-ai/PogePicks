@@ -3,3 +3,7 @@ node_modules/
 .DS_Store
 
 .cache/
+
+# Shared configuration should live outside the repository; exclude accidental copies.
+credentials.json
+.credentials-*.tmp

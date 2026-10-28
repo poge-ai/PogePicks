@@ -11,14 +11,14 @@ const project=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
 async function freePort(){const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const port=s.address().port;await new Promise(r=>s.close(r));return port;}
 
-test('v1.9.1 server serves valid ES modules, team history and safe in-app API setup',async()=>{
+test('v1.10.0 server serves valid ES modules, team history and safe in-app API setup',async()=>{
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'pogepicks-integration-'));
   let child;
   try {
     for (const item of ['server.js','public','lib']) await fs.cp(path.join(project,item),path.join(root,item),{recursive:true});
     await fs.cp(path.join(project,'tests/mock-provider.mjs'),path.join(root,'mock-provider.mjs'));
     const port=await freePort();const base=`http://127.0.0.1:${port}`;
-    child=spawn(process.execPath,['--import','./mock-provider.mjs','server.js'],{cwd:root,env:{...process.env,PORT:String(port),ODDS_API_KEY:''},stdio:'pipe'});
+    child=spawn(process.execPath,['--import','./mock-provider.mjs','server.js'],{cwd:root,env:{...process.env,PORT:String(port),ODDS_API_KEY:'',REALTIME_SPORTS_API_KEY:'',POGEPICKS_CONFIG_DIR:path.join(root,'private-config'),POGEPICKS_HISTORY_DIR:path.join(root,'.cache','market-history')},stdio:'pipe'});
     let alive=false;for(let i=0;i<70;i++){try{const r=await fetch(base+'/api/status');if(r.ok){alive=true;break;}}catch{}await sleep(100);}
     assert.equal(alive,true,'server did not start');
     const js=await fetch(base+'/analytics.mjs');
@@ -27,7 +27,7 @@ test('v1.9.1 server serves valid ES modules, team history and safe in-app API se
     assert.match(js.headers.get('x-content-type-options'),/nosniff/);
     for(const name of ['demo.mjs','release.mjs','teams.mjs','comparison.mjs','projections.mjs']) assert.match((await fetch(base+'/'+name)).headers.get('content-type'),/^text\/javascript/);
     const status=await fetch(base+'/api/status').then(r=>r.json());
-    assert.equal(status.version,'1.9.1');
+    assert.equal(status.version,'1.10.0');
     const teamResponse=await fetch(base+'/api/team-logs?sport=NBA&team=CHI');
     assert.equal(teamResponse.status,200);
     const history=await teamResponse.json();
@@ -44,7 +44,7 @@ test('v1.9.1 server serves valid ES modules, team history and safe in-app API se
     assert.match(page,/id="team-research"/);
     assert.equal((await fetch(base+'/team-view.mjs')).status,200);
     assert.equal((await fetch(base+'/team-research.mjs')).status,200);
-    for(const name of ['workspace.css','workspace.mjs','combo.mjs','combo-view.mjs','markets.mjs','market-intelligence.mjs','market-history-view.mjs','market.css'])assert.equal((await fetch(base+'/'+name)).status,200);
+    for(const name of ['workspace.css','workspace.mjs','combo.mjs','combo-view.mjs','markets.mjs','market-intelligence.mjs','market-history-view.mjs','market.css','studio.css','research-studio.mjs','studio-view.mjs'])assert.equal((await fetch(base+'/'+name)).status,200);
     assert.match(page,/id="combo-form"/);
     assert.match(page,/data-workspace="combo"/);
     assert.deepEqual(status.teamCounts,{NBA:30,NFL:32,MLB:30,NHL:32});
@@ -95,8 +95,9 @@ test('v1.9.1 server serves valid ES modules, team history and safe in-app API se
     assert.equal(JSON.stringify(provider).includes('rtsp_live.abc+231=='),false);
     assert.equal((await realtimeSetup({action:'clear'})).status,200);
     assert.equal((await fetch(base+'/api/status').then(r=>r.json())).realtimeConfigured,false);
-    const saved=await fs.readFile(path.join(root,'.env'),'utf8');
-    assert.match(saved,/ODDS_API_KEY=test_1234567890123456/);
+    const saved=JSON.parse(await fs.readFile(path.join(root,'private-config','credentials.json'),'utf8'));
+    assert.equal(saved.ODDS_API_KEY,'test_1234567890123456');
+    assert.equal((await fetch(base+'/private-config/credentials.json')).status,404);
     const diag=await fetch(base+'/api/diagnostics').then(r=>r.json());
     assert.equal(diag.verified,true);
     assert.equal(JSON.stringify(diag).includes('test_1234567890123456'),false);
@@ -143,9 +144,27 @@ test('v1.9.1 server serves valid ES modules, team history and safe in-app API se
     assert.equal(custom.outcomes.length,0,'unexpected books are not included in a custom selection');assert.ok(custom.rejected>0);
     assert.equal((await setup({action:'clear'})).status,200);
     assert.equal((await fetch(base+'/api/status').then(r=>r.json())).configured,false);
-    assert.doesNotMatch(await fs.readFile(path.join(root,'.env'),'utf8'),/test_1234567890123456/);
+    assert.equal(JSON.parse(await fs.readFile(path.join(root,'private-config','credentials.json'),'utf8')).ODDS_API_KEY,'');
   } finally {
     if(child){child.kill('SIGTERM');await sleep(100);if(child.exitCode===null)child.kill('SIGKILL');}
     await fs.rm(root,{recursive:true,force:true});
   }
+});
+
+test('saved HTTP credentials survive a new release folder and remain cleared when an old .env is present',async()=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'pogepicks-upgrade-'));let child;
+ const stop=async()=>{if(!child)return;const old=child;child=null;await new Promise(resolve=>{old.once('exit',resolve);old.kill('SIGTERM');});};
+ try{
+  const releases=[path.join(root,'a'),path.join(root,'b')];
+  for(const release of releases){await fs.mkdir(release);for(const item of ['server.js','lib','public'])await fs.cp(path.join(project,item),path.join(release,item),{recursive:true});await fs.cp(path.join(project,'tests/mock-provider.mjs'),path.join(release,'mock-provider.mjs'));}
+  await fs.writeFile(path.join(releases[0],'.env'),'ODDS_API_KEY=test_legacy_1234567890\n');
+  async function start(release){const port=await freePort(),base=`http://127.0.0.1:${port}`;child=spawn(process.execPath,['--import','./mock-provider.mjs','server.js'],{cwd:release,env:{...process.env,PORT:String(port),ODDS_API_KEY:'',REALTIME_SPORTS_API_KEY:'',POGEPICKS_CONFIG_DIR:path.join(root,'private')},stdio:'pipe'});for(let i=0;i<70;i++){try{if((await fetch(base+'/api/status')).ok)return base;}catch{}await sleep(100);}throw Error('Upgrade test server did not start');}
+  let base=await start(releases[0]);
+  const configure=body=>fetch(base+'/api/configure',{method:'POST',headers:{'Content-Type':'application/json',Origin:base},body:JSON.stringify(body)});
+  assert.equal((await configure({key:'test_1234567890123456'})).status,200);await stop();
+  base=await start(releases[1]);const status=await fetch(base+'/api/status').then(r=>r.json());assert.equal(status.configured,true);assert.equal(JSON.stringify(status).includes('test_1234567890123456'),false);assert.equal((await fetch(base+'/api/diagnostics').then(r=>r.json())).verified,true);
+  await assert.rejects(fs.access(path.join(releases[1],'.env')));
+  assert.equal((await configure({action:'clear'})).status,200);await stop();
+  base=await start(releases[0]);assert.equal((await fetch(base+'/api/status').then(r=>r.json())).configured,false);
+ }finally{await stop();await fs.rm(root,{recursive:true,force:true});}
 });

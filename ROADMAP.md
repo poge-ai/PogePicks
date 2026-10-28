@@ -1,5 +1,12 @@
 # PogePicks roadmap (updated for v1.9.1)
 
+## Completed in v1.10.0
+
+- Research board, historical window/H2H tiles, recent-result strips, contextual research checklist and editable research write-ups with image export.
+- Responsive line-shopping cards and a calmer charcoal/violet workspace.
+- API keys shared across releases on the same computer/account, legacy migration, explicit removal and latest-two release summaries.
+- Future data milestone: obtain source-verified minutes/snaps/routes/target-share coverage, injury/lineup status and defensible position-level opponent metrics before displaying opportunity or defense-versus-position ratings. The current checklist explains this context without inventing those numbers.
+
 ## Completed in v1.9.1
 - Team moneylines, game totals and spreads alongside player props, with explicit provider market keys and returned sportsbook coverage.
 - Optional 2/3/5-season team score requests, bounded in flight and labeled for incomplete coverage.
