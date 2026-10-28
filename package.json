@@ -1,7 +1,7 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.9.0",
-  "description": "PogePicks v1.9.0: focused research workspaces and an NBA combo odds builder.",
+  "version": "1.9.1",
+  "description": "PogePicks v1.9.1: moneylines, totals, exact-contract price intelligence, no-vig prices and observed line movement.",
   "type": "module",
   "scripts": {
     "start": "node server.js",

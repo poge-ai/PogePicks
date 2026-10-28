@@ -1,6 +1,7 @@
 /* Offline fixture: mocks ESPN scoreboard, ESPN roster and The Odds API. */
 const FIXTURE_TIME = new Date(Date.now()+2*86400000).toISOString();
 const gameStart=()=>FIXTURE_TIME;
+const quoteCalls=new Map();
 const scoreboard=(league)=>{
  const opponents={
   'basketball/nba':['Chicago Bulls','Boston Celtics'],
@@ -69,10 +70,31 @@ globalThis.fetch=async(url,options={})=>{
  if(target.searchParams.get('apiKey')!=='test_1234567890123456')return Response.json({message:'Bad API key'},{status:401});
  const h={'Content-Type':'application/json','x-requests-remaining':'490'};
  if(target.pathname==='/v4/sports/')return new Response(JSON.stringify([{key:'basketball_nba',active:true}]),{status:200,headers:h});
- if(target.pathname==='/v4/sports/basketball_nba/events')return new Response(JSON.stringify([
-  {id:'exampleevent123456',home_team:'Chicago Bulls',away_team:'Boston Celtics',commence_time:gameStart()},
-  {id:'bogusevent123456',home_team:'Chicago Bulls',away_team:'Los Angeles Lakers',commence_time:gameStart()}
- ]),{status:200,headers:h});
- if(target.pathname.includes('/odds'))return new Response(JSON.stringify({id:'exampleevent123456',home_team:'Chicago Bulls',away_team:'Boston Celtics',bookmakers:[{key:'book1',title:'Example Book',markets:[{key:'player_rebounds_assists',outcomes:[{name:'Over',description:'Example Player',point:12.5,price:-115},{name:'Under',description:'Example Player',point:12.5,price:-105}]}]}]}),{status:200,headers:h});
+ const leagueInfo={basketball_nba:['Chicago Bulls','Boston Celtics','exampleevent123456'],americanfootball_nfl:['Chicago Bears','Green Bay Packers','eventnfl12345678'],baseball_mlb:['Chicago Cubs','Chicago White Sox','eventmlb12345678'],icehockey_nhl:['Chicago Blackhawks','Boston Bruins','eventnhl12345678']};
+ const eventMatch=target.pathname.match(/^\/v4\/sports\/([^/]+)\/events$/);
+ if(eventMatch&&leagueInfo[eventMatch[1]]){
+  const [home,away,id]=leagueInfo[eventMatch[1]];
+  return Response.json([{id,home_team:home,away_team:away,commence_time:gameStart()},...(eventMatch[1]==='basketball_nba'?[{id:'bogusevent123456',home_team:home,away_team:'Los Angeles Lakers',commence_time:gameStart()}]:[])],{headers:h});
+ }
+ const oddsMatch=target.pathname.match(/^\/v4\/sports\/([^/]+)\/events\/([^/]+)\/odds$/);
+ if(oddsMatch&&leagueInfo[oddsMatch[1]]){
+  const [home,away]=leagueInfo[oddsMatch[1]],market=target.searchParams.get('markets'),key=oddsMatch[1]+':'+market;
+  const count=(quoteCalls.get(key)||0)+1;quoteCalls.set(key,count);
+  const time=new Date().toISOString(),old=new Date(Date.now()-31*60000).toISOString();
+  const book=(key,title,outcomes,updated=time)=>({key,title,...updated?{last_update:updated}:{},markets:[{key:market,...updated?{last_update:updated}:{},outcomes}]});
+  let books;
+  if(market==='h2h')books=[
+   book('book1','Example Book',[{name:home,price:count===1?-120:-130},{name:away,price:110}]),
+   book('book2','Second Book',[{name:home,price:-125},{name:away,price:115}]),
+   book('oldbook','Old Snapshot Book',[{name:home,price:300},{name:away,price:-400}],old),
+   book('unknownbook','Unknown Time Book',[{name:home,price:500},{name:away,price:-600}],null)
+  ];
+  else if(market==='totals'){
+   const line=oddsMatch[1]==='basketball_nba'?224.5:oddsMatch[1]==='americanfootball_nfl'?46.5:oddsMatch[1]==='baseball_mlb'?8.5:5.5;
+   books=[book('book1','Example Book',[{name:'Over',point:line+(count>1?1:0),price:-110},{name:'Under',point:line+(count>1?1:0),price:-110}]),book('book2','Second Book',[{name:'Over',point:line+1,price:-110},{name:'Under',point:line+1,price:-110}])];
+  }else if(market==='spreads')books=[book('book1','Example Book',[{name:home,point:-3.5,price:-110},{name:away,point:3.5,price:-110}]),book('book2','Second Book',[{name:home,point:-4.5,price:-110},{name:away,point:4.5,price:-110}])];
+  else books=[book('book1','Example Book',[{name:'Over',description:'Example Player',point:12.5,price:-115},{name:'Under',description:'Example Player',point:12.5,price:-105}])];
+  return Response.json({id:oddsMatch[2],sport_key:oddsMatch[1],home_team:home,away_team:away,commence_time:gameStart(),bookmakers:books},{headers:h});
+ }
  return new Response('{}',{status:404});
 };

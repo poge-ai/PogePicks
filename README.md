@@ -1,4 +1,36 @@
-# PogePicks v1.9.0 — Focused workspaces & NBA combo builder
+# PogePicks v1.9.1 — Price & market intelligence
+
+Close the previous server, extract the v1.9.1 project into a new folder, copy your private `.env` if you use provider keys, and launch `start-windows.bat` or `npm start`. There are no new package dependencies.
+
+## Team prices and better comparisons
+
+In **Live odds explorer**, choose **Team moneyline**, **Game total**, **Spread/Run line/Puck line**, or a player prop. NBA/NFL totals use points, MLB totals use runs, and NHL totals use goals. Prices are still supplied by your own The Odds API account; availability depends on the selected providers and plan.
+
+**More team history:** Team scores & H2H can now request 2, 3 or 5 seasons. Requests run in small batches; missing seasons/stages stay explicit. A larger historical sample can include changed rosters and does not by itself establish better predictive accuracy.
+
+Known timestamps no older than 20 minutes are required by default. Old/unknown individual quotes are removed **before** the best price is selected; a fresh second-best book can still be shown. Uncheck the freshness requirement to inspect older/unknown snapshots, whose availability is unverified. Quote ages update locally without background provider calls.
+
+Price rankings compare the same event, market, selection, exact line and settlement outcome set. Two-way and three-way moneylines remain separate. A “best threshold at this price” badge compares returned thresholds only at the same offered American odds; different lines at different prices are not declared a predictive edge. Verify book-specific overtime, regulation, void, tie and exchange-fee rules.
+
+These are quoted gross prices. Exchange commission, liquidity limits, personalized limits and other account-specific fees are not netted out unless already reflected in the provider's price.
+
+**No-vig fair prices** use proportional margin removal from complete outcomes at one book. Totals/props require Over and Under at the same line; spreads require opposite handicaps for the two teams; moneylines include every expected outcome, including Draw for a three-way set. Missing, stale/unknown or more than two minutes apart quotes do not generate a fair estimate. The summary averages eligible per-book probabilities, while details show each book's fair price and overround. These are price-derived market estimates, not forecasts.
+
+Open **Sportsbook & market mapping** to inspect returned provider IDs, market keys, coverage and timestamps. Requested books that returned no data are not advertised as available. NBA two-way moneylines, totals and spreads can be added to the existing combo builder.
+
+## Observed line movement
+
+Open **Observed line movement** after fetching odds. Each series keeps the book, event, market, selection and settlement type separate while tracking changes to its line and price. The first and latest **locally observed** values, a chart and CSV export are available. Gaps over 30 minutes are not connected on the chart.
+
+Collection starts with quotes fetched by this app. It does not infer earlier quotes, sportsbook opening/closing prices or gaps. Paid historical backfill is not included. Each forced **Get current odds** request can consume provider credits; filters and history reads do not. Cached responses do not become new historical observations. Records survive server restarts in ignored `.cache/market-history/`, bounded to 30 days, 2,400 records per event-market and 100 event-market files. `POGEPICKS_HISTORY_DIR` can select another local directory.
+
+## Automation and next steps
+
+See [the automated-betting feasibility assessment](docs/AUTOMATED_BETTING.md) for official API evidence, prerequisites and a paper-first approach. This version retrieves prices and calculates research outputs; it does not place real-money orders. The roadmap now contains [six additional initiatives](ROADMAP.md#six-new-initiatives-after-v191).
+
+Validation uses provider-shaped fixtures and browser checks. Actual provider access, quote accuracy and execution eligibility have not been live-certified. Run `npm test` for automated verification.
+
+## Previous release: v1.9.0 — Focused workspaces & NBA combo builder
 
 Close the previous server, extract the v1.9.0 project to a new folder, copy your private `.env` if you use optional keys, and run `start-windows.bat` on Windows or `npm start` from the folder. Confirm **v1.9.0**. Node LTS is recommended; no packages or frontend build are needed.
 

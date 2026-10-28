@@ -1,6 +1,10 @@
-/** PogePicks v1.9.0 — cumulative updates since 1.6.7. */
-export const VERSION='1.9.0';
+/** PogePicks v1.9.1 — cumulative updates since 1.6.7. */
+export const VERSION='1.9.1';
 export const CHANGES=[
+ 'v1.9.1 · Team moneylines, game totals and spreads join player props. Price rankings use exact contracts; stale or unknown-time quotes are excluded by default before a best price is chosen.',
+ 'v1.9.1 · Same-book proportional no-vig prices require complete synchronized outcomes, with two-way/three-way results and opposite spread handicaps kept distinct. Compare thresholds only at the same price.',
+ 'v1.9.1 · Local observed quote history, line/price charts, CSV exports and sportsbook/market coverage mapping. History starts with actual fetched observations; opening/closing prices and missing intervals are not invented.',
+ 'v1.9.1 · Added six roadmap initiatives and an authorized-API/paper-execution assessment. No real-money order placement is included.',
  'v1.9.0 · Focused workspaces replace the single long dashboard: overview, analysis, team research, odds, saved research and settings keep their own space and preserve selections.',
  'v1.9.0 · NBA combo builder: add actual single-play odds from the odds explorer, prepare lines from analysis/team research, or enter plays manually. See theoretical combined American/decimal odds, stake-inclusive return and profit.',
  'v1.9.0 · Editable and removable plays, browser-local saving, duplicate-market protection and same-game/mixed-book/stale-quote notices. No historical hit rates are multiplied into betting forecasts.',

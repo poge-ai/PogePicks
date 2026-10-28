@@ -66,6 +66,7 @@ export function initTeamResearch(initialSport='NBA',{prepareCombo}={}){
   }
   function render(){
     const options=settings(),[team,opponent]=selectedNames();
+    const depth=Number($('team-history-depth').value);
     const first=data[0]?filterTeamGames(data[0].games,options):null;
     const second=data[1]?filterTeamGames(data[1].games,options):null;
     txt('team-history-line-label',options.market==='total'?`COMBINED GAME LINE (${SCORE_UNITS[sport].toUpperCase()})`:`TEAM SCORE LINE (${SCORE_UNITS[sport].toUpperCase()})`);
@@ -77,21 +78,21 @@ export function initTeamResearch(initialSport='NBA',{prepareCombo}={}){
     const meetings=filterTeamGames(all,{...options,window:'all'});
     drawSummary('team-history-h2h-summary',data.some(Boolean)?meetings:null,`${team.name} vs ${opponent.name}`,options);
     txt('team-history-h2h-note',!data.some(Boolean)?'Load both teams to compare their past meetings.':meetings.length===0?
-      `No meetings found in the returned two-season history for these filters. This does not mean the teams have never met.${failures.length||data.some(d=>d?.partial)?' Source coverage is incomplete.':''}`:
-      `${meetings.length} meetings in the returned two-season history; showing all matching meetings, independent of the recent-game window.${meetings.length<5?' Small head-to-head sample.':''}${failures.length||data.some(d=>d?.partial)?' Incomplete source coverage may omit meetings.':''}`);
+      `No meetings found in the requested ${depth}-season history for these filters. This does not mean the teams have never met.${failures.length||data.some(d=>d?.partial)?' Source coverage is incomplete.':''}`:
+      `${meetings.length} meetings in the requested ${depth}-season history; showing all matching meetings, independent of the recent-game window.${meetings.length<5?' Small head-to-head sample.':''}${failures.length||data.some(d=>d?.partial)?' Incomplete source coverage may omit meetings.':''}`);
     table('team-history-h2h-table',meetings,`${team.name} head-to-head`,options);
     txt('team-history-filter-note',`Recent tables: ${options.window==='all'?'all returned games':`last ${options.window} games`} after ${options.seasonType==='regular'?'regular-season':'regular-season + playoff'} and ${options.location==='all'?'all-location':options.location} filters. Head-to-head home/away is from ${team.name}’s perspective.`);
     const source=$('team-history-sources');source.replaceChildren();
-    data.forEach((d,i)=>{if(d)source.append(element('p',`${i===0?team.name:opponent.name}: ${d.source} · ${d.seasons.join(', ')} · latest completed game ${d.latestGame||'none returned'} · fetched ${new Date(d.fetchedAt).toLocaleString()}${d.cached?' · cached (15-minute refresh window)':''} · ${d.excluded} unusable/non-final/exhibition entries excluded.${d.warning?' '+d.warning:''}`));});
+    data.forEach((d,i)=>{if(d)source.append(element('p',`${i===0?team.name:opponent.name}: ${d.source} · requested seasons ${d.seasons.join(', ')} · latest completed game ${d.latestGame||'none returned'} · fetched ${new Date(d.fetchedAt).toLocaleString()}${d.cached?' · cached (15-minute refresh window)':''} · ${d.excluded} unusable/non-final/exhibition entries excluded.${d.warning?' '+d.warning:''}`));});
   }
   async function load(refresh=false){
     controller?.abort();controller=new AbortController();const signal=controller.signal,requestToken=++token;
     data=[null,null];failures=[];render();
     $('team-history-load').disabled=true;$('team-history-refresh').disabled=true;
     txt('team-history-status','Loading completed scores for both teams…');
-    const teams=[$('team-history-team').value,$('team-history-opponent').value];
+    const teams=[$('team-history-team').value,$('team-history-opponent').value],depth=$('team-history-depth').value;
     const results=await Promise.allSettled(teams.map(async team=>{
-      const params=new URLSearchParams({sport,team});if(refresh)params.set('refresh','1');
+      const params=new URLSearchParams({sport,team,seasons:depth});if(refresh)params.set('refresh','1');
       const response=await fetch('/api/team-logs?'+params,{signal,headers:{Accept:'application/json'}});
       const payload=await response.json();
       if(!response.ok)throw Error(payload.error||'Team scores unavailable.');
@@ -110,6 +111,7 @@ export function initTeamResearch(initialSport='NBA',{prepareCombo}={}){
     clear('Team changed. Load scores for this matchup.');
   });
   $('team-history-opponent').addEventListener('change',()=>clear('Opponent changed. Load scores for this matchup.'));
+  $('team-history-depth').addEventListener('change',()=>clear('History depth changed. Load scores again; older seasons may have different rosters or incomplete coverage.'));
   $('team-history-load').addEventListener('click',()=>void load());
   $('team-history-refresh').addEventListener('click',()=>void load(true));
   for(const id of ['team-history-window','team-history-location','team-history-season'])$(id).addEventListener('change',render);

@@ -1,4 +1,4 @@
-/** PogePicks v1.7.0–v1.7.2: exact-line sportsbook comparisons.
+/** Legacy exact-line helpers retained for compatibility; v1.9.1 pricing uses market-intelligence.mjs.
  * All prices are American; no cross-market/line comparisons or predictive claims.
  */
 import {impliedProbability, noVigProb} from './research.mjs';
@@ -6,7 +6,7 @@ const norm = x => String(x ?? '').trim().replace(/\s+/g,' ').toLocaleLowerCase('
 const num = x => typeof x === 'number' && Number.isFinite(x) ? x : null;
 const acceptablePrice = x => num(x)!==null && Math.abs(x)>=100 && x!==0;
 const updated = x => {const time=Date.parse(x||'');return Number.isFinite(time)?time:null;};
-export const usPrice=x=>!acceptablePrice(x)?'—':`${x>0?'+':''}${Math.round(x)}`;
+export const usPrice=x=>!acceptablePrice(x)?'—':`${x>0?'+':''}${x}`;
 export const percentagePoints=p=>p===null?'—':`${(100*p).toFixed(1)} pp`;
 function orderedQuotes(outcomes,market){
  const dedup=new Map();
