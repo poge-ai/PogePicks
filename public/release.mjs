@@ -1,6 +1,9 @@
-/** PogePicks v1.7.10 — cumulative updates since 1.6.7. */
-export const VERSION='1.7.10';
+/** PogePicks v1.8.0 — cumulative updates since 1.6.7. */
+export const VERSION='1.8.0';
 export const CHANGES=[
+ 'v1.8.0 · NEW Team scores & head-to-head: recent final scores for both selected teams across NBA, NFL, MLB and NHL, with points/runs/goals scored, allowed and combined per game.',
+ 'v1.8.0 · Compare your team-score or combined-game line against past scores, with Over/Under/push counts, L5/L10/L20 windows, location filters and optional playoffs. These are historical comparisons, not validated predictions.',
+ 'v1.8.0 · Head-to-head merges both team schedules, deduplicates meetings and shows the selected team’s record and score averages. Source timestamps, incomplete season coverage and small samples remain visible.',
  'v1.7.10 · Realtime Sports API: verify credentials directly against the documented sports endpoint, distinguish 401/403/429/network problems and accept opaque tokens containing punctuation.',
  'v1.7.10 · Schedule verification now checks each future date individually to avoid missing matchups from incomplete month responses; outdated games are removed from the cached list.',
  'v1.7.10 · Player Data Center displays the last recorded completed game separately from the time data was fetched; odds event refresh bypasses the old cache, with shorter quote caching.',

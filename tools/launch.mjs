@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
+import {VERSION} from '../public/release.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const env=await readFile(path.join(root,'.env'),'utf8').catch(()=>'');
@@ -14,7 +15,7 @@ const url=`http://127.0.0.1:${port}`;
 const server=spawn(process.execPath,['server.js'],{cwd:root,env:process.env,stdio:'inherit'});
 let exited=false;
 server.on('exit',()=>{exited=true;});
-console.log('Starting PogePicks v1.7.10…');
+console.log(`Starting PogePicks v${VERSION}…`);
 let ready=false,occupied=false;
 for(let i=0;i<60;i++){
   if(exited)break;
@@ -22,7 +23,7 @@ for(let i=0;i<60;i++){
     const r=await fetch(`${url}/api/status`,{signal:AbortSignal.timeout(350)});
     if(r.ok) {
       const info=await r.json();
-      if(info.version==='1.7.10'){ready=true;break;}
+      if(info.version===VERSION){ready=true;break;}
       occupied=true;
     }
   } catch {/* server not listening yet */}

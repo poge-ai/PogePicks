@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {verifyOddsKey, isConfigured, healthMessage} from './lib/odds-health.mjs';
 import {getTeamRoster} from './lib/rosters.mjs';
+import {getTeamLogs} from './lib/team-logs.mjs';
 import {getAutoPlayerLogs} from './lib/auto-provider-logs.mjs';
 import {getRealtimePlayerLogs} from './lib/realtime-sports.mjs';
 import {verifyRealtimeKey,normalizeRealtimeKey} from './lib/realtime-auth.mjs';
@@ -14,6 +15,7 @@ import {cacheKey,loadProviderCache,saveProviderCache} from './lib/provider-cache
 import {createHash} from 'node:crypto';
 import {getSchedule,reconcileOddsEvents} from './lib/schedule.mjs';
 import {TEAM_COUNTS} from './public/teams.mjs';
+import {VERSION} from './public/release.mjs';
 import {resolveBookSelection} from './public/bookmakers.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -47,7 +49,6 @@ async function realtimeDiagnostic(force=false){
 let realtimeLastSuccess = null;
 let realtimeCooldownUntil = 0;
 const ENV_FILE = path.join(ROOT, '.env');
-const VERSION = '1.7.10';
 let healthCache = null;
 async function diagnostic(force = false) {
   if (!force && healthCache && healthCache.expires > Date.now()) return healthCache.value;
@@ -94,6 +95,10 @@ async function providerFetch(url, cacheKey, ttlMs, force=false) {
 }
 
 async function handleApi(url, res) {
+  if (url.pathname === '/api/team-logs') {
+    try {return json(res,200,await getTeamLogs({sport:url.searchParams.get('sport'),team:url.searchParams.get('team'),refresh:url.searchParams.get('refresh')==='1'}));}
+    catch(error){return json(res,error.status||502,{error:`Could not load completed team scores: ${error.message}`});}
+  }
   if (url.pathname === '/api/realtime-verify') return json(res,200,await realtimeDiagnostic(true));
   if (url.pathname === '/api/status') return json(res, 200, {configured:isConfigured(KEY), provider:'The Odds API', version:VERSION, teamCounts:TEAM_COUNTS, statsSource:REALTIME_KEY?'Realtime Sports API (optional) → NBA Stats / nflverse / MLB / NHL Web API → ESPN fallback':'NBA Stats / nflverse / MLB / NHL Web API → ESPN fallback', realtimeConfigured:Boolean(REALTIME_KEY),realtimeProvider:'Realtime Sports API (not Real Sports / realsports.io)',realtimeAuth:{verified:realtimeAuth.verified,code:realtimeAuth.code,message:realtimeAuth.message,checkedAt:realtimeAuth.checkedAt||null,remaining:realtimeAuth.remaining??null},dataService:{premium:REALTIME_KEY?(realtimeCooldownUntil>Date.now()?'paused':realtimeLastSuccess?'last_sync_ok':realtimeLastError?'error':'not_tested'):'not_configured',lastSuccess:realtimeLastSuccess,lastError:realtimeLastError?.at||null,cooldownUntil:realtimeCooldownUntil>Date.now()?new Date(realtimeCooldownUntil).toISOString():null}, oddsSource:'The Odds API (optional)'});
   if (url.pathname === '/api/roster') {

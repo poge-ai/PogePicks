@@ -1,4 +1,10 @@
-# PogePicks roadmap (updated for v1.7.10)
+# PogePicks roadmap (updated for v1.8.0)
+
+## Completed in v1.8.0
+- Recent completed scores and scoring/allowed averages for both teams, across all four leagues.
+- Head-to-head score tables, records, combined totals and user-line Over/Under/push summaries.
+- Explicit sample, game-type, location, source freshness and partial-coverage labels.
+- This release adds historical team context; opponent defensive ratings, pace, availability and calibrated forecasts remain future work.
 
 ## Completed in this hotfix
 - Direct connection testing with actionable HTTP/credential errors, separate from game-log existence.
@@ -15,7 +21,7 @@
 ---
 
 # PogePicks product roadmap
-**Updated October 27, 2026 · Current release v1.7.10**
+**Updated October 27, 2026 · Current release v1.8.0**
 
 PogePicks should become easier to use **and** statistically more trustworthy. The roadmap below sets intended priorities, not promised release dates. Statistically sound results may show *no edge* and should never be presented as guaranteed wins.
 
@@ -33,7 +39,8 @@ PogePicks should become easier to use **and** statistically more trustworthy. Th
 |---|---|---|---|
 | **v1.7.6 — Done** | Rebrand and add an optional authorized provider | PogePicks name; Realtime Sports API key form; player logs with automatic fallback; roadmap; release notes | Existing dashboard passes regression checks; adapter validates sport/team/player and rejects unplayed games |
 | **v1.7.10 — Now** | Reliability & visibility | Per-stat coverage, last-game date, synced/stale labeling, safer on-disk fallback and basic identity-field audits | Fixture tests verify rejection and coverage; live league/provider access, full identity matching and team logs are still outstanding |
-| **v1.8.0** | Matchup research | Verified opposing-team defensive stats, minutes/snaps/usage, pace, depth chart and player availability when licensed | Features tied to dates; show missing coverage and opponent-sample sizes, not fake certainty |
+| **v1.8.0 — Done** | Team matchup research | Completed team scores, scored/allowed averages, H2H history and user-line Over/Under comparisons | Final/identity/score checks, partial-source labels and explicit sample sizes; live ESPN access still needs validation |
+| **Future matchup context** | Availability and tempo | Opponent defensive ratings, minutes/snaps/usage, pace, depth chart and licensed player availability | Features tied to dates with no future information and no unsupported accuracy claims |
 | **v1.8.1** | Defensible probabilities | Time-ordered walk-forward backtests by league/market; training vs test separation; Brier/log-loss, calibration and intervals | Forecast bins demonstrably calibrated on held-out games; publish sample and failure cases; abstain where evidence weak |
 | **v1.8.2** | Bet-price research | Opening/current quotes and timestamps, book rankings, matching settlement rules, break-even and no-vig estimates | No line comparisons between different props; stale odds excluded or labeled; quote collection lawful and budgeted |
 | **v1.9.0** | Friendly decision workflow | Explanation cards, dashboard presets, saved research, source notices, prediction performance history, accessibility and budget tracking | A newcomer can distinguish hit rate from forecast from price, audit a recommendation, and see when there is no validated edge |
@@ -61,4 +68,4 @@ Test at least two players for each league, report athlete/team name, selected st
 - Add source-specific audit coverage checks (minutes for NBA, snaps NFL, plate appearances MLB, ice time NHL) **only when those fields are available and meaningfully comparable**.
 - Persist team and roster snapshots with timestamps, and validate current and historical opponent IDs against schedules.
 - Add end-to-end live smoke checks for one real player in each league; fixture tests cannot guarantee public endpoints will work.
-- Add automatic historical team logs; today, CSV remains the fallback for team research.
+- Extend the v1.8.0 automatic team scores with verified non-score team metrics; CSV remains the fallback for those additional metrics.

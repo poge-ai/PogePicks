@@ -49,7 +49,19 @@ globalThis.fetch=async(url,options={})=>{
    const requested=date.length===6?kickoff.startsWith(date):date===kickoff;
    return Response.json(requested?scoreboard(league):{events:[]});
   }
-  if(parts.endsWith('/teams'))return Response.json({sports:[{leagues:[{teams:[{team:names[league]}]}]}]});
+  const opponents={'basketball/nba':'Boston Celtics','football/nfl':'Green Bay Packers','baseball/mlb':'Chicago White Sox','hockey/nhl':'Boston Bruins'};
+  if(parts.endsWith('/teams'))return Response.json({sports:[{leagues:[{teams:[{team:names[league]},{team:{id:'99',displayName:opponents[league]}}]}]}]});
+  if(parts.endsWith('/schedule')){
+   const stage=Number(target.searchParams.get('seasontype')),season=Number(target.searchParams.get('season'));
+   const own=names[league],isOpponent=parts.includes('/teams/99/');
+   const current=['basketball/nba','hockey/nhl'].includes(league)?(new Date().getUTCMonth()>=8?new Date().getUTCFullYear()+1:new Date().getUTCFullYear()):league==='football/nfl'?(new Date().getUTCMonth()>=7?new Date().getUTCFullYear():new Date().getUTCFullYear()-1):new Date().getUTCFullYear();
+   const events=stage===2?[0,1].map(i=>({id:`${league.replace('/','-')}-${season}-${i}`,date:new Date(Date.now()-(i+1+(current-season)*365)*86400000).toISOString(),seasonType:{type:2},competitions:[{status:{type:{state:'post',completed:true,description:'Final'}},competitors:[
+    {homeAway:'home',team:own,score:{value:i?102:118}},
+    {homeAway:'away',team:{id:'99',displayName:opponents[league]},score:{value:i?108:110}}
+   ]}]})):[];
+   // Return the current season only; prior season is a genuine empty fixture.
+   return Response.json({team:{id:isOpponent?'99':own.id},season:{year:season},events:season===current?events:[]});
+  }
   if(parts.endsWith('/roster'))return Response.json({athletes:[{items:[{id:'123456',displayName:'Example Athlete',position:{abbreviation:'PG'}},{id:'654321',displayName:'Second Athlete',position:{abbreviation:'SG'}}]}]});
   return new Response('{}',{status:404});
  }
