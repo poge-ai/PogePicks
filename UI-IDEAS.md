@@ -1,5 +1,8 @@
 # PogePicks — UI direction
 
+
+v1.10.1 polish adds aligned desktop research rows, larger labels, source/sample context, grouped navigation and a mobile menu. Row/card preferences do not change stored research. Mobile layouts prioritize analysis inputs before the chart.
+
 Implemented in v1.10.0: screenshot-inspired charcoal/violet surfaces, league navigation, compact historical tiles, recent-result strips, ranked line-shopping cards, a guided research panel and a write-up composer. PogePicks retains its own branding and does not reuse competitor logos, portraits, data or claims. The supplied screenshots informed the interaction patterns; no private Discord access or website scraping was used.
 
 ## Future ideas

@@ -1,6 +1,12 @@
 /** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
-export const VERSION='1.10.0';
+export const VERSION='1.10.1';
 export const RELEASES=[
+ {version:'1.10.1',changes:[
+  'Larger, clearer text and aligned desktop research rows inspired by the supplied reference. Switch between rows and cards; phones keep a readable card layout.',
+  'Grouped navigation, a working mobile menu and visible What’s New access. Player controls appear before the chart on smaller screens.',
+  'Fixed roster refresh resetting custom lines and line increments, imported CSV logs being replaced by automatic sync, and missing opponent choices for imported records.',
+  'Fixed cleared or removed combo plays returning after a blank/invalid stake, and changing write-up angles erasing edited text.'
+ ]},
  {version:'1.10.0',changes:[
   'A refreshed charcoal workspace with violet navigation, compact stat tiles, clearer spacing and responsive line-shopping cards.',
   'Research board: save actual loaded lines, search and filter your cards, compare L5 / L10 / L20 / H2H counts and inspect recent-result strips. Cards are dated snapshots, not generated picks.',

@@ -1,13 +1,22 @@
-# PogePicks v1.10.0 — Research studio
+# PogePicks v1.10.1 — Readability & workflow fixes
 
-A local sports research dashboard for NBA, NFL, MLB and NHL. This release adds a charcoal/violet layout, saved research cards, guided research, shareable write-ups, clearer line shopping and API keys that persist between release folders. No npm dependencies or frontend build are required.
+A local sports research dashboard for NBA, NFL, MLB and NHL. This patch improves text size, aligned research comparisons, navigation and mobile controls, and fixes five reproduced workflow bugs. No npm dependencies or frontend build are required.
+
+## What changed in v1.10.1
+
+- **Readable comparisons:** desktop research rows align each line with its L5/L10/L20/H2H counts and recent results. Switch to cards if preferred; smaller screens automatically use cards. Mobile **Filters & sort** expands the secondary controls so results appear sooner. Sample counts, the selected H2H opponent and source times stay available.
+- **Easier navigation:** grouped sidebar links, a real mobile menu, visible mobile What’s New access, and breadcrumbs. Main workspace changes return to the top so the header stays in view. On phones, analysis controls appear before the chart.
+- **Custom lines stay put:** refreshing a roster preserves the current line and selected increment when the selected player/stat still exists.
+- **Imports stay selected:** automatically loading a roster no longer replaces your imported records with provider results. Use **Sync latest logs** when you want to switch to provider data. Imported opponents are available for H2H research.
+- **Edited text stays intact:** changing write-up angles preserves a manually edited draft. **Replace draft using selected angles** explicitly rebuilds it if wanted.
+- **Cleared combos stay cleared:** removing/clearing plays saves even while the stake is blank or invalid. The last valid stake is retained for storage until a valid new amount is entered.
 
 ## Open this version on Windows
 
 1. Close the previous PogePicks server terminal.
 2. Download this branch using GitHub’s **Code → Download ZIP**, then extract the ZIP to a new folder.
 3. Double-click **start-windows.bat**. Install [Node.js LTS](https://nodejs.org/) first if prompted.
-4. Confirm **v1.10.0** in the dashboard. Leave the terminal open while using the app.
+4. Confirm **v1.10.1** in the dashboard. Leave the terminal open while using the app.
 
 On Mac/Linux run `sh start-mac-linux.sh`, or run `npm start` from the project folder and open `http://127.0.0.1:3000`. Node 18+ is required; current LTS is recommended. If an old dashboard appears, close its server and press Ctrl+Shift+R in the new tab.
 
@@ -25,7 +34,7 @@ Keys save on the Node server in your private computer-account configuration fold
 
 Future releases on the same computer and account reuse this file automatically. Keys are never returned to the browser, put into browser storage, or included in this repository or release archive. The file is local plaintext protected by account permissions; Unix files use mode 0600. It is not encrypted or synced between computers.
 
-**One-time migration from v1.9.1 or earlier:** copy your existing private `.env` into the newly extracted v1.10.0 folder before the first launch, or enter your keys once using the forms. Startup imports existing keys into the shared settings. Thereafter you do not need to copy `.env` for keys. A blank template does not erase a saved key.
+**One-time migration from v1.9.1 or earlier:** copy your existing private `.env` into the newly extracted v1.10.1 folder before the first launch, or enter your keys once using the forms. Startup imports existing keys into the shared settings. Thereafter you do not need to copy `.env` for keys. A blank template does not erase a saved key.
 
 **Remove a key** using its form. This clears the shared saved value, so an older `.env` in a v1.10.0-or-newer folder does not restore it. Existing legacy `.env` files are left untouched; releases older than v1.10.0 still use those files. Explicit nonempty process environment credentials override saved settings on startup; remove that environment override if you want the saved removal to apply after restart.
 
@@ -35,7 +44,7 @@ Project `.env` remains supported for `PORT=3000`. `POGEPICKS_CONFIG_DIR` selects
 
 1. In **Player analysis**, choose a league, Player, team and athlete. Wait for completed-game logs to load, or import your own actual logs in **Optional CSV backup**.
 2. Select a stat, target line, direction and location. L5/L10/L20 tiles use up to that many loaded games, independently of the main chart’s game-window setting. H2H uses the opponent chosen in **Deeper research**. These are loaded-game windows, not necessarily a single season.
-3. Select **Save to board**. The board stores up to 32 dated snapshots in this browser. Search by player/team/stat, filter league or direction, and sort by saved time, L10 historical rate or consecutive results.
+3. Select **Save to board**. The board stores up to 32 dated snapshots in this browser. Search by player/team/stat, filter league or direction, and sort by saved time, L10 historical rate or consecutive results. Desktop **Rows / Cards** choice saves in the browser; narrower screens always show cards.
 4. Cards show decided hit counts, actual sample sizes and the newest ten hit/miss/push results, newest first. An exact-line push is excluded from hit-rate denominators and interrupts the consecutive-result strip’s streak. Save the same line again to refresh a snapshot. Demo data cannot be pinned or exported as a research card.
 5. Open **How to research** for a six-step checklist covering source quality, opportunity, recent windows, matchup, exact-contract pricing and ticket context. Over/Under/Not sure choices are personal notes retained for the current page session; no automatic pick score is generated.
 6. Choose **Write it up** from Analysis or a saved card. Select historical angles, edit and copy the text, or download an SVG research image. The image always uses that snapshot’s newest ten recorded games, independent of text edits and selected text angles.
@@ -77,7 +86,11 @@ The result is a price calculation, not a sportsbook parlay offer or joint win fo
 
 ## Development and release notes
 
-Run `npm test`. Automated HTTP and browser checks use provider-shaped fixtures; no personal provider credentials are required. Live provider accuracy, access and availability have not been certified in this cloud environment.
+Run `npm test` for the automated calculation, data, server and persistence suite.
+
+For optional reproducible browser checks, use Node 22+ with Chrome/Chromium installed and run `npm run test:browser`. Set `CHROME_BIN` to the executable if it is not in a standard location. This separate development check starts isolated fixture-backed servers and a temporary headless browser, exercises the five regression fixes and layouts at 320, 390, 768 and 1440 pixels, and shuts them down afterward. Screenshots save in the OS temporary directory under `pogepicks-browser-artifacts`; `BROWSER_ARTIFACT_DIR` overrides that path. The application itself still supports Node 18+.
+
+Automated HTTP and browser checks use provider-shaped fixtures; no personal provider credentials are required. Live provider accuracy, access and availability have not been certified in this cloud environment.
 
 The dashboard and What’s New show only the current and immediately previous release. When releasing, prepend the new entry in `public/release.mjs`, update `VERSION`, package/launcher metadata and append to [CHANGELOG.md](CHANGELOG.md); `recentReleases` keeps the interface limited to two entries even across minor-version gaps. The complete history stays in that changelog.
 

@@ -1,5 +1,11 @@
 # PogePicks roadmap (updated for v1.9.1)
 
+## Completed in v1.10.1
+
+- Readable research rows/cards, grouped navigation, mobile menu and earlier access to analysis controls.
+- Fixed custom-line resets, CSV/provider source replacement, edited-write-up loss and combo clear/remove persistence.
+- Added an optional repeatable headless-browser regression check alongside existing server/data tests.
+
 ## Completed in v1.10.0
 
 - Research board, historical window/H2H tiles, recent-result strips, contextual research checklist and editable research write-ups with image export.

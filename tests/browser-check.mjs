@@ -1,0 +1,130 @@
+/** Optional end-to-end regression checks. Node 22+ and Chrome/Chromium; no npm packages. */
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import net from 'node:net';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {fileURLToPath} from 'node:url';
+import {VERSION} from '../public/release.mjs';
+
+if(typeof WebSocket!=='function')throw Error('Browser checks need Node 22+; the application still supports Node 18+.');
+const project=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const root=await fs.mkdtemp(path.join(os.tmpdir(),'pogepicks-browser-'));
+const shots=process.env.BROWSER_ARTIFACT_DIR||path.join(os.tmpdir(),'pogepicks-browser-artifacts');
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function freePort(){const server=net.createServer();server.listen(0,'127.0.0.1');await once(server,'listening');const port=server.address().port;await new Promise(resolve=>server.close(resolve));return port;}
+async function poll(run,label){for(let i=0;i<100;i++){try{const value=await run();if(value)return value;}catch{}await sleep(100);}throw Error('Timed out: '+label);}
+async function stop(child){if(!child||child.exitCode!==null||child.signalCode!==null)return;const done=once(child,'exit').catch(()=>{});child.kill('SIGTERM');const timer=setTimeout(()=>child.kill('SIGKILL'),3000);await done;clearTimeout(timer);}
+let server,browser,ws,call,evaluate,next=0;const pending=new Map(),errors=[];
+try{
+ let chrome;
+ for(const candidate of [process.env.CHROME_BIN,'/usr/bin/chromium','/usr/bin/chromium-browser','/usr/bin/google-chrome','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']){
+  if(!candidate)continue;try{await fs.access(candidate);chrome=candidate;break;}catch{}
+ }
+ if(!chrome)throw Error('Chrome not found. Set CHROME_BIN to the Chrome or Chromium executable.');
+ const appRoot=path.join(root,'app');await fs.mkdir(appRoot);await fs.mkdir(shots,{recursive:true});
+ for(const item of ['package.json','server.js','public','lib'])await fs.cp(path.join(project,item),path.join(appRoot,item),{recursive:true});
+ await fs.cp(path.join(project,'tests/mock-provider.mjs'),path.join(appRoot,'mock-provider.mjs'));
+ const port=await freePort(),debugPort=await freePort(),base=`http://127.0.0.1:${port}`;
+ server=spawn(process.execPath,['--import','./mock-provider.mjs','server.js'],{cwd:appRoot,env:{...process.env,PORT:String(port),ODDS_API_KEY:'test_1234567890123456',REALTIME_SPORTS_API_KEY:'',POGEPICKS_CONFIG_DIR:path.join(root,'private'),POGEPICKS_HISTORY_DIR:path.join(root,'history')},stdio:'ignore'});
+ server.on('error',error=>errors.push(error.message));
+ await poll(async()=>{const r=await fetch(base+'/api/status');return r.ok;},'fixture server');
+ browser=spawn(chrome,['--headless','--no-sandbox','--disable-dev-shm-usage','--no-first-run','--no-default-browser-check',`--remote-debugging-port=${debugPort}`,'--remote-debugging-address=127.0.0.1',`--user-data-dir=${path.join(root,'chrome')}`,'about:blank'],{stdio:'ignore'});
+ browser.on('error',error=>errors.push(error.message));
+ const target=await poll(async()=>{const list=await fetch(`http://127.0.0.1:${debugPort}/json/list`).then(r=>r.json());return list.find(t=>t.type==='page');},'headless Chrome');
+ ws=new WebSocket(target.webSocketDebuggerUrl);await once(ws,'open');
+ ws.addEventListener('message',event=>{
+  const packet=JSON.parse(event.data);
+  if(packet.id){const task=pending.get(packet.id);pending.delete(packet.id);if(packet.error)task?.reject(Error(packet.error.message));else task?.resolve(packet.result);}
+  if(packet.method==='Runtime.exceptionThrown')errors.push(packet.params.exceptionDetails.exception?.description||packet.params.exceptionDetails.text);
+ });
+ call=(method,params={})=>new Promise((resolve,reject)=>{const id=++next;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});
+ evaluate=async function(expression){const result=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description||result.exceptionDetails.text);return result.result.value;}
+ const until=expression=>poll(()=>evaluate(expression),expression);
+ const click=id=>evaluate(`document.getElementById(${JSON.stringify(id)}).click()`);
+ const set=(id,value,event='input')=>evaluate(`(()=>{const n=document.getElementById(${JSON.stringify(id)});n.value=${JSON.stringify(value)};n.dispatchEvent(new Event(${JSON.stringify(event)},{bubbles:true}));})()`);
+ const go=async target=>{await evaluate(`(()=>{const a=document.createElement('a');a.href='#'+${JSON.stringify(target)};document.body.append(a);a.click();a.remove();})()`);await until(`location.hash==='#'+${JSON.stringify(target)}`);};
+ const text=id=>evaluate(`document.getElementById(${JSON.stringify(id)}).textContent`);
+ const combo=()=>evaluate(`JSON.parse(localStorage.getItem('pogepicks_nba_combo_v1'))`);
+ async function device(width,height=1000){await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<800});}
+ async function screenshot(name){await sleep(100);const result=await call('Page.captureScreenshot',{format:'png'});await fs.writeFile(path.join(shots,name+'.png'),Buffer.from(result.data,'base64'));}
+ async function manual(name){await set('combo-participant',name);await set('combo-line','24.5');await set('combo-price','-110');await evaluate(`document.getElementById('combo-form').requestSubmit()`);}
+ await call('Runtime.enable');await call('Page.enable');await device(1440,1100);
+ await call('Page.navigate',{url:base});await until(`document.body?.dataset.activeWorkspace==='overview'`);
+ assert.equal(await evaluate(`document.querySelectorAll('#release-changes>.release-group').length`),2);
+ assert.equal(await evaluate(`document.querySelectorAll('#overview-release-notes details').length`),2);
+ assert.match(await text('release-changes'),new RegExp(VERSION.replaceAll('.','\\.')));
+ await click('release-dismiss');await go('analyzer');
+ await evaluate(`document.querySelector('[data-mode="player"]').click()`);await until(`!document.getElementById('pin-research').disabled`);
+ await set('target-input','31.5');await set('line-step','5','change');await click('refresh-roster');await until(`!document.getElementById('refresh-roster').disabled`);
+ assert.equal(await evaluate(`document.getElementById('target-input').value`),'31.5','roster refresh must preserve custom line');
+ assert.equal(await evaluate(`document.getElementById('target-input').step`),'5','roster refresh must preserve line increment');
+ await click('pin-research');await set('target-input','25.5');await click('pin-research');
+ await click('compose-research');await set('writeup-text','My edited research note.');await evaluate(`document.querySelector('#writeup-angles input[value="l20"]').click()`);
+ assert.equal(await evaluate(`document.getElementById('writeup-text').value`),'My edited research note.','angles cannot erase edits');
+ assert.equal(await evaluate(`document.getElementById('writeup-rebuild').hidden`),false);
+ await click('writeup-rebuild');assert.match(await evaluate(`document.getElementById('writeup-text').value`),/Last 20:/);
+ await click('writeup-close');
+ await go('combo');await manual('Fixture A');await manual('Fixture B');await set('combo-stake','');await click('combo-clear');
+ assert.equal((await combo()).legs.length,0,'blank stake cannot keep old saved legs');
+ await call('Page.reload');await until(`document.body?.dataset.activeWorkspace==='combo'`);assert.equal(await evaluate(`document.querySelectorAll('#combo-legs .combo-leg').length`),0);
+ await manual('Fixture A');await manual('Fixture B');await set('combo-stake','-1');await evaluate(`document.querySelector('#combo-legs .subtle-btn').click()`);
+ assert.equal((await combo()).legs.length,1,'invalid stake cannot resurrect removed play');await click('combo-clear');
+ await go('import');
+ const csv=['sport,type,name,team,opponent,date,stat,value','NBA,player,Example Athlete,CHI,NYK,2026-10-24,points,99',...Array.from({length:12},(_,i)=>`NBA,player,Fixture Guard,CHI,${i%2?'BOS':'NYK'},2026-10-${String(24-i).padStart(2,'0')},points,${[26,18,31,22,14,28,20,23,32,17,24,21][i]}`)].join('\n');
+ await evaluate(`(()=>{const transfer=new DataTransfer();transfer.items.add(new File([${JSON.stringify(csv)}],'fixture.csv',{type:'text/csv'}));const n=document.getElementById('csv-file');n.files=transfer.files;n.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+ await until(`document.getElementById('import-result').textContent.includes('Imported')`);await sleep(200);
+ assert.equal(await text('current-source'),'Your imported game logs');assert.equal(await text('kpi-avg'),'99');
+ assert.ok(await evaluate(`Boolean(document.querySelector('#research-opponent option[value="NYK"]'))`),'imported opponents must be selectable');
+ await go('research');await set('research-opponent','NYK','change');await go('analyzer');await click('pin-research');
+ await set('entity-select','Fixture Guard','change');await set('target-input','23.5');await evaluate(`document.querySelector('[data-direction="under"]').click()`);await click('pin-research');
+ await go('research-board');assert.equal(await evaluate(`document.querySelectorAll('#board-rows tr').length`),4);
+ assert.match(await evaluate(`document.querySelector('#board-rows tr .board-context').textContent`),/NYK/);
+ assert.equal(await evaluate(`getComputedStyle(document.getElementById('board-items')).display`),'none');
+ await screenshot('research-rows-desktop');
+ await evaluate(`document.querySelector('[data-board-view="cards"]').click()`);assert.equal(await evaluate(`getComputedStyle(document.getElementById('board-table-wrap')).display`),'none');
+ await call('Page.reload');await until(`document.querySelectorAll('.board-card').length===4`);assert.equal(await evaluate(`document.getElementById('research-board').dataset.view`),'cards');
+ await evaluate(`document.querySelector('[data-board-view="rows"]').click()`);
+ await set('board-search','Fixture Guard');assert.equal(await evaluate(`document.querySelectorAll('#board-rows tr').length`),1);await set('board-league','NFL','change');assert.equal(await evaluate(`document.querySelectorAll('#board-rows tr').length`),0);await set('board-league','all','change');await set('board-search','');
+ await go('odds');await until(`document.getElementById('event-select').value==='exampleevent123456'`);await click('fetch-odds');await until(`document.querySelectorAll('.price-shopping-card').length===2`);
+ assert.match(await text('best-odds-summary'),/exact selection/);await screenshot('line-shopping-desktop');
+ for(const [league,eventId] of [['NFL','eventnfl12345678'],['MLB','eventmlb12345678'],['NHL','eventnhl12345678']]){
+  await evaluate(`document.querySelector('#sport-tabs [data-sport="${league}"]').click()`);
+  await until(`document.getElementById('event-select').value===${JSON.stringify(eventId)}`);await click('fetch-odds');await until(`document.querySelectorAll('.price-shopping-card').length===2`);
+  assert.equal(await evaluate(`document.querySelectorAll('#price-cards .combo-quote-add').length`),0,'NBA combo actions stay limited to NBA');
+ }
+ await evaluate(`document.querySelector('#sport-tabs [data-sport="NBA"]').click()`);await until(`document.getElementById('event-select').value==='exampleevent123456'`);await click('fetch-odds');await until(`document.querySelectorAll('.price-shopping-card').length===2`);
+ for(const width of [768,390,320]){
+  await device(width,900);
+  for(const route of ['research-board','analyzer','odds','combo','compare','research','team-research','settings','roadmap','import']){
+   await go(route);const size=await evaluate(`({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})`);assert.ok(size.scroll<=size.viewport+1,`${width}px ${route}: ${JSON.stringify(size)}`);
+  }
+  await go('research-board');assert.notEqual(await evaluate(`getComputedStyle(document.getElementById('board-items')).display`),'none');
+ }
+ await device(390,900);await go('research-board');
+ assert.equal(await evaluate(`getComputedStyle(document.getElementById('board-refine-options')).display`),'none');
+ await click('board-refine-toggle');assert.equal(await evaluate(`document.getElementById('board-refine-toggle').getAttribute('aria-expanded')`),'true');
+ await set('board-league','NFL','change');assert.match(await text('board-refine-toggle'),/1/);await set('board-league','all','change');await click('board-refine-toggle');
+ assert.equal(await evaluate(`document.querySelector('.board-heading-actions>a').getClientRects().length>0`),true);
+ await screenshot('research-cards-mobile');
+ await click('mobile-menu-toggle');assert.equal(await evaluate(`document.getElementById('mobile-menu-toggle').getAttribute('aria-expanded')`),'true');
+ await evaluate(`document.querySelector('#mobile-nav a[href="#odds"]').click()`);assert.equal(await evaluate(`document.getElementById('mobile-nav').hidden`),true);assert.equal(await evaluate(`document.body.dataset.activeWorkspace`),'odds');
+ await click('mobile-menu-toggle');await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'});assert.equal(await evaluate(`document.getElementById('mobile-nav').hidden`),true);assert.equal(await evaluate(`document.activeElement.id`),'mobile-menu-toggle');
+ await evaluate(`document.querySelector('.top-actions [data-show-release]').click()`);assert.equal(await evaluate(`document.getElementById('release-dialog').open`),true);
+ await call('Input.dispatchKeyEvent',{type:'keyDown',key:'/',code:'Slash',text:'/'});assert.equal(await evaluate(`document.body.dataset.activeWorkspace`),'odds','global shortcuts must not navigate away from a dialog');await click('release-dismiss');
+ await go('analyzer');const order=await evaluate(`({controls:document.querySelector('.builder-panel').getBoundingClientRect().top,history:document.querySelector('.left-content').getBoundingClientRect().top})`);assert.ok(order.controls<order.history,'mobile controls must precede chart');
+ assert.deepEqual(errors,[]);console.log('PASS: custom lines/increments, CSV source and H2H, edited write-ups, combo persistence, saved research layouts/filters, mobile menu/release notes, dialog shortcuts and 320/390/768/1440px layouts.');
+ console.log('Browser screenshots:',shots);
+ }catch(error){
+ if(ws?.readyState===1&&call){
+  try{
+   const screenshot=await call('Page.captureScreenshot',{format:'png'});await fs.writeFile(path.join(shots,'failure.png'),Buffer.from(screenshot.data,'base64'));
+   console.error('Layout details:',await evaluate(`(()=>{const w=document.documentElement.clientWidth;return [...document.querySelectorAll('body *')].filter(n=>n.getBoundingClientRect().right>w+1&&!n.closest('[hidden],.table-scroller,.board-table-wrap,.team-score-scroll,table')).map(n=>({tag:n.tagName,id:n.id,cls:String(n.className),right:n.getBoundingClientRect().right,width:n.getBoundingClientRect().width,text:n.textContent.slice(0,65)})).slice(0,15);})()`));
+  }catch{}
+ }
+ throw error;
+}finally{
+ ws?.close();await stop(browser);await stop(server);await fs.rm(root,{recursive:true,force:true});
+}

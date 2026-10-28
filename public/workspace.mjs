@@ -3,15 +3,23 @@ const TITLES={board:['Research board','Your saved lines, recent-game patterns an
 export function initWorkspace(){
   const pages=[...document.querySelectorAll('[data-workspace]')];
   let active='';
+  const menu=document.getElementById('mobile-nav'),toggle=document.getElementById('mobile-menu-toggle');
+  function closeMenu(restoreFocus=false){menu.hidden=true;toggle.setAttribute('aria-expanded','false');if(restoreFocus)toggle.focus();}
+  toggle.addEventListener('click',()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden));});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!menu.hidden){event.preventDefault();closeMenu(true);}});
+  document.addEventListener('click',event=>{if(!menu.hidden&&!menu.contains(event.target)&&!toggle.contains(event.target))closeMenu();if(event.target.closest('[data-show-release]'))closeMenu();});
+  window.matchMedia('(min-width:1051px)').addEventListener('change',event=>{if(event.matches)closeMenu();});
   function go(target='dashboard',{history=true,focus=true}={}){
     if(!Object.hasOwn(ROUTES,target))target='dashboard';
     active=ROUTES[target];
+    closeMenu();
     for(const page of pages)page.hidden=!page.dataset.workspace.split(' ').includes(active);
     const [title,description]=TITLES[active];
     document.getElementById('workspace-title').textContent=title;
     document.getElementById('workspace-description').textContent=description;
     document.body.dataset.activeWorkspace=active;
-    document.querySelectorAll('.side-nav a[href^="#"]').forEach(link=>{
+    document.getElementById('workspace-crumb').textContent=title;
+    document.querySelectorAll('.side-nav a[href^="#"],.mobile-nav a[href^="#"]').forEach(link=>{
       const selected=ROUTES[link.hash.slice(1)]===active;
       link.classList.toggle('active',selected);
       if(selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
@@ -19,7 +27,7 @@ export function initWorkspace(){
     const jump=document.getElementById('jump-section');jump.value=target==='combo-add'?'combo':target;
     if(history&&location.hash!=='#'+target)window.history.pushState(null,'','#'+target);
     if(focus)document.getElementById('workspace-title').focus({preventScroll:true});
-    if(focus){const el=['game-log','watchlist','combo-add'].includes(target)?document.getElementById(target):document.getElementById('workspace-title');el.scrollIntoView({behavior:'instant',block:'start'});if(target==='combo-add')document.getElementById('combo-participant').focus({preventScroll:true});}
+    if(focus){if(['game-log','watchlist','combo-add'].includes(target))document.getElementById(target).scrollIntoView({behavior:'instant',block:'start'});else window.scrollTo({top:0,left:0,behavior:'instant'});if(target==='combo-add')document.getElementById('combo-participant').focus({preventScroll:true});}
     document.dispatchEvent(new CustomEvent('pogepicks:workspacechange',{detail:{page:active}}));
   }
   document.addEventListener('click',event=>{

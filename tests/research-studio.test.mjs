@@ -17,5 +17,5 @@ test('board filters and write-ups describe counts, source and fixed-line history
  const svg=researchSvg(card);assert.match(svg,/Real &lt;Athlete&gt;/);assert.doesNotMatch(svg,/<Athlete>/);assert.match(svg,/image|<svg/);assert.match(svg,/1 pushes in L10 excluded/);
 });
 test('release panel shows current and immediately previous release across minor-version gaps',()=>{
- const releases=[{version:'1.10.0'},{version:'1.9.1'},{version:'1.9.0'},{version:'1.8.0'}];assert.deepEqual(recentReleases(releases,'1.9.0').map(r=>r.version),['1.9.0','1.8.0']);assert.equal(recentReleases(RELEASES,VERSION).length,2);assert.deepEqual([...new Set(CHANGES.map(s=>s.split(' · ')[0]))],['v1.10.0','v1.9.1']);
+ const releases=[{version:'1.10.0'},{version:'1.9.1'},{version:'1.9.0'},{version:'1.8.0'}];assert.deepEqual(recentReleases(releases,'1.9.0').map(r=>r.version),['1.9.0','1.8.0']);assert.equal(recentReleases(RELEASES,VERSION).length,2);assert.deepEqual([...new Set(CHANGES.map(s=>s.split(' · ')[0]))],['v1.10.1','v1.10.0']);
 });

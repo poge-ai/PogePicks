@@ -1,13 +1,14 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.10.0",
-  "description": "PogePicks: research studio, saved lines, guided research, line shopping and persistent private API settings.",
+  "version": "1.10.1",
+  "description": "PogePicks: clearer research tables, responsive navigation and research workflow fixes.",
   "type": "module",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test tests/*.test.mjs",
-    "launch": "node tools/launch.mjs"
+    "launch": "node tools/launch.mjs",
+    "test:browser": "node tests/browser-check.mjs"
   },
   "engines": {
     "node": ">=18"

@@ -7,17 +7,21 @@ export function initComboBuilder({navigate}={}){
   const money=value=>Number.isFinite(value)?value.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}):'—';
   let saved={legs:[],stake:10};
   try{saved=parseSavedCombo(localStorage.getItem(COMBO_KEY));}catch{}
-  let legs=saved.legs,draft={source:'manual'},storageFailed=false;
+  let legs=saved.legs,draft={source:'manual'},storageFailed=false,lastValidStake=saved.stake;
   $('combo-stake').value=saved.stake;
   const stake=()=>$('combo-stake').value.trim()===''?NaN:Number($('combo-stake').value);
   function message(value){$('combo-feedback').textContent=value;$('combo-form-feedback').textContent=value;}
   function persist(){
     try{
       const normalized=legs.map(normalizeLeg);
-      if(!Number.isFinite(stake())||stake()<0||stake()>1000000)return;
-      localStorage.setItem(COMBO_KEY,JSON.stringify({legs:normalized,stake:stake()}));storageFailed=false;
-    }catch(error){if(error.name==='QuotaExceededError'||error.name==='SecurityError')storageFailed=true;}
-    $('combo-storage-note').textContent=storageFailed?'Browser storage is unavailable. This combo will last for this session.':'Saved in this browser only. No account or API key required for manual plays.';
+      const stakeValid=Number.isFinite(stake())&&stake()>=0&&stake()<=1000000;
+      if(stakeValid)lastValidStake=stake();
+      localStorage.setItem(COMBO_KEY,JSON.stringify({legs:normalized,stake:lastValidStake}));storageFailed=false;
+      $('combo-storage-note').textContent=stakeValid?'Saved in this browser.': 'Plays saved. Enter a valid stake to save a new amount; the last valid stake is kept.';
+    }catch(error){
+      storageFailed=error.name==='QuotaExceededError'||error.name==='SecurityError';
+      $('combo-storage-note').textContent=storageFailed?'Browser storage is unavailable. This combo will last for this session.':'This price edit is not saved yet. Correct the invalid odds to update the saved ticket.';
+    }
   }
   function renderTotals(){
     const total=comboTotals(legs,stake());
