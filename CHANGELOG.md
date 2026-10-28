@@ -1,3 +1,13 @@
+## v1.10.1 — Readability & workflow fixes (October 28, 2026)
+
+- Added aligned desktop research rows with L5/L10/L20/H2H cells, explicit sample counts and H2H opponent labels, result strips and source/time disclosures. A saved Rows/Cards preference and automatic cards with expandable mobile filters retain the existing research board data.
+- Increased text/label sizes and contrast, aligned filters, grouped sidebar navigation and made mobile menu/release notes accessible. Main workspace navigation keeps the header visible; mobile analysis controls precede the chart.
+- Fixed roster refresh resetting custom lines and overwriting selected numeric increments. Preserved the selected line unless the resolved player/stat changes.
+- Fixed automatic roster/log sync replacing an explicit CSV import; imported opponents now populate the H2H selector. Explicit Sync latest logs still switches to provider records.
+- Fixed write-up angle changes overwriting edited notes; rebuilding a draft is now an explicit action. Global keyboard shortcuts no longer navigate away while a dialog is open.
+- Fixed combo removals/clears not persisting with an invalid or blank stake. Plays save independently using the last valid stake; invalid odds edits are labeled unsaved.
+- Added an optional dependency-free Chromium regression command covering workflow persistence, import source selection, dialogs/navigation and desktop/tablet/phone layouts. The latest-two release summaries now show v1.10.1 and v1.10.0.
+
 ## v1.10.0 — Research studio & persistent settings (October 28, 2026)
 
 - Refreshed the dashboard with charcoal surfaces, violet navigation, league cards, clearer spacing and responsive exact-contract line-shopping cards. Existing appearance choices remain available.

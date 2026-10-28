@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark" />
   <meta name="description" content="PogePicks: player and team research, historical hit rates, sample-size-aware estimates, and optional real sportsbook odds." />
-  <title>PogePicks v1.10.0 — Sports research dashboard</title>
+  <title>PogePicks v1.10.1 — Sports research dashboard</title>
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/workspace.css" />
   <link rel="stylesheet" href="/market.css" />
   <link rel="stylesheet" href="/studio.css" />
+  <link rel="stylesheet" href="/polish.css" />
   <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -19,33 +20,44 @@
       <span class="brand-mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 22 13 14l5 4 8-11" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 27h21" stroke="currentColor" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/></svg></span>
       <span><strong>poge<span>picks</span></strong><small>SPORTS RESEARCH</small></span>
     </a>
-    <div class="nav-heading">WORKSPACE</div>
+    <div class="nav-heading">YOUR WORKSPACE</div>
     <nav class="side-nav" aria-label="Main navigation">
-      <a href="#dashboard" class="active"><span class="nav-icon">▦</span> Overview <span class="nav-end">↗</span></a>
+      <a href="#dashboard" class="active"><span class="nav-icon">▦</span> Overview</a>
+      <div class="nav-section-label">RESEARCH</div>
       <a href="#research-board"><span class="nav-icon">▤</span> Research board</a>
       <a href="#analyzer"><span class="nav-icon">◉</span> Player analysis</a>
-      <a href="#team-research"><span class="nav-icon">⇄</span> Team scores &amp; H2H</a>
-      <a href="#odds"><span class="nav-icon">◈</span> Line shopping</a>
+      <a href="#team-research"><span class="nav-icon">⇄</span> Teams &amp; H2H</a>
       <a href="#research"><span class="nav-icon">◎</span> Deeper research</a>
+      <div class="nav-section-label">PRICES &amp; TOOLS</div>
+      <a href="#odds"><span class="nav-icon">◈</span> Line shopping</a>
       <a href="#combo"><span class="nav-icon">＋</span> Combo builder <span class="nav-combo-count" data-combo-count>0</span></a>
-      <a href="#compare"><span class="nav-icon">☆</span> Saved research</a>
+      <a href="#compare"><span class="nav-icon">☆</span> Watchlist &amp; compare</a>
+      <div class="nav-section-label">PREFERENCES</div>
       <a href="#settings"><span class="nav-icon">⚙</span> Settings &amp; connections</a>
       <a href="#roadmap"><span class="nav-icon">◇</span> Roadmap</a>
-      <a href="#import"><span class="nav-icon">⇧</span> Optional CSV backup</a>
+      <a href="#import"><span class="nav-icon">⇧</span> CSV backup</a>
       <button type="button" data-show-release class="nav-release"><span class="nav-icon">✦</span> What’s New</button>
     </nav>
     <div class="side-bottom">
       <div class="mini-feature"><span class="mini-feature-icon">✦</span><div><strong>Built for research</strong><p>Check the numbers behind a line, not just the headline.</p></div></div>
       <div class="side-divider"></div>
-      <div class="sidebar-version"><span class="dot dot-good"></span> <span id="sidebar-version">v1.10.0 · local starter</span></div>
+      <div class="sidebar-version"><span class="dot dot-good"></span> <span id="sidebar-version">v1.10.1 · local starter</span></div>
     </div>
   </aside>
 
   <main id="dashboard" class="content">
     <header class="topbar">
-      <div class="breadcrumb"><span id="top-version" class="version-tag">v1.10.0</span> <b>SPORTS RESEARCH WORKSPACE</b></div>
-      <div class="top-actions"><label class="jump-label" for="jump-section">JUMP TO</label><select id="jump-section" aria-label="Jump to PogePicks section"><option value="">Navigate…</option><option value="dashboard">Overview</option><option value="research-board">Research board</option><option value="analyzer">Player analysis</option><option value="combo">NBA combo builder</option><option value="game-log">Game logs</option><option value="team-research">Team scores &amp; head-to-head</option><option value="research">Probability research</option><option value="compare">Compare analyses</option><option value="watchlist">Watchlist</option><option value="odds">Sportsbook odds</option><option value="settings">Settings & colors</option><option value="roadmap">Roadmap</option></select><a class="subtle-btn settings-shortcut" href="#settings" aria-label="Open appearance settings">⚙ Customize</a><button type="button" data-show-release class="subtle-btn update-trigger">What’s New</button><span data-workspace="analysis research" hidden id="data-badge" class="status-pill status-demo"><span class="dot dot-warn"></span> DEMO DATA</span><span id="api-badge" class="status-pill"><span class="dot"></span> Checking API</span></div>
+      <div class="breadcrumb"><span id="top-version" class="version-tag">v1.10.1</span> <a href="#dashboard">Home</a><span aria-hidden="true">›</span><b id="workspace-crumb">Overview</b></div>
+      <div class="top-actions"><button id="mobile-menu-toggle" type="button" class="action-btn outline" aria-expanded="false" aria-controls="mobile-nav">☰ Menu</button><label class="jump-label" for="jump-section">JUMP TO</label><select id="jump-section" aria-label="Jump to PogePicks section"><option value="">Navigate…</option><option value="dashboard">Overview</option><option value="research-board">Research board</option><option value="analyzer">Player analysis</option><option value="combo">NBA combo builder</option><option value="game-log">Game logs</option><option value="team-research">Team scores &amp; head-to-head</option><option value="research">Probability research</option><option value="compare">Compare analyses</option><option value="watchlist">Watchlist</option><option value="odds">Sportsbook odds</option><option value="settings">Settings & colors</option><option value="roadmap">Roadmap</option></select><a class="subtle-btn settings-shortcut" href="#settings" aria-label="Open appearance settings">⚙ Customize</a><button type="button" data-show-release class="subtle-btn update-trigger">What’s New</button><span data-workspace="analysis research" hidden id="data-badge" class="status-pill status-demo"><span class="dot dot-warn"></span> DEMO DATA</span><span id="api-badge" class="status-pill"><span class="dot"></span> Checking API</span></div>
     </header>
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+      <a href="#dashboard">Overview</a><a href="#research-board">Research board</a>
+      <a href="#analyzer">Player analysis</a><a href="#team-research">Teams &amp; H2H</a>
+      <a href="#research">Deeper research</a><a href="#odds">Line shopping</a>
+      <a href="#combo">NBA combo builder</a><a href="#compare">Watchlist &amp; compare</a>
+      <a href="#settings">Settings &amp; connections</a><a href="#roadmap">Roadmap</a>
+      <a href="#import">CSV backup</a><button type="button" data-show-release>What’s New</button>
+    </nav>
 
     <div class="workspace-heading"><div><span class="eyebrow">POGEPICKS / YOUR WORKSPACE</span><h1 id="workspace-title" tabindex="-1">Your research desk</h1><p id="workspace-description">Choose one task and keep your research in view.</p></div><a href="#combo" class="workspace-combo-link">NBA combo <span data-combo-count>0</span></a></div>
     <div class="sportsbar" data-workspace="overview analysis teams research odds"><span class="sports-label">CHOOSE YOUR LEAGUE</span><div id="sport-tabs" class="sport-tabs" role="group" aria-label="Sport league"><button type="button" data-sport="NBA" class="sport-tab selected">🏀 &nbsp; NBA</button><button type="button" data-sport="NFL" class="sport-tab">🏈 &nbsp; NFL</button><button type="button" data-sport="MLB" class="sport-tab">⚾ &nbsp; MLB</button><button type="button" data-sport="NHL" class="sport-tab">🏒 &nbsp; NHL</button></div></div>
@@ -61,7 +73,17 @@
       <div class="overview-note"><strong>Your tools stay connected.</strong><p>Selections and research remain in place when you switch workspaces. NBA combos save in this browser; keys stay on your local server.</p><a href="#settings">Settings &amp; connections →</a></div>
       <section class="overview-updates" aria-label="Latest two releases"><h2>Latest updates</h2><div id="overview-release-notes"></div></section>
     </section>
-    <div class="workspace-page" data-workspace="board" hidden><section id="research-board" class="panel studio-board"><div class="studio-board-intro"><div><span class="eyebrow">RESEARCH / SAVED LINES</span><h2>Your research board</h2><p>Historical counts at your chosen line, saved from actual loaded games. Each card is a dated snapshot.</p></div><a class="action-btn outline" href="#analyzer">＋ Research a line</a></div><div class="studio-filters"><label>Search lines<input type="search" id="board-search" placeholder="Player, team or stat…" /></label><label>League<select id="board-league"><option value="all">All leagues</option><option>NBA</option><option>NFL</option><option>MLB</option><option>NHL</option></select></label><label>Direction<select id="board-side"><option value="all">Over &amp; Under</option><option value="over">Over</option><option value="under">Under</option></select></label><label>Sort by<select id="board-sort"><option value="recent">Recently saved</option><option value="rate">L10 historical rate</option><option value="streak">Consecutive results</option></select></label></div><p id="board-count" class="helper-text" role="status"></p><div id="board-items" class="board-grid"></div><p class="helper-text">Up to 32 cards save in this browser. Games shown may span seasons; L5 / L10 / L20 use up to that many loaded games. Saved cards do not update until you save the line again. A past hit rate is not a forecast.</p></section></div>
+    <div class="workspace-page" data-workspace="board" hidden>
+      <section id="research-board" class="panel studio-board" data-view="rows">
+        <div class="studio-board-intro"><div><span class="eyebrow">SAVED RESEARCH</span><h2>Your saved lines</h2><p>Compare the historical evidence at your chosen line.</p></div><div class="board-heading-actions"><div class="board-view-switch" role="group" aria-label="Research board layout"><button type="button" data-board-view="rows" aria-pressed="true">☷ Rows</button><button type="button" data-board-view="cards" aria-pressed="false">▦ Cards</button></div><a class="action-btn" href="#analyzer">＋ Research a line</a></div></div>
+        <div class="studio-filters"><label>Search research<input type="search" id="board-search" placeholder="Search player, team or stat…" /></label><button id="board-refine-toggle" class="action-btn outline" type="button" aria-expanded="false" aria-controls="board-refine-options">Filters &amp; sort</button><div id="board-refine-options"><label>League<select id="board-league"><option value="all">All leagues</option><option>NBA</option><option>NFL</option><option>MLB</option><option>NHL</option></select></label><label>Direction<select id="board-side"><option value="all">Over &amp; Under</option><option value="over">Over</option><option value="under">Under</option></select></label><label>Sort by<select id="board-sort"><option value="recent">Recently saved</option><option value="rate">L10 historical rate</option><option value="streak">Consecutive results</option></select></label></div></div>
+        <div class="board-status-line"><p id="board-count" class="helper-text" role="status"></p><span class="board-snapshot-label">● Saved snapshots</span></div>
+        <p id="board-feedback" class="helper-text" role="status"></p>
+        <div id="board-table-wrap" class="board-table-wrap" tabindex="0" role="region" aria-label="Saved research comparison" hidden><table class="board-table"><caption class="visually-hidden">Historical hit rates and decided counts at each saved line. A push is excluded from the hit-rate denominator.</caption><thead><tr><th scope="col">PLAYER / LINE</th><th scope="col">L5</th><th scope="col">L10</th><th scope="col">L20</th><th scope="col">H2H</th><th scope="col">RECENT RESULTS</th><th scope="col">ACTIONS</th></tr></thead><tbody id="board-rows"></tbody></table></div>
+        <div id="board-items" class="board-grid"></div>
+        <p class="board-footnote">Windows use up to the stated number of loaded games; H2H uses your selected opponent. Pushes are excluded from hit-rate counts. Save a line again to refresh its snapshot. Past results are not a next-game forecast.</p>
+      </section>
+    </div>
     <div class="focus-strip" data-workspace="analysis research" hidden aria-live="polite"><span class="focus-icon">◎</span><div><strong id="focus-title">Current research selection</strong><small id="focus-detail">Select a player or team to view game results.</small></div><a href="#analyzer" class="focus-link">Adjust line</a><a href="#research" class="focus-link">Research</a></div>
 
     <div class="workspace-page" data-workspace="analysis" hidden>
@@ -290,30 +312,30 @@
     </div>
     <div class="workspace-page" data-workspace="roadmap" hidden>
     <section id="roadmap" class="section-head with-line"><div><div class="eyebrow">PRODUCT ROADMAP · DATA FIRST</div><h2>PogePicks development roadmap</h2><p>Each update is measured by coverage, reliability, clarity, and real-world model testing—not by claims of guaranteed winning bets.</p></div></section>
-    <section id="roadmap-next-six" class="roadmap-new-six"><h2>Six next improvements</h2><p class="helper-text">Planned work after v1.10.0; these are goals, not features already available.</p><div class="roadmap-grid">
+    <section id="roadmap-next-six" class="roadmap-new-six"><h2>Six next improvements</h2><p class="helper-text">Planned work after v1.10.1; these are goals, not features already available.</p><div class="roadmap-grid">
       <article class="panel roadmap-card"><span class="roadmap-stage">01 / ALERTS</span><h3>Budget-aware price alerts</h3><p>Watch a chosen line or price with freshness filters, a visible API-call budget and pause controls.</p></article>
       <article class="panel roadmap-card"><span class="roadmap-stage">02 / CONTRACTS</span><h3>Settlement-rule library</h3><p>Record overtime, regulation, tie, void and fee rules so unlike contracts never look interchangeable.</p></article>
       <article class="panel roadmap-card"><span class="roadmap-stage">03 / EXPOSURE</span><h3>Cross-pick exposure map</h3><p>Show shared players, teams and games across saved plays, without inventing correlation or joint win rates.</p></article>
       <article class="panel roadmap-card"><span class="roadmap-stage">04 / HISTORY</span><h3>Licensed history workspace</h3><p>Import authorized historical snapshots with provenance, timestamps and gaps kept explicit.</p></article>
       <article class="panel roadmap-card"><span class="roadmap-stage">05 / SIMULATION</span><h3>Paper-execution lab</h3><p>Simulate order previews, latency, rejection, partial fills and settlement before considering an approved API adapter.</p></article>
       <article class="panel roadmap-card"><span class="roadmap-stage">06 / PERSONALIZATION</span><h3>Personal sportsbook profiles</h3><p>Filter to your available books and record region preferences and known fees for net-payout comparisons.</p></article>
-    </div><details class="workspace-details"><summary>Could PogePicks place bets automatically?</summary><p class="helper-text">Some providers have authorized execution APIs, but the current odds feed only reads prices. A future integration would need an eligible account, provider approval, exact contract mapping and explicit order authorization. The recommended next step is paper execution with duplicate prevention, reconciliation and stake limits. v1.10.0 places no bets.</p></details></section>
+    </div><details class="workspace-details"><summary>Could PogePicks place bets automatically?</summary><p class="helper-text">Some providers have authorized execution APIs, but the current odds feed only reads prices. A future integration would need an eligible account, provider approval, exact contract mapping and explicit order authorization. The recommended next step is paper execution with duplicate prevention, reconciliation and stake limits. v1.10.1 places no bets.</p></details></section>
     <div class="roadmap-grid">
       <article class="panel roadmap-card"><span class="roadmap-stage">DONE · v1.7.6</span><h3>1. Reliable game logs</h3><p>Authorized provider integration and league fallbacks, without invented results.</p><small>Goal: verified athlete, dates, opponents and complete regular-season game rows.</small></article>
-      <article class="panel roadmap-card"><span class="roadmap-stage">NOW · v1.10.0</span><h3>2. Data coverage dashboard</h3><p>Display per-stat coverage, last completed game, rejected rows, source refresh state and reliable cache fallback; team score history is now available in Team scores &amp; H2H.</p><small>Goal: users can tell when research is insufficient or stale.</small></article>
-      <article class="panel roadmap-card"><span class="roadmap-stage">NEW · v1.10.0</span><h3>3. Team scores &amp; head-to-head</h3><p>Recent final scores for both teams, scored/allowed averages, prior meetings and user-line Over/Under comparisons.</p><small>Further pace, lineup and availability modeling remains planned; these are historical summaries.</small></article>
+      <article class="panel roadmap-card"><span class="roadmap-stage">NOW · v1.10.1</span><h3>2. Data coverage dashboard</h3><p>Display per-stat coverage, last completed game, rejected rows, source refresh state and reliable cache fallback; team score history is now available in Team scores &amp; H2H.</p><small>Goal: users can tell when research is insufficient or stale.</small></article>
+      <article class="panel roadmap-card"><span class="roadmap-stage">NEW · v1.10.1</span><h3>3. Team scores &amp; head-to-head</h3><p>Recent final scores for both teams, scored/allowed averages, prior meetings and user-line Over/Under comparisons.</p><small>Further pace, lineup and availability modeling remains planned; these are historical summaries.</small></article>
       <article class="panel roadmap-card"><span class="roadmap-stage">FUTURE / VALIDATION</span><h3>4. Calibrated forecasts</h3><p>Time-based validation, confidence ranges, seasonal holdouts, Brier score and calibration charts by league.</p><small>Goal: a predicted 60% group actually hits near 60% over enough games.</small></article>
       <article class="panel roadmap-card"><span class="roadmap-stage">FUTURE / PRICE HISTORY</span><h3>5. Price & market intelligence</h3><p>Accurate best-line offers, no-vig prices, historical line moves, stale-quote warnings and sportsbook market mapping.</p><small>Goal: compare truly identical props, lines and settlement definitions.</small></article>
       <article class="panel roadmap-card"><span class="roadmap-stage">FUTURE / RESEARCH HISTORY</span><h3>6. Responsible research hub</h3><p>Track picks and forecast errors, explain model limits, and offer voluntary budget and exposure tools. No auto-betting.</p><small>Goal: an auditable decision aid, not an assurance of profits.</small></article>
     </div>
     </div>
-        <footer><div>© 2026 PogePicks <span id="footer-version">v1.10.0</span> <span>·</span> Independent research dashboard</div><div>Illustrative data is not real performance. Historical rates and smoothed estimates are not guarantees.</div></footer>
+        <footer><div>© 2026 PogePicks <span id="footer-version">v1.10.1</span> <span>·</span> Independent research dashboard</div><div>Illustrative data is not real performance. Historical rates and smoothed estimates are not guarantees.</div></footer>
   </main>
 </div>
 <dialog id="guide-dialog" class="studio-dialog guide-dialog" aria-labelledby="guide-title"><div class="studio-dialog-head"><h2 id="guide-title">How to research</h2><button id="guide-close" type="button" class="subtle-btn" aria-label="Close research guide">✕</button></div><p id="guide-context" class="helper-text"></p><span class="eyebrow">YOUR CHECKLIST</span><h3 id="guide-step-title"></h3><p id="guide-step-body"></p><button id="guide-open-section" type="button" class="subtle-btn">Show me this workspace →</button><div class="guide-assessment"><span>Which way does your research point?</span><div id="guide-choices" class="segmented"><button type="button" data-choice="over" aria-pressed="false">Over</button><button type="button" data-choice="under" aria-pressed="false">Under</button><button type="button" data-choice="uncertain" aria-pressed="false">Not sure</button></div><small>Personal notes for this session; no score or betting signal is generated.</small></div><div class="guide-footer"><button id="guide-prev" type="button" class="action-btn outline">← Previous</button><span id="guide-progress"></span><button id="guide-next" type="button" class="action-btn outline">Next →</button></div></dialog>
-<dialog id="writeup-dialog" class="studio-dialog writeup-dialog" aria-labelledby="writeup-title"><div class="studio-dialog-head"><h2 id="writeup-title">Write it up</h2><button id="writeup-close" type="button" class="subtle-btn" aria-label="Close research write-up">✕</button></div><p class="helper-text">Choose the historical angles to include, then edit your notes. Counts come from the saved game records.</p><div id="writeup-angles" class="writeup-angles"></div><label for="writeup-text" class="control-label">YOUR RESEARCH NOTES</label><textarea id="writeup-text" rows="13"></textarea><div class="studio-actions"><button id="writeup-copy" type="button" class="action-btn">Copy text</button><button id="writeup-save" type="button" class="action-btn outline">Save research image (SVG)</button></div><p id="writeup-status" class="helper-text" role="status"></p></dialog>
+<dialog id="writeup-dialog" class="studio-dialog writeup-dialog" aria-labelledby="writeup-title"><div class="studio-dialog-head"><h2 id="writeup-title">Write it up</h2><button id="writeup-close" type="button" class="subtle-btn" aria-label="Close research write-up">✕</button></div><p class="helper-text">Choose the historical angles to include, then edit your notes. Counts come from the saved game records.</p><div id="writeup-angles" class="writeup-angles"></div><label for="writeup-text" class="control-label">YOUR RESEARCH NOTES</label><textarea id="writeup-text" rows="13"></textarea><div class="studio-actions"><button id="writeup-rebuild" type="button" class="action-btn outline" hidden>Replace draft using selected angles</button><button id="writeup-copy" type="button" class="action-btn">Copy text</button><button id="writeup-save" type="button" class="action-btn outline">Save research image (SVG)</button></div><p id="writeup-status" class="helper-text" role="status"></p></dialog>
 <dialog id="release-dialog" class="release-dialog" aria-labelledby="release-title">
-  <div class="release-head"><div class="release-kicker">POGEPICKS / RELEASE NOTES</div><span class="release-pill" id="release-version">v1.10.0</span></div>
+  <div class="release-head"><div class="release-kicker">POGEPICKS / RELEASE NOTES</div><span class="release-pill" id="release-version">v1.10.1</span></div>
   <h2 id="release-title">What’s New in PogePicks</h2>
   <p class="release-date" id="release-date">October 28, 2026</p>
   <p class="release-intro">The current release and the previous release, together. The full history remains in CHANGELOG.md.</p>
