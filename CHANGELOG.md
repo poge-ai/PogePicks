@@ -1,3 +1,13 @@
+## v1.8.0 — Team scores & head-to-head (October 27, 2026)
+
+- Added completed team-score history for NBA/NFL/MLB/NHL, using ESPN team schedules with identity matching, final-state checks, validated scores and two seasons of regular-season/playoff coverage.
+- New dedicated dashboard section compares both teams' recent scores, scored/allowed/combined averages and records, with last-5/10/20/all, location and game-type filters.
+- Added team-score versus combined-game Over/Under research using user-entered lines, explicit pushes and decided-game percentages. Defaults are examples, not sportsbook quotes.
+- Added deduplicated head-to-head history from both schedules, preserving selected-team orientation, full returned meeting coverage and small-sample warnings.
+- Added source timestamps, empty/partial/failure states, cache bypass, request coalescing and a 15-minute cache. Team-selection changes discard outstanding browser responses.
+- Shared server/browser/launcher release version; Windows launcher, release notes and documentation updated. Existing player analysis and optional providers retained.
+- Automated tests cover parser rejection, all four scoring units, zero scores, same-day finals, doubleheaders, ties, cache/refresh behavior and Over/Under/H2H calculations. Browser checks use fixtures; live ESPN was blocked by the cloud proxy and remains unverified here.
+
 ## v1.7.10 — Authentication & freshness hotfix (October 27, 2026)
 
 - Realtime Sports API key format no longer assumes letters/digits only: opaque keys may contain punctuation. A server-side provider-authentication check now differentiates invalid credentials, denied access, exhausted quota and network problems.

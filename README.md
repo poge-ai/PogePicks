@@ -1,3 +1,34 @@
+# PogePicks v1.8.0 — Team scores & head-to-head
+
+## Start v1.8.0
+
+1. Close the previous server window and extract `PogePicks v1.8.0.zip` to a new folder.
+2. Keep your private `.env` file: copy it from the previous folder if you used optional provider keys. No key is required for team scores.
+3. On Windows, double-click `start-windows.bat`. On Mac/Linux run `sh start-mac-linux.sh`, or run `npm start` from the project folder.
+4. Confirm **v1.8.0** in the dashboard. Leave the server terminal open.
+
+Node.js 18+ is required; Node.js LTS is recommended. There are no npm package dependencies or build steps. Run `npm test` for the automated suite.
+
+## Team scores & head-to-head
+
+- Choose NBA, NFL, MLB or NHL from the league tabs and open **Team scores & H2H** in the sidebar.
+- Choose a team and opponent, then press **Load team scores**. Both teams get their own recent final-score table, win/loss record and averages scored, allowed and combined.
+- Choose last 5, 10, 20 or all returned games. Location and regular-season/playoff filters apply before the recent-game window.
+- Compare **Combined game score** to a game-total line, or **Each team’s own score** to a team-score line. NBA/NFL use points; MLB uses runs; NHL uses goals. Defaults are editable examples, not live sportsbook lines.
+- Read Over, Under and Push counts. Percentages use decided games only; a push is not a loss. Your current line is applied to past scores, not compared to historical closing lines.
+- Head-to-head merges both schedules once per game, displays the selected team’s perspective and uses all available meetings from the two requested seasons, independently of the recent-game window. Home/away filters for H2H use the first team’s location.
+- Open **Score sources & coverage** for timestamps, requested seasons, excluded records and partial-data warnings. **Refresh scores** bypasses the 15-minute server cache. Changes to lines and filters make no new provider calls.
+
+Scores come from ESPN’s unofficial public team schedules. Only explicitly completed games with matched team identities and valid final scores are included. Missing scores remain unavailable. No simulated scores are substituted when a source fails. Preseason is excluded; playoffs are opt-in. Final scores may include overtime, extra innings or a shootout deciding goal, so check sportsbook settlement rules.
+
+Historical scoring averages and head-to-head samples do not establish calibrated next-game probabilities or prove improved prediction accuracy. Pace, injuries and availability modeling remain future work. Live ESPN access was blocked by the cloud network policy during development; automated and browser checks used provider-shaped fixtures. Validate live scores on your computer against the provider.
+
+The server API is `GET /api/team-logs?sport=NBA&team=CHI`; add `refresh=1` to refresh. Allowed league/team combinations are validated server-side. The existing player analyzer, CSV workflow, odds comparison, appearance settings and optional provider connections remain available.
+
+## Earlier release documentation — v1.7.10
+
+The following notes describe the previous release; use the v1.8.0 startup instructions above.
+
 # PogePicks v1.7.10 — Connection & freshness hotfix
 
 This cumulative release includes all previous PogePicks features.

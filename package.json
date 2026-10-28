@@ -1,7 +1,7 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.7.10",
-  "description": "PogePicks v1.7.10: source reliability, per-stat game-log coverage, disk caching and safer provider sync.",
+  "version": "1.8.0",
+  "description": "PogePicks v1.8.0: recent team scores, head-to-head history and over/under score research across four leagues.",
   "type": "module",
   "scripts": {
     "start": "node server.js",

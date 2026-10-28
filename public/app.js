@@ -10,6 +10,7 @@ import {researchEstimate,rollingBacktest,impliedProbability,noVigProb,compareSam
 import {bestOddsComparison,filterBestOdds,comparisonCsv,usPrice,percentagePoints} from './comparison.mjs';
 import {matchupHistory,descriptiveProjection,homeAwayHistory} from './projections.mjs';
 import {researchExplanation,projectionExplanation} from './research-guide.mjs';
+import {initTeamResearch} from './team-view.mjs';
 
 const BOOK_PREF_KEY='statedge_bookmakers_v167';
 const LINE_STEP_KEY='pogepicks_line_step_v179';
@@ -625,6 +626,7 @@ function onSportChange(sport) {
   ++liveLogsToken;state.requestedPlayerKey='';if(state.dataMode==='live')switchToImportedOrDemo();
   text('live-logs-status',`Switch to Player to automatically load ${sport} athlete game logs. Availability depends on public league data sources and ESPN fallback.`);
   state.sport=sport;state.teamCode=TEAMS[sport].find(t=>t.code==='CHI')?.code||TEAMS[sport].find(t=>t.code==='CHC')?.code||TEAMS[sport][0].code;state.entity='';state.stat='';
+  teamResearchView.setSport(sport);
   updateMarketOptions();
   updateSelections(null,null);
   fetchSchedule();
@@ -663,7 +665,7 @@ function updateBookmakerNote(){
 }
 function configureEvents() {
   $('sport-tabs').addEventListener('click',e=>{const button=e.target.closest('button[data-sport]');if(button)onSportChange(button.dataset.sport);});
-  $('mode-switch').addEventListener('click',e=>{const button=e.target.closest('button[data-mode]');if(!button)return;++rosterToken;++liveLogsToken;state.requestedPlayerKey='';if(state.dataMode==='live')switchToImportedOrDemo();pendingPlayerRestore=null;preferenceWritesEnabled=true;clearSearch();state.mode=button.dataset.mode;if(state.mode==='team')text('live-logs-status','Automatic logs are available for players in all four leagues; team logs still require CSV.');state.entity='';state.stat='';updateSelections(null,null);if(state.mode==='player')loadRoster();});
+  $('mode-switch').addEventListener('click',e=>{const button=e.target.closest('button[data-mode]');if(!button)return;++rosterToken;++liveLogsToken;state.requestedPlayerKey='';if(state.dataMode==='live')switchToImportedOrDemo();pendingPlayerRestore=null;preferenceWritesEnabled=true;clearSearch();state.mode=button.dataset.mode;if(state.mode==='team')text('live-logs-status','Use Team scores & head-to-head below for recent team scores and matchups. This analyzer supports other team metrics through CSV or labeled simulated examples.');state.entity='';state.stat='';updateSelections(null,null);if(state.mode==='player')loadRoster();});
   $('team-select').addEventListener('change',e=>{++liveLogsToken;state.requestedPlayerKey='';if(state.dataMode==='live')switchToImportedOrDemo();state.teamCode=e.target.value;state.entity='';state.stat='';clearSearch();loadRoster();});
   $('refresh-roster').addEventListener('click',()=>loadRoster(true));
   $('entity-search').addEventListener('input',refreshEntityOptions);
@@ -839,6 +841,7 @@ $('realtime-key-clear')?.addEventListener('click',async()=>{
  catch(error){text('realtime-key-status',`Could not remove key: ${error.message}`);}
 });
 void refreshRealtimeKeyStatus();
+const teamResearchView=initTeamResearch(state.sport);
 configureEvents();
 if(!TEAMS[state.sport].some(t=>t.code===state.teamCode))state.teamCode=TEAMS[state.sport][0].code;
 updateMarketOptions(storedPreferences?.market||'');
