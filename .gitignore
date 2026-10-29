@@ -7,3 +7,11 @@ node_modules/
 # Shared configuration should live outside the repository; exclude accidental copies.
 credentials.json
 .credentials-*.tmp
+research-tools.json
+research-tools-recovery-*.json
+.research-tools-*.tmp
+.research-tools.lock*
+
+# NBA snapshots belong in the private per-user configuration folder.
+nba-api/
+.nba-*.tmp

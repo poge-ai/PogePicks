@@ -18,6 +18,7 @@ import {initWorkspace} from './workspace.mjs';
 import {initComboBuilder} from './combo-view.mjs';
 import {initWorkbench} from './workbench-view.mjs';
 import {initResearchStudio} from './studio-view.mjs';
+import {initNbaApiView} from './nba-api-view.mjs';
 import {COMBO_MARKETS} from './combo.mjs';
 
 const BOOK_PREF_KEY='statedge_bookmakers_v167';
@@ -144,7 +145,7 @@ async function loadRoster(force=false){
   const result=await request(`/api/roster?sport=${encodeURIComponent(sport)}&team=${encodeURIComponent(code)}${force?'&refresh=1':''}`);
   if(token!==rosterToken||state.sport!==sport||state.teamCode!==code)return;
   state.rosters.set(key,result.players||[]);
-  text('roster-status',`${result.players.length} players · ${teamFor(sport,code).name} · Source: ESPN (unofficial)${result.cached?' · cached':''}`);
+  text('roster-status',`${result.players.length} players · ${teamFor(sport,code).name}${result.nbaApi?' · PogePicks NBA API':''} · Source: ESPN (unofficial)${result.cached?' · cached':''}${result.stale?' · OFFLINE ROSTER':''}`);
   state.rosterError='';
  }catch(err){
   if(token!==rosterToken||state.sport!==sport||state.teamCode!==code)return;
@@ -199,7 +200,7 @@ async function loadLiveLogs(refresh=false){
   state.rows=data.rows;state.liveMeta=data;state.dataMode='live';state.isDemo=false;
   const preferred=state.stat;
   updateSelections(player.name,preferred,false);
-  text('live-logs-status',`✓ ${data.games} completed games · ${data.source} · latest completed game ${data.health?.latestGame||'unknown'} · downloaded ${data.retrievedAt?new Date(data.retrievedAt).toLocaleString():'unknown'}${data.cached?' · cached':''}${data.stale?' · OFFLINE CACHE':''}${data.freshness?.warning?' · ⚠ '+data.freshness.warning:''}${data.warning?' · '+data.warning:''}${data.games<5?' · Only '+data.games+' games available; do not overinterpret the sample.':''}`);
+  text('live-logs-status',`✓ ${data.games} completed games${data.nbaApi?' · PogePicks NBA API':''} · ${data.source} · latest completed game ${data.health?.latestGame||'unknown'} · downloaded ${data.retrievedAt?new Date(data.retrievedAt).toLocaleString():'unknown'}${data.cached?' · cached':''}${data.stale?' · OFFLINE CACHE':''}${data.freshness?.warning?' · ⚠ '+data.freshness.warning:''}${data.warning?' · '+data.warning:''}${data.games<5?' · Only '+data.games+' games available; do not overinterpret the sample.':''}`);
   renderDataCenter();void refreshRealtimeKeyStatus();
  }catch(e){
   if(token!==liveLogsToken)return;
@@ -505,17 +506,17 @@ async function fetchOdds(refresh=false) {
   if(oddsLoading)return;
   const eventId=$('event-select').value,market=$('market-select').value;
   if(!eventId){apiMessage('Choose a matchup','Select an upcoming game first.',true);return;}
-  const requestedSport=state.sport;
+  const requestedSport=state.sport,requestedBooks=selectedBooks();
   oddsLoading=true;$('fetch-odds').disabled=true;text('fetch-odds','Loading...');
   clearOddsView();
   try {
     let selection;
-    try{selection=resolveBookSelection(selectedBooks());}
+    try{selection=resolveBookSelection(requestedBooks);}
     catch(error){apiMessage('Choose a sportsbook',error.message,true);return;}
     const query = new URLSearchParams({sport:SPORT_KEYS[state.sport],eventId,market,books:selection.id});
     if(refresh===true)query.set('refresh','1');
     const response=await request(`/api/event-odds?${query}`);
-    if(state.sport!==requestedSport||$('event-select').value!==eventId||$('market-select').value!==market)return;
+    if(state.sport!==requestedSport||$('event-select').value!==eventId||$('market-select').value!==market||selectedBooks()!==requestedBooks)return;
     const outcomes=response.outcomes||[];
     if(!outcomes.length){clearOddsView();apiMessage('No lines from the selected sportsbooks',`The provider returned no ${marketLabel(state.sport,market)} prices for ${response.selection||'this selection'} at this event. Try other sportsbooks or a different market. Some exchanges do not offer player props.`);return;}
     $('api-message').style.display='none';
@@ -536,6 +537,7 @@ function renderOddsView(){
  if(!latestOdds)return;
  const engine=marketOffers(workbench.filterQuotes(latestOdds.outcomes),{freshOnly:$('hide-stale').checked});
  allComparisons=engine.offers;
+ text('tools-comparison-note',workbench.state.preferences?.strictRules?'Strict comparison: incomplete or unreviewed terms are isolated by book.':workbench.state.rules.length?'Recorded settlement-rule groups are kept separate. Unreviewed groups remain price-only comparisons.':'Unreviewed settlement terms: price-only comparison. Add reviewed policies in Research tools.');
  const q=quoteSummary(engine.allQuotes.map(best=>({best})));
  text('freshness-summary',`${q.recent} recent · ${q.aging} aging · ${q.stale} stale · ${q.unknown} unknown. ${engine.excluded} quotes excluded before ranking; ${engine.rejected+(latestOdds.rejected||0)} invalid/ambiguous records rejected. No-vig requires complete same-book prices with known times ≤20 minutes old.`);
  text('best-odds-summary',`${allComparisons.length} exact selection/line contracts · ${$('hide-stale').checked?'known, non-stale timestamps only':'all snapshots, including potentially unavailable old prices'}. Different lines and 2-way/3-way results stay separate.`);
@@ -562,7 +564,7 @@ function renderBestOdds(){
   button.setAttribute('aria-expanded',String(open.has(item.key)));cell.append(button,node('small','quote-status',item.best.updatedAt?localStart(item.best.updatedAt):'Time unknown'));tr.append(cell);
   const detail=node('tr','ranking-row');detail.dataset.offerKey=item.key;detail.hidden=!open.has(item.key);
   const td=node('td');td.colSpan=9;
-  td.append(node('p','helper-text',`${item.participant} · ${selectionLabel(item)} · ${item.settlement}. Fair prices use proportional margin removal, not a winning forecast.`));
+  td.append(node('p','helper-text',`${item.participant} · ${selectionLabel(item)} · ${item.best.termsLabel||item.settlement}. Fair prices use proportional margin removal, not a winning forecast.`));
   const table=node('table','ranked-table'),head=node('tr');
   for(const value of ['Book','Price','Break-even','Fair (no-vig)','Book margin','Updated'])head.append(node('th','',value));table.append(head);
   for(const quote of item.ranking){
@@ -584,7 +586,7 @@ function renderPriceCards(rows){
   const card=node('article','price-shopping-card quote-'+item.best.age.status),head=node('div','price-shopping-head'),identity=node('div'),price=node('strong','shopping-price',usPrice(item.best.price));
   identity.append(node('small','',`#${index+1} · ${marketLabel(state.sport,item.market)}`),node('h4','',item.participant));head.append(identity,price);card.append(head,node('p','selection-chip '+item.side,selectionLabel(item)));
   const books=node('div','book-price-chips');for(const q of item.ranking.slice(0,5))books.append(node('span',q===item.best?'best-book':'',`${q.bookmaker} ${usPrice(q.price)}`));card.append(books);
-  const meta=node('div','price-shopping-meta');meta.append(node('span','',`${item.providers} ${item.providers===1?'book':'books'} · ${item.best.age.status}`),node('strong','',item.advantage==null?'One quote':`${percentagePoints(item.advantage)} price gap`));card.append(meta,node('small','snapshot-source',`Best quote: ${item.best.updatedAt?localStart(item.best.updatedAt):'unknown time'} · ${item.settlement}`));
+  const meta=node('div','price-shopping-meta');meta.append(node('span','',`${item.providers} ${item.providers===1?'book':'books'} · ${item.best.age.status}`),node('strong','',item.advantage==null?'One quote':`${percentagePoints(item.advantage)} price gap`));card.append(meta,node('small','snapshot-source',`Best quote: ${item.best.updatedAt?localStart(item.best.updatedAt):'unknown time'} · ${item.best.termsLabel||item.settlement}`));
   if(['stale','unknown'].includes(item.best.age.status))card.append(node('small','quote-warning',`${item.best.age.label} · snapshot availability unverified`));
   const detail=node('details','shopping-details');detail.append(node('summary','','All quotes & fair price'));detail.append(node('p','helper-text',item.noVigConsensus==null?'No synchronized complete same-book market available for a fair price.':`Proportional no-vig consensus: ${usPrice(Math.round(item.noVigPrice))} (${(100*item.noVigConsensus).toFixed(1)}%), ${item.noVigBooks} books. This is market pricing, not a forecast.`));
   for(const q of item.ranking)detail.append(node('p','helper-text',`${q.bookmaker} · ${usPrice(q.price)} · ${q.age.status} · ${q.updatedAt?localStart(q.updatedAt):'unknown time'}`));card.append(detail);
@@ -592,7 +594,7 @@ function renderPriceCards(rows){
  }
  if(!rows.length)box.append(node('p','helper-text','No eligible prices match these filters.'));
 }
-function comboQuoteAllowed(quote){return latestOdds?.sport==='NBA'&&(quote.market!=='h2h'||quote.settlement==='h2h:2-way');}
+function comboQuoteAllowed(quote){return latestOdds?.sport==='NBA'&&(quote.market!=='h2h'||(quote.providerSettlement||quote.settlement)==='h2h:2-way');}
 function displayOdds(){
  const search=$('odds-player-search').value,sort=$('odds-sort').value;
  const rows=filterBestOdds([...allComparisons],{search,side:sort==='over'||sort==='under'?sort:'both',sort:sort==='over'||sort==='under'?'price':'player'});
@@ -602,7 +604,7 @@ function displayOdds(){
   const card=node('article','odds-card');
   card.append(node('h4','',offer.participant),node('p','odds-line',`${marketLabel(state.sport,offer.market)} · ${selectionLabel(offer)}`));
   card.append(node('strong','market-best-price',usPrice(offer.best.price)),node('p','helper-text',`${offer.best.bookmaker} · ${offer.best.age.label} · ${offer.providers} returned books`));
-  if(offer.market==='h2h')card.append(node('p','helper-text',offer.settlement==='h2h:3-way'?'Three-way result · Draw included':'Two-way moneyline · verify tie/overtime rules'));
+  if(offer.market==='h2h')card.append(node('p','helper-text',(offer.best.providerSettlement||offer.settlement)==='h2h:3-way'?'Three-way result · Draw included':'Two-way moneyline · verify tie/overtime rules'));
   if(offer.noVigConsensus!==null)card.append(node('p','helper-text',`No-vig fair price ${usPrice(Math.round(offer.noVigPrice))} · ${(100*offer.noVigConsensus).toFixed(1)}% market estimate (${offer.noVigBooks} complete books).`));
   if(offer.bestLineAtPrice)card.append(node('p','market-line-badge',`Best threshold among returned lines priced ${usPrice(offer.best.price)}`));
   const metric=MARKET_TO_STAT[offer.market],history=metric&&state.rows.find(r=>r.sport===state.sport&&r.type==='player'&&r.stat===metric&&r.name.toLowerCase()===offer.participant.toLowerCase());
@@ -863,7 +865,9 @@ $('realtime-key-clear')?.addEventListener('click',async()=>{
  catch(error){text('realtime-key-status',`Could not remove key: ${error.message}`);}
 });
 void refreshRealtimeKeyStatus();
-const workbench=initWorkbench({getMarket:()=>latestOdds,navigate:target=>workspaces.go(target),onChange:()=>{if(latestOdds)renderOddsView();},onMarketResponse:response=>{if(latestOdds&&response.event.id===latestOdds.eventId&&response.market===latestOdds.market){latestOdds.outcomes=response.outcomes;renderOddsView();}}});
+const workbench=initWorkbench({getMarket:()=>latestOdds,navigate:target=>workspaces.go(target),onChange:()=>{if(latestOdds)renderOddsView();},onMarketResponse:response=>{if(latestOdds&&response.event.id===latestOdds.eventId&&response.market===latestOdds.market&&response.selectionId===latestOdds.books&&response.outcomes.every(q=>q.sport===latestOdds.sport)){latestOdds.outcomes=response.outcomes;renderOddsView();}},onApplyProfile:profile=>{
+ const known=profile.books.filter(key=>BOOKMAKERS.some(book=>book.key===key));activeBookPreset=known.length&&known.length<=10&&known.length===profile.books.length?'custom':profile.region;activeBookKeys=known.slice(0,10);$('bookmaker-preset').value=activeBookPreset;for(const input of $('bookmaker-options').querySelectorAll('input'))input.checked=activeBookKeys.includes(input.value);saveBookPrefs();clearOddsView();updateBookmakerNote();workspaces.go('odds');apiMessage('Profile request controls ready','Review the selected books/regions, then Get current odds. The active profile also filters returned quotes; changing controls makes no provider request.');
+}});
 const studio=initResearchStudio({getContext:()=>({sport:state.sport,entity:state.entity,stat:state.stat,statLabel:statName(state.stat),target:state.target,direction:state.direction,split:state.dataMode==='live'?state.split:'all',opponent:state.opponent,isDemo:state.isDemo,rows:matchingRows(),source:state.dataMode==='live'?(state.liveMeta?.source||'Verified game logs'):'Imported CSV'}),navigate:target=>workspaces.go(target)});
 const historyView=initMarketHistory();
 const comboBuilder=initComboBuilder({navigate:target=>workspaces.go(target)});
@@ -872,6 +876,7 @@ configureEvents();
 if(!TEAMS[state.sport].some(t=>t.code===state.teamCode))state.teamCode=TEAMS[state.sport][0].code;
 updateMarketOptions(storedPreferences?.market||'');
 updateSelections(storedPreferences?.entity||null,storedPreferences?.stat||null,false);
+initNbaApiView();
 initAppearance();
 window.addEventListener('pogepicks:themechange',()=>updateAnalysis());
 initReleaseNotes();

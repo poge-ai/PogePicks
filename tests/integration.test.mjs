@@ -45,7 +45,7 @@ test('current release server serves valid ES modules, team history and safe in-a
     assert.match(page,/id="team-research"/);
     assert.equal((await fetch(base+'/team-view.mjs')).status,200);
     assert.equal((await fetch(base+'/team-research.mjs')).status,200);
-    for(const name of ['workspace.css','workspace.mjs','combo.mjs','combo-view.mjs','markets.mjs','market-intelligence.mjs','market-history-view.mjs','market.css','studio.css','workbench.css','workbench.mjs','workbench-view.mjs','polish.css','research-studio.mjs','studio-view.mjs'])assert.equal((await fetch(base+'/'+name)).status,200);
+    for(const name of ['workspace.css','workspace.mjs','combo.mjs','combo-view.mjs','markets.mjs','market-intelligence.mjs','market-history-view.mjs','market.css','studio.css','workbench.css','workbench.mjs','workbench-audit.mjs','workbench-view.mjs','imported-history-view.mjs','polish.css','research-studio.mjs','studio-view.mjs'])assert.equal((await fetch(base+'/'+name)).status,200);
     assert.match(page,/id="combo-form"/);
     assert.match(page,/data-workspace="combo"/);
     assert.deepEqual(status.teamCounts,{NBA:30,NFL:32,MLB:30,NHL:32});
@@ -61,6 +61,18 @@ test('current release server serves valid ES modules, team history and safe in-a
     assert.ok(logs.health,'source coverage audit is present');
     assert.ok(logs.health.coverage.some(x=>x.stat==='points'&&x.games>0));
     assert.equal(logs.sourceState,'fresh');
+    assert.equal(logs.nbaApi.apiVersion,'1');assert.equal(logs.gameRecords.length,logs.games);
+    const nbaRoot=await fetch(base+'/api/v1/nba').then(r=>r.json());assert.equal(nbaRoot.league,'NBA');
+    const nbaTeams=await fetch(base+'/api/v1/nba/teams').then(r=>r.json());assert.equal(nbaTeams.data.length,30);
+    const nbaRoster=await fetch(base+'/api/v1/nba/teams/CHI/roster').then(r=>r.json());assert.equal(nbaRoster.data.players[0].nbaApiId,'espn:123456');
+    const nbaForm=await fetch(base+'/api/v1/nba/players/espn:123456/form?team=CHI&stat=points&line=26.5&window=5').then(r=>r.json());assert.equal(nbaForm.data.sample,4);assert.equal(nbaForm.data.overRate,.5);assert.equal(nbaForm.meta.cache,'memory');
+    const nbaH2h=await fetch(base+'/api/v1/nba/head-to-head?team=CHI&opponent=BOS&seasons=2').then(r=>r.json());assert.equal(nbaH2h.data.games.length,2);assert.equal(nbaH2h.data.conflictingGames,0);
+    assert.equal((await fetch(base+'/api/v1/nba/players/espn:123456/form?team=CHI&stat=wrong')).status,400);
+    assert.equal((await fetch(base+'/api/v1/nba/schedule?days=14&days=1')).status,400);
+    const nbaPost=await fetch(base+'/api/v1/nba/teams',{method:'POST'});assert.equal(nbaPost.status,405);assert.equal(nbaPost.headers.get('allow'),'GET');assert.equal((await nbaPost.json()).error.code,'METHOD_NOT_ALLOWED');
+    const nbaSpec=await fetch(base+'/api/v1/nba/openapi.json').then(r=>r.json());assert.equal(nbaSpec.openapi,'3.1.0');
+    assert.ok((await fs.readdir(path.join(root,'private-config','nba-api'))).some(file=>/^[a-f0-9]{64}\.json$/.test(file)));
+    for(const name of ['nba-api-view.mjs','nba-api.css'])assert.equal((await fetch(base+'/'+name)).status,200);
     assert.equal(logs.rows.some(r=>r.stat==='points'&&r.value===26),true);
     for(const league of ['NFL','MLB','NHL']) {const r=await fetch(base+`/api/player-logs?sport=${league}&id=123456&name=Example&team=CHI`);assert.equal(r.status,200);const data=await r.json();assert.equal(data.sport,league);assert.ok(data.rows.length>0);}
     assert.equal((await fetch(base+'/api/player-logs?sport=NBA&id=abc&name=Example')).status,400);

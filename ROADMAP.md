@@ -1,9 +1,26 @@
-# PogePicks roadmap — Research Tools series v1.10.2–v1.10.5
+# PogePicks roadmap — NBA API v1.11.0
 
-## v1.10.2 foundations
+## Completed in v1.11.0
 
-- Profiles, source-referenced settlement rules, bounded manual alert checks, hypothetical exposure groups, source-separated historical imports and a persistent paper-order ledger.
-- Later series releases add scheduling, strict comparisons, partial fills, multiple profiles, reconciliation and portable backups.
+- Local versioned NBA API for canonical franchises, roster-derived player identities, audited completed games, recent form, head-to-head scores and verified upcoming fixtures.
+- Existing NBA dashboard routes now share the API, with private per-user source snapshots, correction counts, partial-window retention, bounded resource loading and labeled outage recovery.
+- Three review rounds covered data correctness, persistence/outages and dashboard/HTTP usability. Settings includes service status, a team-history check, attributed JSON export and a downloadable OpenAPI guide.
+- Source feeds remain attributed and independently operated. Injuries, independent live-stat collection, automatic odds origination and calibrated prediction models remain future work. See [NBA_API.md](docs/NBA_API.md) for capabilities and verification limits.
+
+## Completed across v1.10.2–v1.10.5
+
+All six initiatives are available in **Research tools**. Each release includes its predecessors; v1.10.5 is the cumulative version to use.
+
+| Initiative | v1.10.2 | v1.10.3 | v1.10.4 | v1.10.5 |
+| --- | --- | --- | --- | --- |
+| Budget-aware alerts | Exact targets, manual checks, request cap | Opt-in browser polling and rearming | Visibility/start guards and shared interval | Fresh crossings, cooldowns and restore-safe usage |
+| Settlement-rule library | Source-referenced rule records | Equivalent-term comparison groups | Strict comparison and captured/current paper checks | Configurable review expiry |
+| Exposure map | Shared event/team/selection stake | Group filters and overlapping shares | Filled/reserved/scenario breakdown | Advisory total and concentration limits |
+| Licensed history workspace | Source-separated CSV/backfill imports | Preview and deduplicating merge | Filters, source-specific charts and conflict rejection | Provenance-preserving CSV export and validated backup |
+| Paper-execution lab | Preview, queue, full fill and settlement | Partial fills and fill-ID protection | Remainder cancellation and reasoned corrections | Ledger reconciliation/export, lost-response retry protection and recovery |
+| Book profiles | Books, region and fee assumptions | Net-payout comparison | Multiple profiles and request-control application | Unknown fees left unranked and portable profile recovery |
+
+Private shared storage, regression tests and responsive forms support the full series. Historical backfills are user-supplied authorized files; no automatic paid-provider history adapter is included. Exposure limits are advisory, and execution remains simulated. Usage and capacity limits are documented in [RESEARCH_TOOLS.md](docs/RESEARCH_TOOLS.md).
 
 ## Completed in v1.10.1
 
@@ -25,7 +42,7 @@
 - Locally recorded quote observations with line/price movement views and exports. This does not backfill sportsbook opening or closing prices.
 - Automated betting feasibility assessment: see [AUTOMATED_BETTING.md](docs/AUTOMATED_BETTING.md). No orders are placed by this release.
 
-## Six research-tool initiatives
+## Six research-tool initiatives — delivered scope
 
 1. **Budget-aware price alerts.** Notify on a chosen line/price change with a book, event and freshness filter. Require a visible provider-call budget, rate limit and pause control before any scheduled fetching.
 2. **Settlement-rule library.** Track overtime, regulation-only periods, tie/push handling, exchange commission and market void rules by provider contract. Use it to prevent unlike-contract comparisons.
@@ -34,7 +51,7 @@
 5. **Paper-execution lab.** Simulate order previews, delay, price changes, rejection, partial fills and settlement. Verify duplicate prevention and reconciliation before considering an approved execution adapter.
 6. **Personal sportsbook profiles.** Let users choose their available books, region preferences and fee assumptions; hide unusable offers and compare net payouts where fee rules are known. A preference profile does not certify legal eligibility or account access.
 
-Working foundations for all six are included in v1.10.2. Follow the refinement series and usage limits in [RESEARCH_TOOLS.md](docs/RESEARCH_TOOLS.md).
+All six received working foundations in v1.10.2 and refinements in each release through v1.10.5, as shown above. Provider-certified rules, automatic licensed historical API backfills and real execution adapters remain separate future work.
 
 ## Completed in v1.9.0
 - Focused workspaces, a simpler research home page, mobile navigation and less visual crowding.
@@ -63,7 +80,7 @@ Working foundations for all six are included in v1.10.2. Follow the refinement s
 ---
 
 # PogePicks product roadmap
-**Updated October 28, 2026 · Research Tools series**
+**Updated October 29, 2026 · NBA Sports API**
 
 PogePicks should become easier to use **and** statistically more trustworthy. The roadmap below sets intended priorities, not promised release dates. Statistically sound results may show *no edge* and should never be presented as guaranteed wins.
 
@@ -85,6 +102,9 @@ PogePicks should become easier to use **and** statistically more trustworthy. Th
 | **Future matchup context** | Availability and tempo | Opponent defensive ratings, minutes/snaps/usage, pace, depth chart and licensed player availability | Features tied to dates with no future information and no unsupported accuracy claims |
 | **v1.9.0 — Done** | Focused workspaces & NBA combo prices | Task-based navigation, preserved research context, single-play odds imports, manual NBA plays and theoretical combo returns | Validated price math, persistent plays and explicit same-game/source limitations; no modeled joint win probability |
 | **v1.9.1 — Done** | Price & market intelligence | Team markets, exact-contract/freshness ranking, no-vig prices, local observed movement and sportsbook mapping | Complete synchronized same-book outcomes; no fabricated opening/closing lines, historical gaps or guaranteed future accuracy |
+| **v1.10.0–v1.10.1 — Done** | Research studio and readable workflows | Saved board, counted write-ups, persistent keys, desktop rows, mobile controls and workflow fixes | Actual loaded records only, explicit sample/source labels and browser regression checks |
+| **v1.10.2–v1.10.5 — Done** | Six Research Tools | Bounded alerts, reviewed rules, exposure, licensed-file history, paper execution and personal profiles | Request/freshness guards, source-separated history, reconciled integer-cent receipts, private recoverable storage and desktop/mobile regression checks |
+| **v1.11.0 — Done** | NBA Sports API | Shared identities, audited games/form/H2H, persisted source snapshots and API documentation/status UI | Three tested improvement rounds; source timestamps, conflicts, partial coverage and outage limits explicit; live source access still requires verification |
 | **Future probabilities** | Defensible probabilities | Time-ordered walk-forward backtests by league/market; training vs test separation; Brier/log-loss, calibration and intervals | Forecast bins demonstrably calibrated on held-out games; publish sample and failure cases; abstain where evidence weak |
 | **Future price research** | Bet-price research | Opening/current quotes and timestamps, licensed combo quotes, matching settlement rules and historical line movement | No line comparisons between different props; stale odds excluded or labeled; quote collection lawful and budgeted |
 | **Future research history** | Friendly decision workflow | Dashboard presets, prediction performance history, broader accessibility and optional budget tracking | Users can audit evidence and distinguish historical rates, forecasts and market prices |

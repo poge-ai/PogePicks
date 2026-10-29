@@ -6,6 +6,7 @@ import os from 'node:os';
 import net from 'node:net';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
+import {backupText,parseBackup} from '../public/workbench-audit.mjs';
 import {fileURLToPath} from 'node:url';
 const project=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -34,6 +35,12 @@ test('research-tools HTTP API isolates private state, validates mutations, persi
   const polled=await send('budget.poll',{sessionId:armed.alerts.sessionId}).then(r=>r.json());assert.equal(polled.alerts.budget.used,1);
   assert.equal((await send('budget.poll',{sessionId:armed.alerts.sessionId})).status,429);
   assert.equal((await send('budget.pause')).status,200);assert.equal((await fetch(base+'/api/tools').then(r=>r.json())).alerts.active,false);
+  const snapshot=await fetch(base+'/api/tools').then(r=>r.json()),backup=backupText(snapshot.state,'1.10.5');
+  assert.equal((await send('backup.preview',{text:backup})).status,200);assert.equal((await send('backup.restore',{text:backup})).status,400);
+  const restored=await send('backup.restore',{text:backup,confirm:true}).then(r=>r.json());assert.equal(restored.state.budget.used,1);assert.equal(restored.alerts.active,false);assert.equal(restored.state.paper.length,1);
+  assert.equal(parseBackup(await fs.readFile(path.join(root,'private',restored.result.recoveryFile),'utf8')).state.paper.length,1);
+  const reconciled=await send('paper.reconcile').then(r=>r.json());assert.equal(reconciled.result.valid,true);assert.equal(reconciled.result.totals.profitCents,1176);
+  assert.equal((await fetch(base+'/api/status').then(r=>r.json())).configured,true,'restoring research does not remove API credentials');
   const persisted=JSON.parse(await fs.readFile(path.join(root,'private','research-tools.json'),'utf8'));assert.equal(persisted.paper[0].status,'settled');assert.equal(persisted.budget.used,1);assert.equal(JSON.stringify(persisted).includes('test_1234567890123456'),false);
  }finally{if(child&&child.exitCode===null){const done=once(child,'exit');child.kill('SIGTERM');await done;}await fs.rm(root,{recursive:true,force:true});}
 });

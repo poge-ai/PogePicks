@@ -1,3 +1,27 @@
+## v1.11.0 — PogePicks NBA Sports API (October 29, 2026)
+
+- Added `/api/v1/nba` for teams, rosters, completed player/team games, recent-form comparisons, H2H and verified upcoming fixtures, with canonical/provider-specific identities and an OpenAPI 3.1 guide.
+- Connected existing NBA dashboard requests to the shared service. Added private per-user snapshots, original source times, correction counts, partial-window retention, source-failure backoff and bounded/coalesced loading.
+- Completed three review rounds: corrected invalid dates, DNP/final flags, ambiguous IDs and conflicting game values; verified persistence/outages and request limits; added preflight validation, safe errors and responsive status/history/export controls in Settings.
+- Kept actual provider attribution and explicit missing/historical-team context. No independent live-stat feed, injury source, new sportsbook feed or forecast accuracy claim is introduced. This release includes the cumulative v1.10.5 Research Tools.
+- Validation: 189 automated tests and fixture-backed browser checks at 320/390/768/1440 pixels, including API status/history/export and failed-load handling. Live ESPN verification was blocked by the cloud network policy.
+
+## v1.10.5 — Research Tools series (October 28, 2026)
+
+- Completed the six-tool refinement series: alert cooldown/crossing controls, reviewed-rule expiry, exposure concentration limits, portable history provenance, paper-ledger reconciliation and research-tools backups.
+- Added regression fixes for concurrent requests, duplicate fills, exact-contract matching, reload persistence, dataset limits and narrow-screen layouts. Dashboard release notes show only this version and v1.10.4.
+- Fixed stale backup-preview confirmation, rejected reuse of a paper preview ID for another book, and added filesystem locking plus importable recovery copies. Validated with 165 automated tests and fixture-backed desktop/mobile browser workflows; live paid-provider coverage is not certified by these checks.
+
+## v1.10.4 — Research Tools series (October 28, 2026)
+
+- Added alert visibility/event-start protections, strict reviewed-rule comparisons, reserved-versus-filled exposure, imported-history filters/charts, paper remainder cancellation and settlement corrections, and multiple book profiles.
+- Improved all six tools with explicit unknown-data handling, account-fee assumptions and source-aware historical views.
+
+## v1.10.3 — Research Tools series (October 28, 2026)
+
+- Added browser-active scheduled alert polling and rearming, rule-aware comparison groups, exposure grouping controls, import previews and merge protection, partial paper fills and fee-adjusted book comparison.
+- All six tools retain their first-release workflows, with private per-user persistence across release folders and additional regression coverage.
+
 ## v1.10.2 — Research Tools series (October 28, 2026)
 
 - Six working Research Tools foundations: sportsbook preferences and assumed commissions, source-referenced settlement rules, exact-price alerts, hypothetical exposure mapping, historical CSV imports and a paper-order ledger.
