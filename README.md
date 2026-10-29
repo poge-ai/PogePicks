@@ -1,6 +1,8 @@
-# PogePicks v1.12.1 — Named sources & simpler mobile research
+# PogePicks v1.12.2 — Filtered lines & weekly games
 
-A local sports research dashboard for NBA, NFL, MLB and NHL. This update adds individual price-site choices to Line shopping and the NBA Generator, a **Getting started** guide, and easier phone navigation. No npm dependencies or frontend build are required.
+A local sports research dashboard for NBA, NFL, MLB and NHL. **All assessed lines** now has filters for American odds, experimental probability ranges, player teams, search and evidence status, plus payout/probability sorting. Filters use the loaded report, without extra provider requests. No npm dependencies or frontend build are required.
+
+Line shopping and the NBA Generator show the **next seven days grouped by playing day** in your device’s time zone. Choose a day or view the whole week. Verified games without a price-feed event are labeled **prices not posted** and cannot be scanned yet. The independent schedule displays the full week, including days with no verified games. Six new proposed ideas appear in the [roadmap](ROADMAP.md) and in the app.
 
 Choose **Polymarket**, **Polymarket US**, another named site, or **Choose several sites** in Price sources. The choice saves in this browser and stays in sync between the two screens. Quotes still come through **The Odds API**; this is not a direct exchange connection. Market coverage depends on your feed and the selected site. An empty player-prop result does not fall back to another site. Try team moneylines or game totals in Line shopping, then request prices explicitly.
 
@@ -27,14 +29,14 @@ Open **Research tools** in the sidebar or mobile menu:
 
 Research Tools data saves privately across release folders. Export/preview/restore backups exclude API keys and browser-local board/combo data. Restoring pauses monitoring and retains current request usage. Paper orders are simulations; no real bets are placed. See [the Research Tools guide](docs/RESEARCH_TOOLS.md) for workflows, storage limits and release-by-release changes.
 
-The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.12.1 and v1.12.0.
+The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.12.2 and v1.12.1.
 
 ## Open this version on Windows
 
 1. Close the previous PogePicks server terminal.
 2. Download this branch using GitHub’s **Code → Download ZIP**, then extract the ZIP to a new folder.
 3. Double-click **start-windows.bat**. Install [Node.js LTS](https://nodejs.org/) first if prompted.
-4. Confirm **v1.12.1** in the dashboard. Leave the terminal open while using the app.
+4. Confirm **v1.12.2** in the dashboard. Leave the terminal open while using the app.
 
 On Mac/Linux run `sh start-mac-linux.sh`, or run `npm start` from the project folder and open `http://127.0.0.1:3000`. Node 18+ is required; current LTS is recommended. If an old dashboard appears, close its server and press Ctrl+Shift+R in the new tab.
 

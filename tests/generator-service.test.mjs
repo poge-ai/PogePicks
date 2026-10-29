@@ -70,3 +70,7 @@ test('partially available sites restrict the provider query and explain the acti
  const f=fixture({outcomes:sourceQuotes(['polymarket','polymarket_us']),settings:{profiles:[{id:'p',name:'My sites',books:['polymarket_us'],fees:{polymarket_us:0}}],activeProfileId:'p',rules:[],preferences:{}}}),report=await f.service.scan({...request,books:'custom:polymarket,polymarket_us'});
  assert.equal(f.priceRequests[0].books,'custom:polymarket_us');assert.equal(report.sourceDetails.requested,'Polymarket, Polymarket US');assert.equal(report.sourceDetails.effective,'Polymarket US');assert.match(report.warnings.join(' '),/limits the request/);assert.ok(report.candidates.every(c=>c.quote.bookmakerKey==='polymarket_us'));
 });
+test('a missing provider event has a friendly unavailable-event error rather than an internal exception',async()=>{
+ const service=createGeneratorService({nbaApi:{},getPrices:async()=>({outcomes:[]}),hasOddsKey:()=>true});
+ await assert.rejects(service.scan(request),e=>e.code==='EVENT_UNAVAILABLE'&&e.status===409);
+});

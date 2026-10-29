@@ -1,3 +1,12 @@
+## v1.12.2 — Filtered lines & weekly games (October 29, 2026)
+
+- Added filters to All assessed lines for American odds, experimental probability ranges, player team, player/site search and evidence status. Sort by payout, probability or player; clear filters to restore the full assessment order. Team/opponent and probability coverage are visible in the table. Filters use loaded data and do not change the shortlist or exported report.
+- Probability bounds exclude limited-data estimates rather than interpreting them as zero. American price bounds compare actual payout, including equivalent -100/+100 prices; invalid and reversed ranges explain what to fix. Expired quotes leave candidate-only views, and table/card/inspector status stays aligned.
+- Grouped verified upcoming games by local playing day for the next seven days in Line shopping and the NBA Generator. Day filters, date-labeled options and preserved selections on refresh improve planning. Games without posted price-feed events remain visible but cannot be scanned. Removed the schedule’s 32-game display cutoff.
+- Fixed old game-list and price-request errors overwriting a newer league/source selection, guarded missing provider event envelopes and validated explicit schedule-day parameters, including duplicate/invalid values. Date grouping handles UTC midnight and daylight-saving changes.
+- Added six proposed roadmap ideas: saved research views, weekly research planner, source coverage explorer, prospective model scorecard, availability change timeline and executable-price review. Dashboard release notes show v1.12.2 and v1.12.1 only.
+- Validation: 228 automated tests plus fixture-backed browser workflows at 320/390/768/1440 pixels, including combined filters, unavailable estimates, odds boundaries, expiry, day groups, unpriced games, selected-game refresh preservation and delayed error races. Live provider access remains restricted in this cloud; this release does not claim probability calibration or live market coverage validation.
+
 ## v1.12.1 — Named sources & simpler mobile research (October 29, 2026)
 
 - Added shared individual-site selectors in Line shopping and the NBA Generator: Polymarket and Polymarket US stay distinct, and multiple named sites can be selected explicitly. Browser preferences migrate and persist; changing a source never requests prices automatically.

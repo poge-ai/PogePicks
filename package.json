@@ -1,7 +1,7 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.12.1",
-  "description": "PogePicks: named price sources, guided sports research and mobile navigation.",
+  "version": "1.12.2",
+  "description": "PogePicks: filtered NBA line research, day-grouped weekly games and clear source coverage.",
   "type": "module",
   "scripts": {
     "start": "node server.js",
