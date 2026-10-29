@@ -1,6 +1,11 @@
 /** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
-export const VERSION='1.12.2';
+export const VERSION='1.13.0';
 export const RELEASES=[
+ {version:'1.13.0',changes:[
+  'Real team scoring history now loads directly in the analyzer. Visible-page game checks have pause/manual controls, near-date schedule caches refresh each minute, history caches last five minutes and roster caches last 30 minutes. Missing/offline sources stay labeled.',
+  'NBA model v2 compares recent 20-game and 40-game evidence, checks recent chronological replay against a prior-only expanding baseline and ranks qualifying lines by the weaker lower-bound return after supplied fees. Reasons, parameters and evidence are exported; forecasts remain experimental.',
+  'A charcoal/violet research desk inspired by the supplied reference: compact filters, projection rows, real L5/L10/L20/H2H counts, expandable evidence and readable phone cards. Scan controls fold after a result; previous colors can be restored in Settings.'
+ ]},
  {version:'1.12.2',changes:[
   'Filter All assessed lines by American odds, experimental probability range, player team, name/site and evidence status. Sort by payout or model estimate and inspect each line. Filtering uses the loaded report and never requests prices.',
   'Plan the next seven days with games grouped by local playing date. Day selectors in Line shopping and the Generator distinguish verified fixtures from posted price-feed events; all verified games remain visible beyond the old 32-game cutoff.',

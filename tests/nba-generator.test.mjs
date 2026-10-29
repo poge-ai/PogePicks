@@ -35,3 +35,14 @@ test('model replay work is bounded and its exported evidence reproduces the fitt
  const model=evaluateNbaLine(history(300),{stat:'points',line:25.5,asOf});assert.equal(model.availableGames,200);assert.equal(model.evidence.length,200);assert.equal(model.validation.tested,180);
  const replay=evaluateNbaLine(model.evidence.map(r=>({...r,stats:{points:r.value}})),{stat:'points',line:25.5,asOf});assert.equal(replay.probability,model.probability);assert.deepEqual(replay.interval,model.interval);assert.equal(replay.validation.brier,model.validation.brier);
 });
+test('recent form collapse can invalidate a strong forty-game average and its former price advantage',()=>{
+ const records=history().map((r,i)=>({...r,stats:{points:i<60||i%2?31:20}})),model=evaluateNbaLine(records,{stat:'points',line:25.5,asOf}),value=lineValue(model,-110,0);
+ assert.ok(value.conservativeReturn>0);assert.ok(value.robustConservativeReturn<0);assert.equal(model.evidenceReady,false);assert.ok(model.reasons.some(r=>r.includes('20-game and 40-game')));
+});
+test('replay compares only prior data with the expanding-history benchmark and exports recent folds',()=>{
+ const model=evaluateNbaLine(history(),{stat:'points',line:25.5,asOf});assert.equal(model.validation.recent.tested,20);assert.equal(model.validation.folds.length,3);assert.ok(model.validation.predictions.every(p=>Number.isFinite(p.benchmark)&&p.trainedThrough<p.date));assert.ok(model.validation.benchmarkBrier>=0);assert.deepEqual(model.robustness.horizons.map(h=>h.window),[20,40]);
+});
+test('robust value and posterior support account for known fees and select stronger lower-bound evidence',()=>{
+ const model=evaluateNbaLine(history(),{stat:'points',line:25.5,asOf}),free=lineValue(model,-110,0),fee=lineValue(model,-110,10);assert.ok(free.robustConservativeReturn>fee.robustConservativeReturn);assert.ok(free.posteriorSupport>fee.posteriorSupport);assert.equal(lineValue(model,-110).robustConservativeReturn,null);
+ const candidates=[{id:'a',eventId:'g',player:{id:'one'},eligible:true,value:{conservativeReturn:.4,robustConservativeReturn:.01,expectedReturn:.5}},{id:'b',eventId:'g',player:{id:'two'},eligible:true,value:{conservativeReturn:.2,robustConservativeReturn:.1,expectedReturn:.3}}];assert.equal(researchShortlist(candidates,1)[0].id,'b');
+});

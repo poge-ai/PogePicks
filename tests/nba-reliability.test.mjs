@@ -51,3 +51,11 @@ test('unavailable NBA schedules fail closed instead of serving an offline fixtur
  let clock=start,down=false;const api=createNbaApi({now:()=>clock,schedule:async()=>{if(down)throw Error('down');return {sport:'NBA',fetchedAt:new Date(clock).toISOString(),events:[{homeTeam:'Chicago Bulls',awayTeam:'Boston Celtics',startsAt:new Date(start+86400000).toISOString()}]};}});
  await api.schedule();clock+=61000;down=true;await assert.rejects(api.schedule(),/unavailable/);
 });
+test('ordinary team history requests recheck their source after five minutes without a forced refresh',async()=>{
+ let clock=start,calls=0;const api=createNbaApi({now:()=>clock,teamLogs:async()=>({sport:'NBA',team:'CHI',source:'ESPN fixture',fetchedAt:new Date(clock).toISOString(),games:[game('latest',2027,110+(calls++))]})});
+ const old=await api.teamGames('CHI');clock+=4*60000;assert.equal((await api.teamGames('CHI')).data.games[0].scoreFor,110);clock+=61000;const fresh=await api.teamGames('CHI');assert.equal(fresh.data.games[0].scoreFor,111);assert.equal(calls,2);assert.notEqual(fresh.meta.fetchedAt,old.meta.fetchedAt);
+});
+test('an outer NBA cache cannot extend an older provider snapshot beyond its source freshness window',async()=>{
+ let clock=start,calls=0;const api=createNbaApi({now:()=>clock,teamLogs:async()=>({sport:'NBA',team:'CHI',source:'ESPN fixture',fetchedAt:new Date(calls++?clock:start-4*60000).toISOString(),cached:calls===1,games:[game('latest',2027,110+calls)]})});
+ await api.teamGames('CHI');clock+=61000;await api.teamGames('CHI');assert.equal(calls,2);
+});

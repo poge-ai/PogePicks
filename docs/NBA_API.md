@@ -25,6 +25,8 @@ All paths below begin with `/api/v1/nba`. Only GET is supported. The server reta
 
 Player form supports `points`, `rebounds`, `assists`, `threes`, `steals`, `blocks` and `turnovers`; `window=5|10|20|all`, optional `opponent=BOS`, and `location=all|home|away`. Filters run before selecting the latest available stat records. Missing stat values do not become zero. A push is excluded from decided Over/Under rates. Empty samples return null averages/rates. These are historical comparisons against one user line, not next-game forecasts or historical sportsbook closing-line results.
 
+Normal player/team history caches last five minutes, roster caches last 30 minutes and schedules last one minute. The public schedule adapter reuses far-date windows for up to five minutes while checking nearby dates each minute. Original source times and per-date checks are preserved.
+
 Optional `refresh=1` requests a source refresh, with a 10-second per-resource cooldown. Invalid/duplicate/unsupported query parameters reject before upstream loading. Upstream adapters retain their own bounded requests and caches. Source loads are not a provider-credit billing estimate.
 
 ## Response and identity contract

@@ -1,4 +1,4 @@
-# NBA Pick Generator · v1.12.2
+# NBA Pick Generator · v1.13.0
 
 This workspace researches individual NBA points, rebounds, assists and threes lines. It compares exact offered thresholds and prices with verified roster history, displays an experimental statistical estimate and can return an empty shortlist. It always reports `calibrated: false`. It is not an independently validated forecast model or profitable betting strategy.
 
@@ -17,7 +17,7 @@ No scan starts automatically. Identical simultaneous requests share one scan; ma
 
 ## Filter All assessed lines
 
-Open **All assessed lines** after a scan. Filter by the player’s team, player/site text, minimum/maximum American odds, minimum/maximum experimental probability, or evidence status. Sort by probability, offered payout or player name. **Clear filters** restores the full assessment order. The count always shows visible lines versus all assessed lines; an invalid range explains what to change. A filter change clears the old inspector, so evidence always belongs to a visible choice.
+The projection table opens after a scan and the configuration folds away. Use **Change game / sources** to edit the inputs. Select **+** or **Inspect** to open its full evidence. Historical rate cells show decided-game denominators and missing samples. Filter by the player’s team, player/site text, minimum/maximum American odds, minimum/maximum experimental probability, or evidence status. Sort by probability, offered payout or player name. **Clear filters** restores the full report ordered by evidence rank. The original assessment order remains a sort choice. The count always shows visible lines versus all assessed lines; an invalid range explains what to change. A filter change clears the old inspector, so evidence always belongs to a visible choice.
 
 American price bounds compare equivalent payouts: -100 and +100 are the same price. Enter valid prices at or beyond ±100. Probability bounds are percentages from 0–100; missing/limited-data estimates are excluded whenever a bound is present, including a zero lower bound. These are experimental model estimates conditional on no push, not calibrated future chances. The shortlist and full-report export do not change when you filter. No filter action contacts a provider. Candidate-only views exclude expired prices, and expiry is reflected in the table and inspector.
 
@@ -31,7 +31,7 @@ If the selected site returns no eligible player lines, the scan does not fetch p
 
 ## What the model estimates
 
-`nba-threshold-beta-v1` is a stationary per-game threshold baseline. It uses up to 200 available stat records from the previous 730 days, restricted to calendar dates before the scan day. This conservative date cutoff avoids treating ambiguous same-day records as previously available information. The current fit uses the latest 40 available records for the selected statistic.
+`nba-threshold-beta-v2` is a stationary per-game threshold baseline. It uses up to 200 available stat records from the previous 730 days, restricted to calendar dates before the scan day. This conservative date cutoff avoids treating ambiguous same-day records as previously available information. The current fit uses the latest 40 available records for the selected statistic.
 
 For wins `W` and losses `L` at the exact line/side, it estimates the conditional chance of winning when there is no push:
 
@@ -61,6 +61,16 @@ For example, -110 with a zero-fee assumption breaks even at approximately 52.4% 
 
 Complete fresh same-book Over/Under pairs can also supply a price-derived no-vig estimate as context. That estimate is not used as the player model's prior or training target.
 
+## Robust evidence ranking in v2
+
+The displayed rate remains the 40-record Beta(2,2) estimate. Ranking also fits the latest 20 records with the same prior. Each horizon needs at least 15 decided outcomes. The robust lower probability is the **smaller** of their 2.5th-percentile posterior bounds; its fee-adjusted return must be positive, alongside the original 40-game lower-bound check. Integer-line calculations retain the 40-game push scenario. These are overlapping model windows, not independent confirmations.
+
+A difference above 15 percentage points between the 20/40-game point estimates produces an abstention. Each historical replay prediction now includes an expanding-history Beta(2,2) benchmark trained only on strictly earlier dates. On the latest 20 replay outcomes, the model must have Brier score at most 0.250 and no more than 0.020 above that benchmark (when at least ten outcomes exist). The report exports both scores and up to three recent ten-outcome summaries. These engineering thresholds were not selected through an external accuracy study.
+
+Qualifying lines sort by robust lower-bound return after supplied winning-profit fees, then the original expected-return scenario, retaining one selection per player. Each shortlisted line exports an `assessment` with its evidence rank and criterion. `posteriorSupport` is the smaller modeled posterior mass above the fee-adjusted break-even rate across the two horizons; it is not the chance of winning the next game. Unknown fees, missing data and stale quotes still block qualification.
+
+This strengthens the stated evidence screens. It does not provide prospective calibration or prove better real-world accuracy/profitability. Current-line selection and overlapping historical samples still limit interpretation. Frozen pregame predictions, synchronized historical prices and held-out outcomes remain required for those claims.
+
 ## Testing and abstention
 
 Chronological replay predicts each historical decided result from strictly earlier calendar dates, using at most 40 prior records after an initial 20-decided-game training sample. Same-day outcomes never train each other. The report includes Brier score, log loss, forecast bins and individual replay predictions. It replays **today's unchanged line**; it has no historical sportsbook prices, historical availability snapshots or historical betting-profit validation. A neutral 50% forecast has Brier score 0.250. Beating that benchmark does not establish an edge over bookmakers.
@@ -72,7 +82,7 @@ An experimental candidate requires all of these checks:
 - At least 80% selected-stat coverage across loaded game records. The app does not turn missing stats into zeroes.
 - No unresolved conflicting records; no stale/partial/retained history or stale roster identity.
 - No observed minutes shift over 25% when enough real minutes records exist. Missing minutes are disclosed as unavailable context; no fabricated adjustment is made.
-- Supplied fee assumptions and positive model return even at the lower model-rate bound.
+- Supplied fee assumptions and positive model return even at both the base and robust 20/40-game lower model-rate bounds.
 - For live scans, a uniquely matched player, a verified future NBA event and fresh known quote times no older than 20 minutes.
 - Compatible known settlement terms. Regulation-only/overtime-excluded records, and non-refund integer-line push policies, do not match this model. Strict rule mode additionally requires a current reviewed policy. Otherwise full-game/overtime assumptions remain visible and provisional.
 

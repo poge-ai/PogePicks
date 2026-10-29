@@ -1,7 +1,7 @@
 /** PogePicks appearance settings — local only, no external requests. */
 export const THEME_KEY='pogepicks_appearance_v178';
 export const PALETTES={
- midnight:{label:'Midnight',bg:'#0c0d10',side:'#101114',panel:'#191a20',border:'#2b2d35',accent:'#c4a1fb'},
+ midnight:{label:'Midnight',bg:'#090a0c',side:'#0b0c0e',panel:'#111216',border:'#28292f',accent:'#c093ff'},
  ocean:{label:'Deep Ocean',bg:'#071925',side:'#081d2b',panel:'#102d3d',border:'#285166',accent:'#6ed9f2'},
  violet:{label:'Royal Violet',bg:'#150e25',side:'#17112b',panel:'#251b39',border:'#44365b',accent:'#c5a1fb'},
  forest:{label:'Forest',bg:'#091911',side:'#0b2018',panel:'#14291f',border:'#315443',accent:'#92e5a5'},
@@ -27,10 +27,15 @@ export function themeVars(input){const theme=normalizeTheme(input),palette=PALET
  '--accent-original':theme.accent,'--purple':mixColors(accent,'#bba1f5',.6)
  };}
 export function readTheme(storage){try{return normalizeTheme(JSON.parse(storage.getItem(THEME_KEY)));}catch{return {...DEFAULT};}}
+export const DESIGN_KEY='pogepicks_charcoal_design_v113',PREVIOUS_THEME_KEY='pogepicks_previous_appearance_v113';
+export function researchTheme(storage){
+ const theme=readTheme(storage);
+ try{if(storage.getItem(DESIGN_KEY)==='1')return {theme,migrated:false};storage.setItem(PREVIOUS_THEME_KEY,JSON.stringify(theme));storage.setItem(THEME_KEY,JSON.stringify(DEFAULT));storage.setItem(DESIGN_KEY,'1');return {theme:{...DEFAULT},migrated:true};}catch{return {theme,migrated:false};}
+}
 export function initAppearance({doc=document,storage=localStorage}={}){
  const root=doc.documentElement,paletteBox=doc.getElementById('theme-palettes'),color=doc.getElementById('theme-color'),hex=doc.getElementById('theme-hex'),status=doc.getElementById('theme-status');
  if(!paletteBox||!color||!hex||!status)return;
- let theme=readTheme(storage);
+ const design=researchTheme(storage);let theme=design.theme;
  for(const [id,palette] of Object.entries(PALETTES)){
   const button=doc.createElement('button');button.type='button';button.className='palette-choice';button.dataset.palette=id;button.setAttribute('aria-pressed','false');button.title=palette.label;
   const mark=doc.createElement('span');mark.className='palette-mark';mark.style.background=`linear-gradient(130deg, ${palette.side} 50%,${palette.accent} 51%)`;
@@ -47,6 +52,7 @@ export function initAppearance({doc=document,storage=localStorage}={}){
  color.addEventListener('input',()=>{theme={...theme,accent:color.value};apply('Accent changed and saved.');});
  hex.addEventListener('change',()=>{const value=hex.value.trim();if(!validHex(value)){hex.value=theme.accent.toUpperCase();status.textContent='Enter a six-digit HEX color, for example #5BE5B4.';return;}theme={...theme,accent:value.toLowerCase()};apply('Custom color applied and saved.');});
  doc.getElementById('theme-reset')?.addEventListener('click',()=>{theme={...DEFAULT};apply('PogePicks colors restored to the Midnight default.');});
- apply();
+ const previous=doc.getElementById('theme-previous');try{if(previous&&storage.getItem(PREVIOUS_THEME_KEY)){previous.hidden=false;previous.addEventListener('click',()=>{theme=normalizeTheme(JSON.parse(storage.getItem(PREVIOUS_THEME_KEY)));apply('Previous colors restored.');});}}catch{}
+ apply(design.migrated?'Charcoal and violet design applied for this update. You can choose any palette or restore your previous colors.':undefined);
  return {getTheme:()=>({...theme}),setTheme:next=>{theme=normalizeTheme(next);apply();}};
 }

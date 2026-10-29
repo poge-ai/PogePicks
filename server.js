@@ -45,7 +45,7 @@ const contextId=value=>JSON.stringify([value?.sport,value?.eventId,value?.market
 let KEY = userConfig.keys.ODDS_API_KEY;
 let REALTIME_KEY = userConfig.keys.REALTIME_SPORTS_API_KEY;
 const playerLogRequests = new Map();
-const REALTIME_TTL = 30 * 60 * 1000;
+const REALTIME_TTL = 5 * 60 * 1000;
 const REALTIME_STALE_TTL = 24 * 60 * 60 * 1000;
 let realtimeLastError = null;
 let realtimeAuth = {verified:false,code:'NOT_TESTED',message:'Use Test connection to check your key.'};

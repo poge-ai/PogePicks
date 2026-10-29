@@ -83,7 +83,7 @@ export function initTeamResearch(initialSport='NBA',{prepareCombo}={}){
     table('team-history-h2h-table',meetings,`${team.name} head-to-head`,options);
     txt('team-history-filter-note',`Recent tables: ${options.window==='all'?'all returned games':`last ${options.window} games`} after ${options.seasonType==='regular'?'regular-season':'regular-season + playoff'} and ${options.location==='all'?'all-location':options.location} filters. Head-to-head home/away is from ${team.name}’s perspective.`);
     const source=$('team-history-sources');source.replaceChildren();
-    data.forEach((d,i)=>{if(d)source.append(element('p',`${i===0?team.name:opponent.name}: ${d.source} · requested seasons ${d.seasons.join(', ')} · latest completed game ${d.latestGame||'none returned'} · fetched ${new Date(d.fetchedAt).toLocaleString()}${d.cached?' · cached (15-minute refresh window)':''} · ${d.excluded} unusable/non-final/exhibition entries excluded.${d.warning?' '+d.warning:''}`));});
+    data.forEach((d,i)=>{if(d)source.append(element('p',`${i===0?team.name:opponent.name}: ${d.source} · requested seasons ${d.seasons.join(', ')} · latest completed game ${d.latestGame||'none returned'} · fetched ${new Date(d.fetchedAt).toLocaleString()}${d.cached?' · cached (5-minute refresh window)':''} · ${d.excluded} unusable/non-final/exhibition entries excluded.${d.warning?' '+d.warning:''}`));});
   }
   async function load(refresh=false){
     controller?.abort();controller=new AbortController();const signal=controller.signal,requestToken=++token;
@@ -126,5 +126,5 @@ export function initTeamResearch(initialSport='NBA',{prepareCombo}={}){
       eventLabel:`${team.name} vs ${opponent.name}`,source:'team_research'});
   });
   setSport(initialSport);
-  return {setSport};
+  return {setSport,refresh:()=>data.some(Boolean)?load(false):Promise.resolve()};
 }
