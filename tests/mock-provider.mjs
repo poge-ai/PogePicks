@@ -17,8 +17,25 @@ const scoreboard=(league)=>{
   {date:new Date(Date.now()-86400000).toISOString(),status:{type:{state:'post',completed:true}},competitions:[{competitors:[{homeAway:'home',team:{displayName:home}},{homeAway:'away',team:{displayName:away}}]}]}
  ]};
 };
+const soccerFixtureNow=Date.now(),soccerKickoff=new Date(soccerFixtureNow+2*86400000).toISOString();
+const soccerClubs=[{id:'359',displayName:'Arsenal',abbreviation:'ARS'},{id:'363',displayName:'Chelsea',abbreviation:'CHE'},{id:'364',displayName:'Liverpool',abbreviation:'LIV'},{id:'368',displayName:'Everton',abbreviation:'EVE'}];
+function soccerEvent({eventId='9000001',startsAt=soccerKickoff,season=2026,final=false,home=soccerClubs[0],away=soccerClubs[1]}={}){return {id:eventId,uid:`s:600~l:23~e:${eventId}`,date:startsAt,league:{slug:'eng.1'},season:{year:season},status:{type:{state:final?'post':'pre',completed:final,name:final?'STATUS_FINAL':'STATUS_SCHEDULED'}},competitions:[{date:startsAt,uid:`s:600~l:23~e:${eventId}`,competitors:[{homeAway:'home',team:home,...final?{score:'1',linescores:[{period:1,value:0},{period:2,value:1}]}:{}},{homeAway:'away',team:away,...final?{score:'0',linescores:[{period:1,value:0},{period:2,value:0}]}:{}}]}]};}
+function soccerFixture(target){
+ if(target.hostname==='site.api.espn.com'&&target.pathname.includes('/soccer/')){
+  if(!target.pathname.includes('/soccer/eng.1/'))return Response.json({error:'Fixture competition unavailable'},{status:503});
+  if(target.pathname.endsWith('/teams'))return Response.json({sports:[{leagues:[{id:'23',teams:soccerClubs.map(team=>({team}))}]}]});
+  if(target.pathname.endsWith('/scoreboard'))return Response.json({events:target.searchParams.get('dates')===soccerKickoff.slice(0,10).replaceAll('-','')?[soccerEvent()]:[]});
+  const match=target.pathname.match(/\/teams\/(\d+)\/schedule$/);if(match){const season=Number(target.searchParams.get('season')),club=soccerClubs.find(t=>t.id===match[1]);if(!club)return Response.json({events:[]});const yearsAgo=2026-season,events=Array.from({length:24},(_,i)=>soccerEvent({eventId:String(season*10000+i),startsAt:new Date(soccerFixtureNow-(yearsAgo*365+(i+1)*3)*86400000).toISOString(),season,final:true,home:i%2?soccerClubs[1]:soccerClubs[0],away:i%2?soccerClubs[0]:soccerClubs[1]}));return Response.json({team:{id:club.id},season:{year:season},events:events.filter(e=>e.competitions[0].competitors.some(c=>c.team.id===club.id))});}
+ }
+ if(target.hostname==='api.the-odds-api.com'&&target.pathname.includes('/sports/soccer_epl/')){
+  if(target.pathname.endsWith('/events'))return Response.json([{id:'soccerevent123456',home_team:'Arsenal',away_team:'Chelsea',commence_time:soccerKickoff}]);
+  if(target.pathname.endsWith('/odds')){const keys=target.searchParams.get('bookmakers')?.split(',')||['book1','book2'];return Response.json({id:'soccerevent123456',sport_key:'soccer_epl',home_team:'Arsenal',away_team:'Chelsea',commence_time:soccerKickoff,bookmakers:keys.map(key=>({key,title:key==='polymarket'?'Polymarket':key==='book1'?'Example Book':'Second Book',last_update:new Date().toISOString(),markets:[{key:'totals',outcomes:[{name:'Over',point:2.5,price:-105},{name:'Under',point:2.5,price:-110}]}]}))});}
+ }
+ return null;
+}
 globalThis.fetch=async(url,options={})=>{
  const target=new URL(String(url));
+ if(target.hostname==='site.api.espn.com'&&target.pathname.includes('/soccer/'))return soccerFixture(target)||Response.json({}, {status:404});
  if(target.hostname==='www.realtimesportsapi.com'){
    const authorized=options.headers?.Authorization==='Bearer rtsp_live.abc+231==';
    if(target.pathname.endsWith('/sports'))return authorized?Response.json({success:true,data:[{slug:'football'}],meta:{rateLimit:{limit:125,remaining:124}}}):Response.json({error:'unauthorized'},{status:401});
@@ -27,12 +44,13 @@ globalThis.fetch=async(url,options={})=>{
  if(target.hostname==='site.web.api.espn.com'){
   const sport=target.pathname.includes('football/nfl')?'NFL':target.pathname.includes('baseball/mlb')?'MLB':target.pathname.includes('hockey/nhl')?'NHL':'NBA';
   const y=Number(target.searchParams.get('season')||'2027');
+  const nflExtended=sport==='NFL'&&target.pathname.includes('/athletes/654321/');
   const extended=sport==='NBA'&&target.pathname.includes('/athletes/654321/');
-  const dates=extended?(y===2027?['2026-10-27','2026-10-25']:Array.from({length:58},(_,i)=>new Date(Date.UTC(2026,3,14-i)).toISOString().slice(0,10))):y===2027?['2026-10-25','2026-10-23']:['2026-04-11','2026-04-09'];
-  const events={};dates.forEach((d,i)=>{events[String(y*100+i)]={eventId:String(y*100+i),gameDate:d,opponent:{abbreviation:i?'BOS':'NYK'},atVs:i?'@':'vs',gameResult:'W'};});
+  const dates=nflExtended?Array.from({length:y===2026?8:18},(_,i)=>new Date(Date.UTC(2026,y===2026?9:0,(y===2026?27:6)-i*7)).toISOString().slice(0,10)):extended?(y===2027?['2026-10-27','2026-10-25']:Array.from({length:58},(_,i)=>new Date(Date.UTC(2026,3,14-i)).toISOString().slice(0,10))):y===2027?['2026-10-25','2026-10-23']:['2026-04-11','2026-04-09'];
+  const events={};dates.forEach((d,i)=>{events[String(y*100+i)]={eventId:String(y*100+i),gameDate:d,opponent:{abbreviation:sport==='NFL'?(i?'GB':'DET'):(i?'BOS':'NYK')},atVs:i?'@':'vs',gameResult:'W'};});
   const categories={
    NBA:[{displayName:'general',labels:['MIN','FG','3PT','REB','AST','BLK','STL','TO','PTS'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['30','8-15','3-8',String(extended?7:7+i),'6','1','1','2',String(extended?31:26+i)]}))}],
-   NFL:[{displayName:'passing',labels:['YDS','TD','CMP/ATT'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:[String(240+i),'2','22-30']}))},{displayName:'rushing',labels:['YDS'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['24']}))}],
+   NFL:[{displayName:'passing',labels:['YDS','TD','CMP/ATT'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:[String(nflExtended?310:240+i),'2','22-30']}))},{displayName:'rushing',labels:['YDS'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['24']}))}],
    MLB:[{displayName:'batting',labels:['H','TB','RBI'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['2','3','1']}))},{displayName:'pitching',labels:['SO','H'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['9','4']}))}],
    NHL:[{displayName:'skating',labels:['G','A','SOG','PTS'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['1','2','4','3']}))},{displayName:'goaltending',labels:['SV'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['29']}))}]
   };
@@ -65,11 +83,12 @@ globalThis.fetch=async(url,options={})=>{
    // Return the current season only; prior season is a genuine empty fixture.
    return Response.json({team:{id:isOpponent?'99':own.id},season:{year:season},events:season===current?events:[]});
   }
-  if(parts.endsWith('/roster'))return Response.json({athletes:[{items:league==='basketball/nba'&&parts.includes('/teams/99/')?[{id:'777777',displayName:'Opponent Guard',position:{abbreviation:'PG'}}]:[{id:'123456',displayName:'Example Athlete',position:{abbreviation:'PG'}},{id:'654321',displayName:'Second Athlete',position:{abbreviation:'SG'}}]}]});
+  if(parts.endsWith('/roster'))return Response.json({athletes:[{items:['basketball/nba','football/nfl'].includes(league)&&parts.includes('/teams/99/')?[{id:'777777',displayName:'Opponent Guard',position:{abbreviation:'PG'}}]:[{id:'123456',displayName:'Example Athlete',position:{abbreviation:'PG'}},{id:'654321',displayName:'Second Athlete',position:{abbreviation:'SG'}}]}]});
   return new Response('{}',{status:404});
  }
  if(target.hostname!=='api.the-odds-api.com')throw Error('Unexpected external destination');
  if(target.searchParams.get('apiKey')!=='test_1234567890123456')return Response.json({message:'Bad API key'},{status:401});
+ const soccer=soccerFixture(target);if(soccer)return soccer;
  const h={'Content-Type':'application/json','x-requests-remaining':'490'};
  if(target.pathname==='/v4/sports/')return new Response(JSON.stringify([{key:'basketball_nba',active:true}]),{status:200,headers:h});
  const leagueInfo={basketball_nba:['Chicago Bulls','Boston Celtics','exampleevent123456'],americanfootball_nfl:['Chicago Bears','Green Bay Packers','eventnfl12345678'],baseball_mlb:['Chicago Cubs','Chicago White Sox','eventmlb12345678'],icehockey_nhl:['Chicago Blackhawks','Boston Bruins','eventnhl12345678']};
@@ -96,6 +115,7 @@ globalThis.fetch=async(url,options={})=>{
    books=[book('book1','Example Book',[{name:'Over',point:line+(count>1?1:0),price:-110},{name:'Under',point:line+(count>1?1:0),price:-110}]),book('book2','Second Book',[{name:'Over',point:line+1,price:-110},{name:'Under',point:line+1,price:-110}])];
   }else if(market==='spreads')books=[book('book1','Example Book',[{name:home,point:-3.5,price:-110},{name:away,point:3.5,price:-110}]),book('book2','Second Book',[{name:home,point:-4.5,price:-110},{name:away,point:4.5,price:-110}])];
   else if(market==='player_points'&&oddsMatch[1]==='basketball_nba')books=['book1','book2'].map((key,i)=>book(key,i?'Second Book':'Example Book',['Example Athlete','Second Athlete',...(process.env.POGEPICKS_WEEK_FIXTURE==='1'?['Opponent Guard']:[])].flatMap(name=>[{name:'Over',description:name,point:24.5,price:i?-105:-110},{name:'Under',description:name,point:24.5,price:-110}])));
+  else if(market==='player_pass_yds'&&oddsMatch[1]==='americanfootball_nfl')books=['book1','book2'].map(key=>book(key,key==='book1'?'Example Book':'Second Book',[{name:'Over',description:'Second Athlete',point:239.5,price:-110},{name:'Under',description:'Second Athlete',point:239.5,price:-110}]));
   else books=[book('book1','Example Book',[{name:'Over',description:'Example Player',point:12.5,price:-115},{name:'Under',description:'Example Player',point:12.5,price:-105}])];
   // Distinct exchange fixtures intentionally omit player props. Include unrelated books
   // to verify exact named-source filtering even when an upstream response is broad.

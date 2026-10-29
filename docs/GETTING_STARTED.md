@@ -43,3 +43,11 @@ The top status bar offers **Pause updates / Resume updates** and **Check now**. 
 After generating a report, scan controls fold away and the projection table opens. **Evidence rank** favors qualifying lines supported by the weaker 20/40-game lower-bound return after supplied fees. **Chance** stays experimental; L5/L10/L20/H2H cells describe actual past games. Use **+** or **Inspect** for reasons and replay checks. A small sample, changed recent form or unsuitable price can leave a line unranked. Use **Change game / sources** for another scan.
 
 The update applies the charcoal/violet design once. Settings retains all palettes and offers **Restore previous colors**. Subsequent custom choices survive reloads.
+
+## NFL Football and Soccer Over/Under
+
+On phones use **More → NFL Football** or **More → Soccer Over/Under**.
+
+For NFL, choose **Scan NFL market → Load verified NFL games**, select a passing/rushing/receiving/receptions/TD market and price source, supply fee assumptions and request a scan. **Manual line research** works with supplied prices and roster history. Read [the football guide](FOOTBALL_API.md) for the 8/16-game model and API.
+
+For soccer, choose a competition, then **Analyze match**. The **Signals** view separates FT (90 minutes plus stoppage) and HT (first half), with recorded-score coverage and current-season/recent rates. Open the model settings to select an exact goal line, enter a manual price or explicitly request matched full-time prices. **Saved** keeps dated local cards; **Teams** displays recorded scores and club averages. Read [the soccer guide](SOCCER.md). Missing HT scores remain missing, and all forecasts remain experimental.

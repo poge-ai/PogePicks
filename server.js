@@ -1,3 +1,9 @@
+import {createSoccerApi} from './lib/soccer-api.mjs';
+import {createSoccerService} from './lib/soccer-service.mjs';
+import {routeSoccerApi} from './lib/soccer-http.mjs';
+import {createFootballApi} from './lib/football-api.mjs';
+import {footballOpenApi} from './lib/football-openapi.mjs';
+import {createSportsStore} from './lib/nba-store.mjs';
 /** PogePicks demo server. Node 18+; no npm dependencies required. */
 import http from 'node:http';
 import fs from 'node:fs/promises';
@@ -21,7 +27,7 @@ import {VERSION} from './public/release.mjs';
 import {createUserConfig} from './lib/user-config.mjs';
 import {resolveBookSelection} from './public/bookmakers.mjs';
 import {createNbaApi} from './lib/nba-api.mjs';
-import {routeNbaApi,nbaError} from './lib/nba-http.mjs';
+import {routeNbaApi} from './lib/nba-http.mjs';
 import {createNbaStore} from './lib/nba-store.mjs';
 import {createGeneratorService} from './lib/nba-generator-service.mjs';
 import {createWorkbenchStore} from './lib/workbench-store.mjs';
@@ -172,11 +178,18 @@ async function loadPlayerLogs({sport,id,name,team,refresh=false}){
   return task;
 }
 const nbaApi=createNbaApi({playerLogs:loadPlayerLogs,store:createNbaStore()});
+const soccerApi=createSoccerApi({store:createSportsStore({namespace:'soccer-api',keyPattern:/^(directory:[a-z]{3}\.1|schedule:[a-z]{3}\.1:[1-7]|history:[a-z]{3}\.1:\d{1,20})$/})});
+const soccerService=createSoccerService({api:soccerApi,providerFetch,hasOddsKey:()=>isConfigured(KEY),checkOdds:()=>diagnostic(),getSettings:()=>toolsStore.read()});
+const footballApi=createFootballApi({playerLogs:loadPlayerLogs,store:createSportsStore({namespace:'football-api',keyPattern:/^(roster:[A-Z]{2,3}|player:[A-Z]{2,3}:\d{1,20}|team:[A-Z]{2,3}:[235]|schedule:(?:[1-9]|1[0-4]))$/})});
+const footballGenerator=createGeneratorService({league:'NFL',nbaApi:footballApi,getPrices:context=>fetchEventPrices(context,false),getSettings:()=>toolsStore.read(),hasOddsKey:()=>isConfigured(KEY)});
 const generatorService=createGeneratorService({nbaApi,getPrices:context=>fetchEventPrices(context,false),getSettings:()=>toolsStore.read(),hasOddsKey:()=>isConfigured(KEY)});
-const nbaLegacy=result=>({...result.data,nbaApi:{apiVersion:result.apiVersion,...result.meta},warning:[result.data.warning,result.meta.warning].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' ')});
-const verifiedSchedule=async(league,options)=>league==='NBA'?nbaLegacy(await nbaApi.schedule({days:options.days??14,refresh:options.force===true})):getSchedule(league,options);
+const leagueLegacy=(result,field='nbaApi')=>({...result.data,[field]:{apiVersion:result.apiVersion,...result.meta},warning:[result.data.warning,result.meta.warning].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' ')});
+const verifiedSchedule=async(league,options)=>['NBA','NFL'].includes(league)?leagueLegacy(await (league==='NBA'?nbaApi:footballApi).schedule({days:options.days??14,refresh:options.force===true}),league==='NBA'?'nbaApi':'footballApi'):getSchedule(league,options);
 
 async function handleApi(url, res) {
+  if(url.pathname==='/api/v1/soccer'||url.pathname.startsWith('/api/v1/soccer/')){const result=await routeSoccerApi(url,soccerApi);return json(res,result.status,result.body);}
+  if(url.pathname==='/api/soccer-prices'){const p=url.searchParams;if([...p.keys()].some(k=>!['league','eventId','books'].includes(k)||p.getAll(k).length!==1))return json(res,400,{error:'Unsupported or duplicate price query.'});try{return json(res,200,await soccerService.prices(Object.fromEntries(p)));}catch(error){const known=['INVALID_REQUEST','SOURCE_UNAVAILABLE','SOURCE_PROFILE_CONFLICT','ODDS_KEY_REQUIRED','EVENT_UNAVAILABLE'].includes(error.code);return json(res,known?error.status||400:502,{error:known?error.message:'Soccer prices unavailable. Verify the odds connection and try again.'});}}
+  if(url.pathname==='/api/v1/football'||url.pathname.startsWith('/api/v1/football/')){const result=await routeNbaApi(url,footballApi,{league:'NFL',base:'/api/v1/football',openApi:footballOpenApi,defaultStat:'pass_yds'});return json(res,result.status,result.body);}
   if(url.pathname==='/api/v1/nba'||url.pathname.startsWith('/api/v1/nba/')){const result=await routeNbaApi(url,nbaApi);return json(res,result.status,result.body);}
   if(url.pathname==='/api/tools'){
    try{return json(res,200,{state:await toolsStore.read(),alerts:await priceAlerts.status()});}catch(error){return json(res,error.status||500,{error:error.message});}
@@ -187,7 +200,7 @@ async function handleApi(url, res) {
     catch(error){return json(res,error.status||500,{error:error.status?error.message:'Local quote history could not be read.'});}
   }
   if (url.pathname === '/api/team-logs') {
-    try {const sport=url.searchParams.get('sport'),team=url.searchParams.get('team'),seasons=Number(url.searchParams.get('seasons')??2),refresh=url.searchParams.get('refresh')==='1';return json(res,200,sport==='NBA'?nbaLegacy(await nbaApi.teamGames(team,{seasons,refresh})):await getTeamLogs({sport,team,seasonCount:seasons,refresh}));}
+    try {const sport=url.searchParams.get('sport'),team=url.searchParams.get('team'),seasons=Number(url.searchParams.get('seasons')??2),refresh=url.searchParams.get('refresh')==='1';return json(res,200,sport==='NBA'?leagueLegacy(await nbaApi.teamGames(team,{seasons,refresh})):sport==='NFL'?leagueLegacy(await footballApi.teamGames(team,{seasons,refresh}),'footballApi'):await getTeamLogs({sport,team,seasonCount:seasons,refresh}));}
     catch(error){return json(res,error.status||502,{error:`Could not load completed team scores: ${error.message}`});}
   }
   if (url.pathname === '/api/realtime-verify') return json(res,200,await realtimeDiagnostic(true));
@@ -195,7 +208,7 @@ async function handleApi(url, res) {
   if (url.pathname === '/api/roster') {
     const sport = url.searchParams.get('sport');
     const team = url.searchParams.get('team');
-    try { const refresh=url.searchParams.get('refresh')==='1';return json(res,200,sport==='NBA'?nbaLegacy(await nbaApi.roster(team,{refresh})):await getTeamRoster(sport,team,refresh)); }
+    try { const refresh=url.searchParams.get('refresh')==='1';return json(res,200,sport==='NBA'?leagueLegacy(await nbaApi.roster(team,{refresh})):sport==='NFL'?leagueLegacy(await footballApi.roster(team,{refresh}),'footballApi'):await getTeamRoster(sport,team,refresh)); }
     catch(error) {return json(res,error.status || 502,{error:`Could not load player roster: ${error.message}. The live roster directory is an unofficial service; imported game logs still work offline.`});}
   }
   if (url.pathname === '/api/player-logs') {
@@ -204,7 +217,7 @@ async function handleApi(url, res) {
     if(!['NBA','NFL','MLB','NHL'].includes(sport))return json(res,400,{error:'Unsupported league.'});
     if(!/^\d{1,20}$/.test(id||'')||!name)return json(res,400,{error:'Select a named player from the team roster.'});
     const refresh=url.searchParams.get('refresh')==='1';
-    try{return json(res,200,sport==='NBA'?nbaLegacy(await nbaApi.playerGames('espn:'+id,team,{name,refresh})):await loadPlayerLogs({sport,id,name,team,refresh}));}
+    try{return json(res,200,sport==='NBA'?leagueLegacy(await nbaApi.playerGames('espn:'+id,team,{name,refresh})):sport==='NFL'?leagueLegacy(await footballApi.playerGames('espn:'+id,team,{name,refresh}),'footballApi'):await loadPlayerLogs({sport,id,name,team,refresh}));}
     catch(error){return json(res,error.status||502,{error:error.message});}
   }
   if (url.pathname === '/api/diagnostics') return json(res, 200, { ...(await diagnostic(url.searchParams.get('refresh') === '1')), version:VERSION});
@@ -328,16 +341,16 @@ async function handleTools(req,res){
  }catch(error){return json(res,error instanceof SyntaxError?400:error.status||500,{error:error instanceof SyntaxError?'Invalid JSON.':error.status?error.message:'Research tools could not be saved.'});}
 }
 
-async function handleGenerator(req,res){
+async function handleGenerator(req,res,service=generatorService){
  const origin=req.headers.origin;
  if(origin){try{const u=new URL(origin);if(u.protocol!=='http:'||!['localhost','127.0.0.1'].includes(u.hostname)||u.port!==String(PORT))return json(res,403,{error:'Only the local PogePicks site can run generator scans.'});}catch{return json(res,403,{error:'Invalid local origin.'});}}
  if(!String(req.headers['content-type']||'').startsWith('application/json'))return json(res,415,{error:'Expected a JSON generator request.'});
  let raw='';try{for await(const chunk of req){raw+=chunk.toString('utf8');if(Buffer.byteLength(raw)>16000)return json(res,413,{error:'Generator request exceeds 16 KB.'});}
-  const result=await generatorService.scan(JSON.parse(raw));return json(res,200,result);
+  const result=await service.scan(JSON.parse(raw));return json(res,200,result);
  }catch(error){
   if(error instanceof SyntaxError)return json(res,400,{error:'Invalid generator JSON.'});
-  const known=['INVALID_GENERATOR_REQUEST','GENERATOR_BUSY','GENERATOR_SETTINGS_UNAVAILABLE','SOURCE_PROFILE_CONFLICT','ODDS_KEY_REQUIRED','EVENT_UNAVAILABLE','EVENT_UNVERIFIED','PLAYER_NOT_FOUND','INVALID_REQUEST'].includes(error.code);
-  const message=known?error.message:[401,403].includes(error.status)?'The odds provider rejected the configured key. Test the connection in Line shopping.':error.status===429?'A provider quota was reached. Check the connection and usage before retrying.':'Verified NBA research could not be loaded. Check source availability in Settings and try again.';
+  const known=['INVALID_GENERATOR_REQUEST','GENERATOR_BUSY','GENERATOR_SETTINGS_UNAVAILABLE','SOURCE_PROFILE_CONFLICT','ODDS_KEY_REQUIRED','EVENT_UNAVAILABLE','EVENT_UNVERIFIED','PLAYER_NOT_FOUND','INVALID_REQUEST','SOURCE_UNAVAILABLE','INVALID_SOURCE_DATA','OFFER_UNAVAILABLE'].includes(error.code);
+  const message=known?error.message:[401,403].includes(error.status)?'The odds provider rejected the configured key. Test the connection in Line shopping.':error.status===429?'A provider quota was reached. Check the connection and usage before retrying.':'Verified sports research could not be loaded. Check source availability in Settings and try again.';
   return json(res,known?error.status||400:502,{error:message,code:known?error.code:'GENERATOR_SOURCE_UNAVAILABLE'});
  }
 }
@@ -346,11 +359,13 @@ http.createServer(async (req, res) => {
   // Reject malicious Host values to reduce local-server DNS rebinding exposure.
   const host = String(req.headers.host || '').split(':')[0].toLowerCase();
   if (host && !['localhost','127.0.0.1'].includes(host)) return json(res, 403, {error:'This server is only available locally.'});
+  if (req.method === 'POST' && req.url === '/api/soccer-research') return handleGenerator(req,res,soccerService);
+  if (req.method === 'POST' && req.url === '/api/football-generator') return handleGenerator(req,res,footballGenerator);
   if (req.method === 'POST' && req.url === '/api/nba-generator') return handleGenerator(req,res);
   if (req.method === 'POST' && req.url === '/api/tools') return handleTools(req,res);
   if (req.method === 'POST' && req.url === '/api/configure') return handleConfig(req,res,'odds');
   if (req.method === 'POST' && req.url === '/api/realtime-configure') return handleConfig(req,res,'realtime');
-  if (req.method !== 'GET') {res.setHeader('Allow','GET');return json(res,405,String(req.url).split('?')[0].startsWith('/api/v1/nba')?nbaError('METHOD_NOT_ALLOWED','The NBA API is read-only; use GET.'):{error:'Method not allowed.'});}
+  if (req.method !== 'GET') {res.setHeader('Allow','GET');const apiLeague=/^\/api\/v1\/(nba|football|soccer)(?:[/?]|$)/.exec(req.url)?.[1],league={nba:'NBA',football:'NFL',soccer:'SOCCER'}[apiLeague];return json(res,405,league?{api:'PogePicks Sports API',apiVersion:'1',league,error:{code:'METHOD_NOT_ALLOWED',message:`The ${league} API is read-only; use GET.`}}:{error:'Method not allowed.'});}
   let url;
   try { url = new URL(req.url, `http://localhost:${PORT}`); } catch { return json(res, 400, { error: 'Bad URL.' }); }
   if (url.pathname.startsWith('/api/')) return handleApi(url, res);

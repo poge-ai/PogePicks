@@ -1,6 +1,8 @@
-# NBA Pick Generator · v1.13.0
+# NBA Pick Generator · v1.14.0
 
 This workspace researches individual NBA points, rebounds, assists and threes lines. It compares exact offered thresholds and prices with verified roster history, displays an experimental statistical estimate and can return an empty shortlist. It always reports `calibrated: false`. It is not an independently validated forecast model or profitable betting strategy.
+
+The same threshold engine now powers the separate NFL Football workspace with explicit football-specific windows and markets; NBA parameters remain as documented below. See [FOOTBALL_API.md](FOOTBALL_API.md). Soccer uses its own goals model, described in [SOCCER.md](SOCCER.md).
 
 ## Use the workspace
 

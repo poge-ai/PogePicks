@@ -1,0 +1,78 @@
+# Soccer Over/Under · v1.14.0
+
+This workspace researches match goals using recorded results. Its amber/teal cards take inspiration from the supplied mobile reference, with PogePicks branding and independently implemented calculations. It does not reproduce the reference site's proprietary model or its confidence scores.
+
+## Use the four views
+
+1. Open **Soccer Over/Under** in the sidebar or **More** menu. Select a competition and playing day. The next seven days contain verified scheduled fixtures; ongoing scores are not fabricated.
+2. In **Matches**, choose **Analyze match** for six default lines: both sides of FT 2.5, HT 1.5 and HT 0.5. **Scan next 6 matches** explicitly assesses at most six fixtures from the current day selection.
+3. In **Signals**, compare the model estimate with observed current-season and recent-five-per-team rates and recorded-score coverage. **Show evidence-aligned signals only** filters locally. Open **Show reasons & model evidence** for assumptions, source retrieval times, sample sizes and price scenarios.
+4. Open **Choose a match and exact goal line** to select FT/HT, a threshold and side. Manual American odds and profit commission are optional assumptions. Blank fees mean unknown; `0` explicitly assumes zero commission.
+5. **Save research** stores a dated snapshot in this browser, up to 30 cards. **Saved** allows review/removal. These records are not refreshed offers and do not sync between devices. **Export soccer evidence** downloads the loaded assessment as JSON without credentials.
+6. **Teams** shows only clubs whose records were loaded. Choose a club and **Load team archive** to inspect actual FT/HT scores. Presets compare HT 0.5, HT 1.5 and FT 2.5. The table reports observed Over rates, games and mean goals for/against, not a proprietary balanced score.
+
+FT means regulation 90 minutes plus stoppage, excluding extra time and shootouts. HT means the first half plus stoppage. Half-time estimates require recorded first-period scores; full-time goals never stand in for missing half-time evidence. Quarter-goal settlement, Asian totals, live-match forecasting and player props are outside this release.
+
+## Competition coverage
+
+| Preset | API league key |
+| --- | --- |
+| England · Premier League | `eng.1` |
+| Spain · La Liga | `esp.1` |
+| Germany · Bundesliga | `ger.1` |
+| Italy · Serie A | `ita.1` |
+| France · Ligue 1 | `fra.1` |
+| USA · MLS | `usa.1` |
+| Brazil · Serie A | `bra.1` |
+
+Public ESPN directories, scoreboards and team schedules are unofficial, attributed sources and need no additional key. Their competition/season/half-time coverage can vary or fail. The app does not claim every club or fixture has usable history. Other competitions are excluded from a selected league's fit when their source identity identifies them. New presets are not a promise of live feed validation.
+
+## Goal model
+
+`soccer-venue-poisson-v1` uses at most 40 recorded results per team and fits the latest 20 results with scores for the selected period. For each team, it calculates overall goals for/against, with two weak prior exposures (one goal per exposure for FT, half a goal for HT). It blends the latest ten matching-venue matches toward that overall rate with five pseudo-game exposures:
+
+```text
+venue rate = (matching-venue goal sum + 5 × overall prior-adjusted rate)
+             / (matching-venue games + 5)
+λ home = average(home attack at home, away defence away)
+λ away = average(away attack away, home defence at home)
+match goals ~ Poisson(λ home + λ away)
+```
+
+Summing this distribution below/above the exact line gives Under/Over probability, retaining an exact-goal push for whole-number lines. These are modeled rates, not official provider xG. Independent team goals, stable scoring rates and representative historical samples are assumptions; the model has no verified injuries, lineups, weather, red cards or in-play adjustments.
+
+An estimate needs at least ten recorded period results and three matching-venue games for each club, plus at least 80% period-score coverage. Conflicting shared match records prevent an estimate. Missing data, offline/partial sources or a club without an appearance in 45 days block evidence qualification. A model estimate can be displayed while its reasons still prevent qualification.
+
+**Evidence aligned** means the model side probability is at least 60%, both clubs' recent 20-record rates support the side at least 50%, and the deduplicated current-season and recent-five-per-team rates also support it at least 50%. Shared meetings count once in the combined season/recent sample. These screens are engineering choices, not calibrated confidence percentages or independent confirmations.
+
+With a supplied price and known commission assumption, the app calculates a push-aware return scenario. It also tests the weaker 2.5th-percentile Beta(2,2)-adjusted historical rate across the two clubs. Both returns must be positive to qualify a price scenario. This historical stress check is not a confidence interval for the Poisson forecast. Manual scenarios stay labeled; only a matched feed offer can be labeled a priced research candidate. Forecast calibration and betting profitability have not been established.
+
+## Full-time price lookup
+
+Expand **Compare current full-time prices**, choose named sites and select **Get full-time prices**. This explicitly uses the existing saved Odds API connection; provider credits may apply. Polymarket and Polymarket US remain distinct selections with source-dependent coverage.
+
+The app requires a unique feed match for both club names and kickoff within 30 minutes, then checks the returned event again. Only fresh whole/half-goal FT totals from the selected sources and allowed active profile are offered. No alternate fixture or sportsbook is substituted. Choose **Research this price**, then **Analyze selected match** to recheck that exact offer. Saved profile fees take priority over manual commission assumptions. Strict settlement mode blocks feed candidates until soccer terms have a supported review workflow; standard 90-minute settlement remains provisional otherwise.
+
+An offer must still match competition, fixture, period, line and side. Quotes older than 20 minutes, rescheduled fixtures and started games cannot qualify. Half-time prices are not invented from FT offers. Changing model inputs, sources or research settings clears attached offers/results. Game checks and local filters never request prices or start scans.
+
+## API, caching and storage
+
+| Route | Purpose |
+| --- | --- |
+| `GET /api/v1/soccer` | Endpoint discovery |
+| `GET /api/v1/soccer/leagues` | Supported presets |
+| `GET /api/v1/soccer/teams?league=eng.1` | Club IDs such as `espn:team:359` |
+| `GET /api/v1/soccer/schedule?league=eng.1&days=7` | Future fixtures with `espn:game:` IDs |
+| `GET /api/v1/soccer/teams/espn:team:359/games?league=eng.1` | Two seasons of completed regulation/recorded HT results |
+| `GET /api/v1/soccer/status` | Local source/cache diagnostics |
+| `GET /api/v1/soccer/openapi.json` | OpenAPI guide |
+| `POST /api/soccer-research` | Explicit model scan; server-loaded history only |
+| `GET /api/soccer-prices?league=eng.1&eventId=ACTUAL_ID&books=us` | Explicit FT price lookup |
+
+Use an actual fixture ID returned by the schedule. Research JSON accepts `league`, either `eventId` or 1–6 unique `eventIds`, optional `period`, `line`, `side`, `price`, `commission` and a server-returned `offerId`. A feed offer requires one exact fixture and contract. Unknown/duplicate query parameters and invented client-history fields are rejected. Local Host/Origin and 16 KB JSON guards apply to model scans.
+
+Directories cache for 30 minutes, schedules for one minute and histories for five minutes. A seven-day source load reads ten UTC scoreboard dates in batches of four to cover boundary dates, then filters to the exact forward window. Visible soccer game checks can repeat this load each minute; pause them with the shared update control. Team histories request two seasons. Identical pending resource loads share results; requests have four active resource slots and a 24-resource queue cap, cooldown and failure backoff.
+
+Validated private snapshots live in the account configuration folder under `soccer-api`, separate from credentials. History can fall back to an age-bounded snapshot (up to seven days) when a valid competition directory is available, retaining original timestamps and an offline label. Failed directories/schedules are not certified through an offline fallback. Each store is capped at 128 files / 64 MB, with 4 MB per file. Saved cards are browser snapshots and separate from these server caches.
+
+Fixture-backed automated checks cover probability math, missing HT, score conflicts, extra time, identities, outages, explicit source requests, expiry, storage, reload races and mobile layouts. This cloud's network policy prevents live provider validation; real-world coverage, prediction accuracy and calibration remain unverified.

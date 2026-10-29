@@ -1,4 +1,12 @@
-# PogePicks roadmap — Live research desk v1.13.0
+# PogePicks roadmap — Football & Soccer v1.14.0
+
+## Completed in v1.14.0
+
+- Shared attributed NFL API for 32 teams, canonical player IDs, final scores, ties, signed yardage, matchups and recent form. The main NFL analysis endpoints and dedicated football Generator share the service.
+- NFL threshold model reuses NBA screening with explicit football parameters: 8/16-game robustness, causal replay, fee-adjusted prices, abstentions and evidence exports. No claim of validated accuracy or profitability.
+- Soccer competition directory and seven-day fixtures, regulation scores and actually recorded half-time results. Seven preset competitions have source-dependent coverage.
+- Soccer FT/HT venue-shrunk Poisson goal estimates, observed season/recent rates, source coverage, saved local snapshots and club archives. Amber/teal screens use the supplied mobile reference as inspiration.
+- Explicit exact-event full-time price comparisons using saved provider credentials, named sites, fee scenarios and expiry checks. Half-time offers, quarter-goal settlement, live forecasting, official xG, injury/lineup adjustments and prospective calibration remain future milestones.
 
 ## Completed in v1.13.0
 

@@ -1,7 +1,7 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.13.0",
-  "description": "PogePicks: current game history, robust NBA research ranking and a charcoal projections desk.",
+  "version": "1.14.0",
+  "description": "PogePicks: NBA and NFL line research, attributed sports APIs and soccer FT/HT goals models.",
   "type": "module",
   "scripts": {
     "start": "node server.js",

@@ -1,0 +1,66 @@
+# NFL Football · v1.14.0
+
+PogePicks now exposes an NFL data service and a dedicated football Generator inside the existing local server. It normalizes attributed provider data; it does not independently collect stadium statistics or certify live scores. NFL means American football, with all 32 franchises.
+
+## Use football research
+
+1. Open **NFL Football** from the sidebar, Jump to menu, or **More** on a phone.
+2. Choose **Scan NFL market**, then **Load verified NFL games**. Select a day/matchup, one market and your price sources. The existing saved Odds API connection is reused.
+3. Supply fee assumptions, then select **Find NFL research candidates**. Inspect historical results, experimental estimates, source times, replay and pricing reasons. **All assessed lines** supports team, side, odds, probability and name/site filters.
+4. **Export research evidence** downloads the full assessment as JSON. A shortlist may be empty.
+
+**Manual line research** uses a current roster player with your supplied American odds, threshold and commission. It does not verify an executable price or scheduled fixture and does not request odds. Public stats need no additional key; an optional configured player-data provider may still incur requests.
+
+Supported markets:
+
+| Price-feed market | Recorded stat |
+| --- | --- |
+| `player_pass_yds` | `pass_yds` |
+| `player_rush_yds` | `rush_yds` |
+| `player_reception_yds` | `rec_yds` |
+| `player_receptions` | `receptions` |
+| `player_pass_tds` | `pass_tds` |
+
+The model supports full-game player statistics including overtime. Team moneylines, game totals and spreads remain available in Line shopping; this NFL Generator evaluates the five player markets above. It does not add college football or touchdown-scorer contracts.
+
+## Shared algorithm, football parameters
+
+`nfl-threshold-beta-v1` reuses the [NBA model's](NBA_GENERATOR.md) Beta(2,2) threshold probabilities, push-refund scenarios, fee-adjusted exact-contract comparisons and chronological replay. NFL has fewer games, so its explicit profile differs:
+
+| Parameter | NFL | NBA |
+| --- | --- | --- |
+| Main fit / robustness windows | 16 / 8 games | 40 / 20 games |
+| History cutoff / maximum stat records | 1,095 days / 80 | 730 days / 200 |
+| Minimum decided records in main fit | 12 | 30 |
+| Minimum decided records per robustness window | 6 | 15 |
+| Initial replay sample / minimum test outcomes | 8 / 6 | 20 / 10 |
+| Latest appearance age limit | 35 days | 14 days |
+
+Same-date outcomes never train each other. Both lower-bound return scenarios must be positive after supplied fees. Recent/main model disagreement above 15 points, poor causal replay, stale/partial history, unresolved identity conflicts, insufficient stat coverage or incompatible settlement terms block qualification. Ranking orders research by the weaker lower-bound return and retains at most one line per player.
+
+These are engineering screening choices, not empirically validated football accuracy thresholds. NFL snaps, depth-chart changes, injuries, weather, opponent strength and next-game role are not modeled. Missing opportunity data stays disclosed. Legitimate negative rushing/receiving/passing yards remain signed observations; missing stats never become zeroes. Historical L5/L10/L20/H2H cells are descriptive and separate from the 8/16-game model windows.
+
+A live request checks at most eight roster-matched players and ten exact contracts per player. Named sources, active Book profiles, saved fees, reviewed-rule settings and quote expiry follow the NBA workflow. Quote age must be at most 20 minutes; clocks do not refresh a quote merely because a report was rerun. Unknown fees remain unranked.
+
+## Local endpoints
+
+Use the same localhost address as the app, normally `http://localhost:3000`. Versioned data routes support GET only. Errors retain the `league: "NFL"` envelope.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `/api/v1/football` | Route discovery |
+| `/api/v1/football/status` | Local cache and source diagnostics |
+| `/api/v1/football/teams` | Canonical 32-team directory; e.g. `nfl:GB` |
+| `/api/v1/football/teams/CHI/roster` | Current roster with IDs such as `espn:3139477` |
+| `/api/v1/football/teams/CHI/games?seasons=2` | Recorded final scores, including ties |
+| `/api/v1/football/players/espn:3139477/games?team=CHI` | Audited player history; use an actual ID from the selected roster |
+| `/api/v1/football/players/espn:3139477/form?team=CHI&stat=pass_yds&window=8&line=239.5` | Historical fixed-line summary |
+| `/api/v1/football/schedule?days=7` | Verified future fixtures |
+| `/api/v1/football/head-to-head?team=CHI&opponent=GB&seasons=2` | Recorded meetings with conflict exclusions |
+| `/api/v1/football/openapi.json` | Downloadable OpenAPI guide |
+
+`POST /api/football-generator` accepts the same bounded JSON shape as `/api/nba-generator`, with an NFL market and NFL team/event identity. Roster IDs are verified server-side; clients cannot supply invented history. JSON requests are limited to 16 KB and the existing localhost Host/Origin restrictions apply.
+
+The main NFL roster/player/team-score routes share this service. Rosters cache for 30 minutes, completed histories for five minutes and nearby schedules for one minute. Private snapshots live under `football-api` in the same account configuration folder as credentials, with their own bounded storage. Valid age-bounded history can be shown during outages with its original source time; failed schedules never become offline verified fixtures. Statistics remain attributed to ESPN, nflverse or the explicitly configured player-data source.
+
+Automated provider-shaped fixtures cover identities, signed yards, ties, replay, bounded requests, prices, exports and mobile layouts. Live upstream availability and prospective forecast calibration remain unverified.

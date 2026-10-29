@@ -1,14 +1,18 @@
-# PogePicks v1.13.0 — Live research desk
+# PogePicks v1.14.0 — Football & Soccer
 
-A local sports research dashboard for NBA, NFL, MLB and NHL. This release connects the main Team analyzer to **verified completed scores**, adds visible game-update controls, strengthens the NBA Generator’s evidence ranking and introduces a charcoal/violet projection table inspired by the supplied design reference. No npm dependencies or frontend build are required.
+A local sports research dashboard with attributed data APIs, NBA and NFL line research, and a new **Soccer Over/Under** workspace. No npm dependencies or frontend build are required. Source statistics remain supplied by the named providers; this release creates our own consistent API layer and research models.
 
-**Game updates:** while the relevant workspace is visible, schedules and posted game lists check each minute; team scores check every five minutes. Pause/resume or select **Check now** in the top status bar. Near-date source windows cache for one minute and more distant schedule dates for five; completed history caches for five minutes and rosters for 30. Actual game dates and original source times remain visible. The game-update control never requests sportsbook prices or starts a scan. Player history updates on demand and through requested scans; optional player-data charges can apply.
+**NFL Football:** open the new navigation section. Load a verified game to compare passing yards, rushing yards, receiving yards, receptions or passing touchdowns. Or choose **Manual line research** to evaluate your own line and price with actual roster history. The shared threshold algorithm uses football-specific 8/16-game evidence windows, chronological replay, fee assumptions and explicit reasons when nothing qualifies. The main NFL analyzer now shares the same API. See [the football guide](docs/FOOTBALL_API.md).
 
-**Better research ranking:** model v2 retains its 40-game experimental estimate, then checks 20/40-game agreement, recent chronological replay versus an expanding-history baseline, supplied fees and the weaker window’s lower-bound return. A strong average can now be rejected when recent evidence deteriorates. Evidence ranks explain the comparison; this does not confirm winners or establish calibrated future probabilities. See [NBA_GENERATOR.md](docs/NBA_GENERATOR.md) for exact rules.
+**Soccer Over/Under:** choose a competition, then **Analyze match** or **Scan next 6 matches**. Matches, Signals, Saved and Teams provide regulation-time and recorded first-half goal research, season/recent hit rates, score coverage, local saved snapshots and club archives. Seven competition presets are included; coverage varies. The amber/teal interface takes inspiration from the supplied reference. See [the soccer guide](docs/SOCCER.md).
 
-**New research desk:** compact filters, selected-site price chips, sample-aware L5/L10/L20/H2H cells, Over/Under filtering and expandable evidence. Phones use cards and existing bottom navigation. The charcoal design applies once for this update; **Settings & connections → Restore previous colors** recovers the earlier palette, and future custom choices persist.
+Goal history needs no Odds API key. In the soccer model settings, **Get full-time prices** explicitly requests current totals using your existing saved connection. Select a price, supply fee assumptions and analyze the exact contract. Both club identities and kickoff must match. Half-time prices are not inferred, and unavailable half-time scores remain missing.
 
-Choose **Polymarket**, **Polymarket US**, another named site, or **Choose several sites** in Price sources. The choice saves in this browser and stays in sync between the two screens. Quotes still come through **The Odds API**; this is not a direct exchange connection. Market coverage depends on your feed and the selected site. An empty player-prop result does not fall back to another site. Try team moneylines or game totals in Line shopping, then request prices explicitly.
+**Model limits:** these are experimental research estimates. Soccer uses venue-adjusted Poisson goal rates; modeled goals are not provider xG. Neither source coverage nor signal alignment is a confidence score. NFL snaps/injuries, soccer lineups and prospective forecast calibration are unverified. An empty shortlist is a valid result. No automated bets are placed.
+
+**Game updates:** while the relevant workspace is visible, public schedules and posted game lists check each minute; main team scores check every five minutes. Pause/resume or select **Check now** in the top status bar. Original source times remain visible. These controls never request sportsbook prices or start research scans. Prices and research require explicit actions. The NBA charcoal research desk, saved keys, readable charts and all Research Tools remain included.
+
+Choose **Polymarket**, **Polymarket US**, another named site, or **Choose several sites** in Price sources. The choice saves in this browser and stays in sync across Line shopping, NBA, NFL and soccer research. Quotes still come through **The Odds API**; this is not a direct exchange connection. Market coverage depends on your feed and the selected site. An empty player-prop result does not fall back to another site. Try team moneylines or game totals in Line shopping, then request prices explicitly.
 
 New users can start at [the Getting started guide](docs/GETTING_STARTED.md), also available inside the app. On phones, Home / Player / Prices / Generator / More stay at the bottom of the screen. Book profiles have named-site checkboxes, and saved research tables use readable cards on small screens.
 
@@ -33,14 +37,14 @@ Open **Research tools** in the sidebar or mobile menu:
 
 Research Tools data saves privately across release folders. Export/preview/restore backups exclude API keys and browser-local board/combo data. Restoring pauses monitoring and retains current request usage. Paper orders are simulations; no real bets are placed. See [the Research Tools guide](docs/RESEARCH_TOOLS.md) for workflows, storage limits and release-by-release changes.
 
-The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.13.0 and v1.12.2.
+The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.14.0 and v1.13.0.
 
 ## Open this version on Windows
 
 1. Close the previous PogePicks server terminal.
 2. Download this branch using GitHub’s **Code → Download ZIP**, then extract the ZIP to a new folder.
 3. Double-click **start-windows.bat**. Install [Node.js LTS](https://nodejs.org/) first if prompted.
-4. Confirm **v1.13.0** in the dashboard. Leave the terminal open while using the app.
+4. Confirm **v1.14.0** in the dashboard. Leave the terminal open while using the app.
 
 On Mac/Linux run `sh start-mac-linux.sh`, or run `npm start` from the project folder and open `http://127.0.0.1:3000`. Node 18+ is required; current LTS is recommended. If an old dashboard appears, close its server and press Ctrl+Shift+R in the new tab.
 

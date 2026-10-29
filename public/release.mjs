@@ -1,6 +1,11 @@
 /** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
-export const VERSION='1.13.0';
+export const VERSION='1.14.0';
 export const RELEASES=[
+ {version:'1.14.0',changes:[
+  'NFL Football adds a shared data API for 32 teams, audited player history, final scores and matchups, plus a dedicated passing/rushing/receiving/receptions/TD Generator with 8/16-game evidence windows and exact-price checks.',
+  'Soccer Over/Under adds seven competition presets, upcoming matches, FT and recorded HT goals models, evidence-aligned signals, saved browser snapshots and team archives in an amber/teal mobile workspace inspired by the supplied reference.',
+  'Explicit full-time price requests match both clubs and kickoff, honor named sites and profiles, and recheck exact contracts, fees and quote age. Missing scores remain unavailable; forecasts are experimental and live provider coverage remains unverified.'
+ ]},
  {version:'1.13.0',changes:[
   'Real team scoring history now loads directly in the analyzer. Visible-page game checks have pause/manual controls, near-date schedule caches refresh each minute, history caches last five minutes and roster caches last 30 minutes. Missing/offline sources stay labeled.',
   'NBA model v2 compares recent 20-game and 40-game evidence, checks recent chronological replay against a prior-only expanding baseline and ranks qualifying lines by the weaker lower-bound return after supplied fees. Reasons, parameters and evidence are exported; forecasts remain experimental.',
