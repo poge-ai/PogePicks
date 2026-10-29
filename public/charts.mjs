@@ -15,7 +15,7 @@ export function seriesSegments(points,gapMs=30*60000){
 function shape(svg,tag,attrs,text){const n=document.createElementNS(NS,tag);for(const [key,value] of Object.entries(attrs))n.setAttribute(key,String(value));if(text!==undefined)n.textContent=text;svg.append(n);return n;}
 function detail(svg){let n=svg.nextElementSibling;if(!n?.classList.contains('chart-detail')){n=document.createElement('p');n.className='chart-detail';n.setAttribute('role','status');n.setAttribute('aria-live','polite');svg.after(n);}return n;}
 function mount(svg,config){
- let plot=plots.get(svg);if(!plot){plot={svg,config,index:null};plot.observer=new ResizeObserver(()=>draw(plot));plot.observer.observe(svg.parentElement);plots.set(svg,plot);}else plot.config=config;
+ let plot=plots.get(svg);if(!plot){plot={svg,config,index:null};plot.observer=new ResizeObserver(entries=>{const width=entries[0]?.contentRect.width;if(width!==plot.lastWidth){plot.lastWidth=width;draw(plot);}});plot.observer.observe(svg.parentElement);plots.set(svg,plot);}else{plot.config=config;plot.index=null;}
  draw(plot);
 }
 function draw(plot){
@@ -23,7 +23,7 @@ function draw(plot){
  const font=document.documentElement.dataset.reading==='large'?16:14,viewport=Math.max(200,Math.floor((svg.parentElement.clientWidth||600)-(parseFloat(getComputedStyle(svg.parentElement).paddingLeft)||0)-(parseFloat(getComputedStyle(svg.parentElement).paddingRight)||0))),bars=config.kind==='bars';
  const data=(config.points||[]).filter(p=>Number.isFinite(p.value)&&(!bars?Number.isFinite(p.time):true)),w=bars?Math.max(viewport,80+data.length*(font===16?44:40)):viewport,h=bars?310:250;
  svg.replaceChildren();svg.style.width=w+'px';svg.style.height=h+'px';svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('preserveAspectRatio','xMinYMin meet');svg.dataset.chartKind=config.kind;
- svg.setAttribute('aria-label',config.label||'Recorded observations');shape(svg,'title',{},config.label||'Recorded observations');
+ svg.setAttribute('role','group');svg.setAttribute('aria-label',config.label||'Recorded observations');shape(svg,'title',{},config.label||'Recorded observations');
  const readout=detail(svg);if(!data.length){shape(svg,'text',{x:w/2,y:h/2,'text-anchor':'middle',fill:'var(--muted)','font-size':font},'No recorded observations');readout.textContent='No data available for this selection.';return;}
  const left=font*3.8,right=20,top=34,bottom=bars?64:48,plotW=w-left-right,plotH=h-top-bottom;
  let low=bars?0:Math.min(...data.map(p=>p.value)),high=Math.max(...data.map(p=>p.value),bars&&Number.isFinite(config.line)?config.line:0);
@@ -31,8 +31,8 @@ function draw(plot){
  const axis=axisTicks(low,high),y=value=>top+plotH-(value-axis.min)/(axis.max-axis.min)*plotH;
  const digits=Math.min(6,Math.max(2,Math.ceil(-Math.log10(Math.abs(axis.ticks[1]-axis.ticks[0])||1))+1));
  for(const tick of axis.ticks){const yy=y(tick);shape(svg,'line',{x1:left,x2:w-right,y1:yy,y2:yy,stroke:'var(--border)','stroke-width':1});shape(svg,'text',{x:left-10,y:yy+font/3,'text-anchor':'end',fill:'var(--muted)','font-size':font},num(tick,digits)+(config.suffix||''));}
- const mark=(node,p,i)=>{const describe=p.detail||`${p.label||''} · ${num(p.value)}`;node.setAttribute('tabindex','0');node.setAttribute('role','graphics-symbol');node.setAttribute('aria-label',describe);node.dataset.chartIndex=i;
-  const show=()=>{plot.index=i;readout.textContent=describe;svg.querySelectorAll('[data-chart-index]').forEach(n=>n.classList.toggle('chart-selected',n===node));};
+ const mark=(node,p,i)=>{const describe=p.detail||`${p.label||''} · ${num(p.value)}`;node.setAttribute('tabindex','-1');node.setAttribute('role','graphics-symbol');node.setAttribute('aria-label',describe);node.dataset.chartIndex=i;
+  const show=()=>{plot.index=i;readout.textContent=describe;svg.querySelectorAll('[data-chart-index]').forEach(n=>{n.classList.toggle('chart-selected',n===node);n.setAttribute('tabindex',n===node?'0':'-1');});};
   node.addEventListener('focus',show);node.addEventListener('pointerenter',show);node.addEventListener('click',show);node.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();const next=Math.max(0,Math.min(data.length-1,i+(event.key==='ArrowRight'?1:-1)));svg.querySelector(`[data-chart-index="${next}"]`)?.focus();}});const title=document.createElementNS(NS,'title');title.textContent=describe;node.append(title);
  };
  if(bars){
@@ -46,10 +46,11 @@ function draw(plot){
   const first=data[0].time,last=data.at(-1).time,x=p=>first===last?left+plotW/2:left+(p.time-first)/(last-first)*plotW;
   for(const segment of seriesSegments(data,config.gapMs))if(segment.length>1)shape(svg,'polyline',{points:segment.map(p=>`${x(p)},${y(p.value)}`).join(' '),fill:'none',stroke:'var(--mint)','stroke-width':2.5,'stroke-linejoin':'round'});
   data.forEach((p,i)=>{const dot=shape(svg,'circle',{cx:x(p),cy:y(p.value),r:5,fill:'var(--mint)',stroke:'var(--panel)','stroke-width':2});mark(dot,p,i);});
-  const date=value=>new Date(value).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-  shape(svg,'text',{x:left,y:h-12,fill:'var(--muted)','font-size':font-1},date(first));if(last!==first)shape(svg,'text',{x:w-right,y:h-12,'text-anchor':'end',fill:'var(--muted)','font-size':font-1},date(last));
+  const endpoint=(value,x,anchor)=>{shape(svg,'text',{x,y:h-27,'text-anchor':anchor,fill:'var(--muted)','font-size':font-2},new Date(value).toLocaleDateString(undefined,{month:'short',day:'numeric'}));shape(svg,'text',{x,y:h-8,'text-anchor':anchor,fill:'var(--muted)','font-size':font-2},new Date(value).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}));};
+  endpoint(first,left,'start');if(last!==first)endpoint(last,w-right,'end');
  }
  plot.index=Math.max(0,Math.min(data.length-1,plot.index??data.length-1));readout.textContent=data[plot.index].detail||`${data[plot.index].label||''} · ${num(data[plot.index].value)}`;
+ const selected=svg.querySelector(`[data-chart-index="${plot.index}"]`);selected?.classList.add('chart-selected');selected?.setAttribute('tabindex','0');
 }
 export function barChart(svg,{rows,line,direction='over',label}={}){mount(svg,{kind:'bars',line,label,points:rows.map(r=>({...r,result:r.value===line?'push':(direction==='over'?r.value>line:r.value<line)?'hit':'miss',label:r.date?.slice(5)||'',subLabel:r.opponent||'',detail:`${r.date} · ${r.opponent||'Opponent unknown'} · ${r.value} · ${r.value===line?'Push':(direction==='over'?r.value>line:r.value<line)?'Hit':'Miss'} at ${direction} ${line}`}))});}
 export function lineChart(svg,{points,label,suffix='',gapMs=30*60000}={}){mount(svg,{kind:'line',points:points.slice().sort((a,b)=>a.time-b.time),label,suffix,gapMs});}

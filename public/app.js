@@ -21,6 +21,7 @@ import {initResearchStudio} from './studio-view.mjs';
 import {initNbaApiView} from './nba-api-view.mjs';
 import {barChart} from './charts.mjs';
 import {initReading} from './reading-view.mjs';
+import {initGenerator} from './generator-view.mjs';
 import {COMBO_MARKETS} from './combo.mjs';
 
 const BOOK_PREF_KEY='statedge_bookmakers_v167';
@@ -347,7 +348,7 @@ function updateAnalysis() {
   $('kpi-avg-progress').style.width=(s.avg===null||!state.target?0:Math.min(100,s.avg/state.target*80))+'%';
   text('insight-high',format(s.highest));text('insight-low',format(s.lowest));text('insight-med',format(s.median));text('insight-std',format(s.std));
   text('insight-streak', s.streakKind ? `${s.streak} ${s.streakKind}${s.streak===1?'':'s'}` : '—');
-  text('chart-subtitle',`${state.entity||'—'} · ${statName(state.stat||'stat')} · ${cap(state.direction)} ${format(state.target)} · Fair odds ${s.fairOdds}`);
+  text('chart-subtitle',`${state.entity||'—'} · ${statName(state.stat||'stat')} · ${cap(state.direction)} ${format(state.target)}`);
   text('chart-range-label',`${s.count} GAMES · ${state.window==='all'?'ALL AVAILABLE':`LAST ${state.window}`}`);
   text('game-log-subtitle',`${state.entity||'—'} · ${statName(state.stat||'stat')} · most recent first`);
   text('game-count-badge',`${s.count} GAMES`);
@@ -847,6 +848,7 @@ configureEvents();
 if(!TEAMS[state.sport].some(t=>t.code===state.teamCode))state.teamCode=TEAMS[state.sport][0].code;
 updateMarketOptions(storedPreferences?.market||'');
 updateSelections(storedPreferences?.entity||null,storedPreferences?.stat||null,false);
+initGenerator();
 initReading();
 initNbaApiView();
 initAppearance();

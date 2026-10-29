@@ -24,6 +24,7 @@ body { font-size: 1rem; line-height: 1.7; }
 [data-chart-index]:focus,[data-chart-index].chart-selected { stroke: var(--text); stroke-width: 2; }
 .chart-legend .legend-dot { background: var(--chart-hit); }
 .chart-legend .legend-muted { background: var(--chart-miss); }
+.chart-footer,.chart-footer span,.chart-bottom,.chart-bottom span,#source-health-footnote { font-size: .8rem; }
 .reading-setting { margin-block: 20px; display: grid; gap: 8px; max-width: 420px; color: var(--muted); font-size: .9rem; }
 .reading-setting select { background: var(--side); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font: inherit; }
 @media(max-width:600px) {
@@ -31,6 +32,7 @@ body { font-size: 1rem; line-height: 1.7; }
  .metric-card:last-child { grid-column: 1/-1; }.metric-name { min-height: 0; font-size: .75rem; }.metric-sub { font-size: .8rem; }
  .tools-workspace input:not([type=checkbox]),.tools-workspace select,.tools-workspace textarea,.builder-panel input,.builder-panel select,.odds-toolbar select,.studio-filters input,.studio-filters select,.team-history-controls input { font-size: 1rem; }
  .workspace-heading h1 { font-size: 1.8rem; }.section-head h2 { font-size: 1.4rem; }
+ .workspace-heading { flex-direction: column; align-items: stretch; gap: 12px; }.workspace-heading > div { width: 100%; min-width: 0; }.workspace-combo-link { align-self: flex-start; }
  .chart-wrap { min-height: 340px; }.chart-panel { min-width: 0; }
  .status-pill,.breadcrumb { font-size: .75rem; }
 }

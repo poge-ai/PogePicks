@@ -1,6 +1,11 @@
 /** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
-export const VERSION='1.11.0';
+export const VERSION='1.12.0';
 export const RELEASES=[
+ {version:'1.12.0',changes:[
+  'Larger readable type, saved Comfortable/Large text settings, clearer chart axes, value labels and line markers, plus keyboard/tap details. Small screens scroll long game histories instead of shrinking chart text.',
+  'A separate NBA Pick Generator compares points, rebounds, assists and threes with real roster history, current exact-contract prices, supplied fees and settlement rules. Manual scenarios work without requesting sportsbook prices.',
+  'Experimental model estimates remain separate from historical rates. Chronological replay, uncertainty, source times, explicit abstentions and evidence exports explain every result. Model probabilities and strategy profitability are not validated claims.'
+ ]},
  {version:'1.11.0',changes:[
   'PogePicks NBA API: consistent team/player identities, audited player and team games, recent-form summaries, head-to-head results and verified upcoming fixtures. Existing NBA dashboard requests now share this service.',
   'Three improvement rounds added source-identity/DNP/conflict checks, private snapshots with outage recovery and correction tracking, bounded requests, API documentation and a responsive status/history panel in Settings & connections.',

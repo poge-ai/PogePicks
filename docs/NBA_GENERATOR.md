@@ -1,0 +1,92 @@
+# NBA Pick Generator · v1.12.0
+
+This workspace researches individual NBA points, rebounds, assists and threes lines. It compares exact offered thresholds and prices with verified roster history, displays an experimental statistical estimate and can return an empty shortlist. It always reports `calibrated: false`. It is not an independently validated forecast model or profitable betting strategy.
+
+## Use the workspace
+
+1. Open **NBA Pick Generator** in the sidebar/mobile menu.
+2. In **Scan NBA market**, select **Load verified NBA games** using your existing Odds API connection. Choose one upcoming matchup and market.
+3. Supply fee assumptions. Saved Book profile fees take priority; the optional fallback applies only to books without a saved fee. Blank means unknown. Entering `0` explicitly creates a zero-fee scenario; the app does not certify actual exchange billing or account fees.
+4. Select **Find NBA research candidates**. The request loads one market's prices and history for at most eight exactly matched roster players. Up to ten exact contracts per player / 80 total are assessed. Requests can consume provider credits; configured optional stats providers have separate billing/request limits.
+5. Inspect each result's historical L5/L10/L20 counts, experimental rate, model-rate interval, break-even requirement, source timestamps, testing and offered book prices. The shortlist contains at most one selection per player for that event.
+6. Use **All assessed lines → Inspect** to examine other thresholds and reasons for abstention. **Export research evidence** downloads JSON containing observations, model parameters, replay results, quotes and source references, without API keys.
+
+**Manual line research** uses a current roster athlete and actual completed-game history with your supplied line, side, American odds, fee and optional opponent. It assumes full-game statistics including overtime. No sportsbook price or scheduled event is verified in this mode, and it does not contact the odds provider. Public history needs no additional key; an optional configured player-data provider can still incur its own requests. Manual scenarios remain explicitly labeled and do not establish an executable offer.
+
+No scan starts automatically. Identical simultaneous requests share one scan; matching recent results can be reused for up to 60 seconds. The price-request count is an upper bound because the server can also reuse its existing price cache. At most one distinct scan runs at a time. A rerun is required after prices expire, an event starts, or inputs change. The browser ages results without fetching more odds.
+
+## What the model estimates
+
+`nba-threshold-beta-v1` is a stationary per-game threshold baseline. It uses up to 200 available stat records from the previous 730 days, restricted to calendar dates before the scan day. This conservative date cutoff avoids treating ambiguous same-day records as previously available information. The current fit uses the latest 40 available records for the selected statistic.
+
+For wins `W` and losses `L` at the exact line/side, it estimates the conditional chance of winning when there is no push:
+
+```text
+p = (W + 2) / (W + L + 4)
+```
+
+The Beta(2,2) prior shrinks small samples toward 50%. The 95% model-rate interval is calculated from Beta(W+2,L+2). It describes uncertainty under the stationary model, not all uncertainty in a future game. Historical hit rates remain separately labeled. Missing values are excluded, real zeroes are retained, conflicting IDs/values are excluded, and unsupported statistics are rejected.
+
+Half-point lines have no modeled push. For an integer threshold, a Dirichlet(2,2,1) win/loss/push scenario gives:
+
+```text
+push chance = (pushes + 1) / (recorded games + 5)
+win chance  = (1 - push chance) * p
+loss chance = (1 - push chance) * (1 - p)
+```
+
+With decimal price `D` and supplied winning-profit commission `F` percent:
+
+```text
+profit on a winning $1 stake = (D - 1) * (1 - F/100)
+break-even conditional rate = 1 / (1 + winning profit)
+model return per $1 = (1 - push chance) * (p * winning profit - (1 - p))
+```
+
+For example, -110 with a zero-fee assumption breaks even at approximately 52.4% of decided outcomes. The model return is a scenario calculation, not measured future profit. A conservative ranking substitutes the lower model-rate bound for `p`. Unknown fees remain unranked for net value. The selected payout is the best among quotes with supplied assumptions for the exact event/player/market/side/line and compatible recorded terms. Unknown-fee offers may have a different actual net value.
+
+Complete fresh same-book Over/Under pairs can also supply a price-derived no-vig estimate as context. That estimate is not used as the player model's prior or training target.
+
+## Testing and abstention
+
+Chronological replay predicts each historical decided result from strictly earlier calendar dates, using at most 40 prior records after an initial 20-decided-game training sample. Same-day outcomes never train each other. The report includes Brier score, log loss, forecast bins and individual replay predictions. It replays **today's unchanged line**; it has no historical sportsbook prices, historical availability snapshots or historical betting-profit validation. A neutral 50% forecast has Brier score 0.250. Beating that benchmark does not establish an edge over bookmakers.
+
+An experimental candidate requires all of these checks:
+
+- At least 30 decided games in the latest 40 available stat records, and at least ten chronological replay outcomes.
+- A recorded appearance within 14 days, and Brier score no worse than the neutral 0.250 benchmark.
+- At least 80% selected-stat coverage across loaded game records. The app does not turn missing stats into zeroes.
+- No unresolved conflicting records; no stale/partial/retained history or stale roster identity.
+- No observed minutes shift over 25% when enough real minutes records exist. Missing minutes are disclosed as unavailable context; no fabricated adjustment is made.
+- Supplied fee assumptions and positive model return even at the lower model-rate bound.
+- For live scans, a uniquely matched player, a verified future NBA event and fresh known quote times no older than 20 minutes.
+- Compatible known settlement terms. Regulation-only/overtime-excluded records, and non-refund integer-line push policies, do not match this model. Strict rule mode additionally requires a current reviewed policy. Otherwise full-game/overtime assumptions remain visible and provisional.
+
+These thresholds are engineering screening choices, not empirically proven safety/accuracy guarantees. The returned candidate remains experimental even when it passes every check. H2H and home/away histories are displayed as context and are not silently fitted as predictive adjustments. Screening many lines introduces selection bias. Injury status, current lineups, next-game minutes, pace and joint pick probabilities remain unverified.
+
+## Text and charts
+
+**Settings & connections → Text size** saves Comfortable/Large in this browser. Main labels, controls, tables and notes use larger responsive type. Long buttons wrap within phone screens.
+
+Performance charts show actual value labels, distinct hit/miss/push colors, a clearly labeled target, dates and opponents. Long histories scroll horizontally while labels retain their size. Focus a chart bar/dot and use Left/Right, or tap/hover it, to read its recorded details. Each chart has a single keyboard tab stop with arrow navigation. Quote-history charts show a single observation when that is all the data available, preserve real timestamps, and leave gaps over 30 minutes unconnected.
+
+## Local API and verification
+
+`POST /api/nba-generator` accepts JSON with either a bounded live request or a manual scenario. It uses the existing local Host/Origin restrictions and accepts at most 16 KB of request data. The client cannot supply fabricated player history. Internal source errors and credential values are not exported. Malformed saved research preferences are preserved and reported separately from source outages.
+
+```json
+{
+  "mode": "live",
+  "eventId": "a_verified_provider_event_id",
+  "market": "player_points",
+  "books": "us",
+  "limit": 3,
+  "fallbackCommission": 0
+}
+```
+
+Manual requests use `mode: "manual"`, `team`, an actual roster `playerId`, one supported `market`, numeric `line` and `price`, `side`, `commission`, optional `opponent`, and `basis: "full_game_including_overtime"`. No credentials belong in this JSON.
+
+Automated checks cover beta calculations, push/fee math, chronology, evidence replay, small samples, stale history/quotes, sparse coverage, identity matching, resource bounds, strict terms, origin guards, exports, text preference persistence, chart navigation and phone layouts. Provider-shaped fixtures exercise positive and abstention paths; they do not certify live NBA accuracy, provider availability, probability calibration or profitability. Those require real, time-stamped out-of-sample evaluation across players and seasons.
+
+Release verification: 211 automated tests passed, and the browser suite passed at 320/390/768/1440 pixels. The live ESPN probe in this cloud was denied by its outbound network policy. Source access and real-world model calibration remain unverified here.

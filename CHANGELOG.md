@@ -1,3 +1,12 @@
+## v1.12.0 — Clearer charts & NBA Pick Generator (October 29, 2026)
+
+- Increased readable type for core controls, tables and notes; added a saved Comfortable/Large reading setting. Fixed long-button and chart-legend overflow on phones, and gave workspace descriptions full width on smaller screens.
+- Replaced shrinking SVG charts with readable axes, direct values, exact line markers, source-aware time plots, single-observation support and explicit gaps. Added keyboard/touch details and preserved chart focus across detail-height changes. Removed an unvalidated fair-price label from the performance-chart subtitle.
+- Added a separate NBA Pick Generator for one game's points/rebounds/assists/threes lines, plus manual-price scenarios using verified roster history. Matching requests share bounded loads; active book profiles, fee assumptions and settlement preferences apply.
+- Added an experimental Beta threshold model, push-aware price calculations, chronological replay, model-rate ranges, explicit evidence/coverage abstentions and reproducible research exports. Results remain labeled uncalibrated; no profitable strategy or next-game accuracy is claimed.
+- Existing NBA API, Research Tools, saved keys and latest-two release notes remain included. Live provider coverage still needs independent verification.
+- Validation: 211 automated tests, plus fixture-backed browser workflows at 320/390/768/1440 pixels covering reading preferences, chart keyboard controls, manual/live scans, abstentions, strict terms, expiry and exports. The cloud's ESPN live probe was denied by its outbound policy.
+
 ## v1.11.0 — PogePicks NBA Sports API (October 29, 2026)
 
 - Added `/api/v1/nba` for teams, rosters, completed player/team games, recent-form comparisons, H2H and verified upcoming fixtures, with canonical/provider-specific identities and an OpenAPI 3.1 guide.

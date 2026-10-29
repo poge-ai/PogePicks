@@ -23,6 +23,7 @@ import {resolveBookSelection} from './public/bookmakers.mjs';
 import {createNbaApi} from './lib/nba-api.mjs';
 import {routeNbaApi,nbaError} from './lib/nba-http.mjs';
 import {createNbaStore} from './lib/nba-store.mjs';
+import {createGeneratorService} from './lib/nba-generator-service.mjs';
 import {createWorkbenchStore} from './lib/workbench-store.mjs';
 import {createPriceAlerts} from './lib/price-alerts.mjs';
 import {parseBackup,auditPaper} from './public/workbench-audit.mjs';
@@ -171,6 +172,7 @@ async function loadPlayerLogs({sport,id,name,team,refresh=false}){
   return task;
 }
 const nbaApi=createNbaApi({playerLogs:loadPlayerLogs,store:createNbaStore()});
+const generatorService=createGeneratorService({nbaApi,getPrices:context=>fetchEventPrices(context,false),getSettings:()=>toolsStore.read(),hasOddsKey:()=>isConfigured(KEY)});
 const nbaLegacy=result=>({...result.data,nbaApi:{apiVersion:result.apiVersion,...result.meta},warning:[result.data.warning,result.meta.warning].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' ')});
 const verifiedSchedule=async(league,options)=>league==='NBA'?nbaLegacy(await nbaApi.schedule({days:options.days??14,refresh:options.force===true})):getSchedule(league,options);
 
@@ -325,10 +327,25 @@ async function handleTools(req,res){
  }catch(error){return json(res,error instanceof SyntaxError?400:error.status||500,{error:error instanceof SyntaxError?'Invalid JSON.':error.status?error.message:'Research tools could not be saved.'});}
 }
 
+async function handleGenerator(req,res){
+ const origin=req.headers.origin;
+ if(origin){try{const u=new URL(origin);if(u.protocol!=='http:'||!['localhost','127.0.0.1'].includes(u.hostname)||u.port!==String(PORT))return json(res,403,{error:'Only the local PogePicks site can run generator scans.'});}catch{return json(res,403,{error:'Invalid local origin.'});}}
+ if(!String(req.headers['content-type']||'').startsWith('application/json'))return json(res,415,{error:'Expected a JSON generator request.'});
+ let raw='';try{for await(const chunk of req){raw+=chunk.toString('utf8');if(Buffer.byteLength(raw)>16000)return json(res,413,{error:'Generator request exceeds 16 KB.'});}
+  const result=await generatorService.scan(JSON.parse(raw));return json(res,200,result);
+ }catch(error){
+  if(error instanceof SyntaxError)return json(res,400,{error:'Invalid generator JSON.'});
+  const known=['INVALID_GENERATOR_REQUEST','GENERATOR_BUSY','GENERATOR_SETTINGS_UNAVAILABLE','ODDS_KEY_REQUIRED','EVENT_UNAVAILABLE','EVENT_UNVERIFIED','PLAYER_NOT_FOUND','INVALID_REQUEST'].includes(error.code);
+  const message=known?error.message:[401,403].includes(error.status)?'The odds provider rejected the configured key. Test the connection in Line shopping.':error.status===429?'A provider quota was reached. Check the connection and usage before retrying.':'Verified NBA research could not be loaded. Check source availability in Settings and try again.';
+  return json(res,known?error.status||400:502,{error:message,code:known?error.code:'GENERATOR_SOURCE_UNAVAILABLE'});
+ }
+}
+
 http.createServer(async (req, res) => {
   // Reject malicious Host values to reduce local-server DNS rebinding exposure.
   const host = String(req.headers.host || '').split(':')[0].toLowerCase();
   if (host && !['localhost','127.0.0.1'].includes(host)) return json(res, 403, {error:'This server is only available locally.'});
+  if (req.method === 'POST' && req.url === '/api/nba-generator') return handleGenerator(req,res);
   if (req.method === 'POST' && req.url === '/api/tools') return handleTools(req,res);
   if (req.method === 'POST' && req.url === '/api/configure') return handleConfig(req,res,'odds');
   if (req.method === 'POST' && req.url === '/api/realtime-configure') return handleConfig(req,res,'realtime');
