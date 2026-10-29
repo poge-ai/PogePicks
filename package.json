@@ -1,7 +1,7 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.10.1",
-  "description": "PogePicks: clearer research tables, responsive navigation and research workflow fixes.",
+  "version": "1.10.2",
+  "description": "PogePicks: price alerts, settlement rules, exposure mapping, historical imports, paper execution and book profiles.",
   "type": "module",
   "scripts": {
     "start": "node server.js",

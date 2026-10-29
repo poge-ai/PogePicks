@@ -1,0 +1,27 @@
+# Research Tools series: v1.10.2–v1.10.5
+
+The six roadmap initiatives share a local Research Tools workspace. Use the sidebar or mobile menu. Every tool starts with empty user data; no sample prices or sportsbook policies are silently treated as real.
+
+## v1.10.2 foundations
+
+- **Book profile:** choose available book IDs and a region preference. The loaded odds comparison hides books excluded by the active profile. Profit commissions are user assumptions; they do not certify eligibility, actual exchange billing or account access. A blank book list shows all returned books.
+- **Rules:** choose a loaded quote or manual scenario, record its book/league/market/outcome set, period, overtime, push/void policy and the policy reference you reviewed. Paper previews capture a copy. Policies are user-reviewed, not app-certified.
+- **Alerts:** save an exact book/event/selection/line and minimum American price. Check loaded quotes without new requests, or explicitly arm a capped request session and Poll once. Known timestamps must be no older than 20 minutes. The per-UTC-day cap counts alert request attempts conservatively; manual odds requests and provider credit billing are separate. A failure can still use an attempt. No server-side scheduler runs after the page closes or the server restarts.
+- **Exposure:** inspect hypothetical open/reserved paper stake, optionally including the current NBA combo. Each ticket is counted once per group; game/team/selection groups overlap. Unmapped teams remain unknown. This is not a correlation estimate or joint win forecast.
+- **History:** import CSV snapshots or a provider-supplied backfill file, with source/usage reference and a permission declaration. Required columns are `sport,eventId,market,participant,side,point,price,bookmakerKey,updatedAt,observedAt`. Optional columns include bookmaker, settlement, eventLabel and team. Use ISO timestamps, blank point for moneyline, canonical API market keys and Over/Under side values in lowercase. Quote time must be at/before observation time, and observations cannot be future-dated. Files are limited to 2,000 rows / 1.5 MB and total imported storage to 10,000 rows. Import is atomic; invalid rows reject the file. Identical within-file records are skipped. Sources remain separate from `.cache/market-history` observations. No paid historical API backfill runs automatically.
+- **Paper lab:** choose a loaded or explicitly manual quote, enter hypothetical USD stake, delay and minimum acceptable price. Create a preview, queue it, then simulate a full fill using a fresh exact-contract quote. A worse price rejects the request. Settle filled orders as win/loss/push/void. Returns use the captured profit-commission assumption. Paper fills assume liquidity and never place an order or change a sportsbook balance.
+
+## Storage and privacy
+
+Settings, imported datasets and paper receipts persist in `research-tools.json` beside the private per-user credentials file. No credentials are stored in this research file. Atomic mode-0600 writes and serialized mutations protect ordinary concurrent updates. A malformed file is not silently replaced. Browser-local board cards and NBA combos retain their existing storage scope.
+
+The local API is `GET /api/tools` and JSON `POST /api/tools`. Mutations reject remote origins. Alerts use server-side budgets, interval checks and an in-flight lock; arming never itself fetches paid odds. A server restart always leaves monitoring paused.
+
+## Release progression
+
+| Release | Focus |
+| --- | --- |
+| v1.10.2 | Working foundations for all six tools |
+| v1.10.3 | Scheduling, comparison integration, import preview and partial-fill refinements |
+| v1.10.4 | Strict rules, visibility guards, history exploration, corrections and multiple profiles |
+| v1.10.5 | Cooldowns, expiry, concentration limits, reconciliation and portable backups |

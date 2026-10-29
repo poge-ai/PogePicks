@@ -1,0 +1,40 @@
+.tools-workspace { display: grid; gap: 20px; }
+.tools-intro h2 { font-size: 25px; margin: 8px 0; }
+.tools-intro p { font-size: 13px; color: var(--muted); line-height: 1.8; }
+.tools-message { border-left: 3px solid var(--mint); background: var(--panel); padding: 13px 16px; overflow-wrap: anywhere; }
+.tools-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tools-tabs button { background: var(--panel); border: 1px solid var(--border); color: var(--muted); border-radius: 9px; padding: 12px 15px; font: inherit; font-size: 13px; cursor: pointer; }
+.tools-tabs button[aria-pressed=true] { background: var(--mint-dark); color: var(--mint); border-color: var(--mint); }
+.tools-context, .tools-panel { padding: 24px; min-width: 0; }
+.tools-context summary { font-size: 13px; color: var(--mint); cursor: pointer; }
+.tools-context > label { display: block; font-size: 11px; color: var(--muted); margin: 18px 0 8px; }
+.tools-context > select { width: 100%; margin-bottom: 14px; }
+.tools-context details { border-top: 1px solid var(--border); margin-top: 22px; padding-top: 18px; }
+.tools-panel h3 { font-size: 22px; margin-bottom: 14px; }
+.tools-panel h4 { font-size: 16px; margin: 25px 0 12px; }
+.tools-form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 19px; margin: 24px 0; }
+.tools-form-grid label, .tools-budget > label { display: flex; flex-direction: column; gap: 9px; font-size: 12px; color: var(--muted); min-width: 0; }
+.tools-workspace input:not([type=checkbox]), .tools-workspace select, .tools-workspace textarea { width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--side); color: var(--text); font: inherit; font-size: 13px; padding: 11px; }
+.tools-workspace input[type=checkbox] { accent-color: var(--mint); }
+.tools-wide, .tools-form-actions { grid-column: 1/-1; }
+.tools-form-actions, .tools-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.tools-form-actions small { display: block; width: 100%; color: var(--muted); font-size: 12px; line-height: 1.8; }
+.tools-budget { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; border: 1px solid var(--border); background: var(--side); padding: 18px; border-radius: 10px; }
+.tools-budget .tools-actions { grid-column: 1/-1; }
+.tools-scroll { overflow-x: auto; margin-top: 18px; min-width: 0; }
+.tools-table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 12px; }
+.tools-table th, .tools-table td { text-align: left; padding: 14px 12px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; vertical-align: top; max-width: 270px; }
+.tools-table th { color: var(--muted); font-size: 11px; letter-spacing: .3px; background: var(--side); }
+.tools-table td .tools-actions { min-width: 180px; }
+.tools-table .action-btn { font-size: 11px; padding: 8px 10px; }
+.tools-total { color: var(--mint); font-size: 20px; margin: 18px 0; }
+.tools-check { display: flex !important; flex-direction: row !important; align-items: flex-start; gap: 10px; color: var(--muted); font-size: 12px; }
+.tools-check input { margin-top: 5px; flex-shrink: 0; }
+.tools-exposure-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
+.tools-exposure-grid > div { min-width: 0; }
+.tools-exposure-grid .tools-table { min-width: 0; }
+.tools-exposure-grid .tools-table td, .tools-exposure-grid .tools-table th { padding: 10px 7px; }
+@media(max-width:1000px) { .tools-exposure-grid { grid-template-columns: 1fr; } }
+@media(max-width:600px) { .tools-panel,.tools-context { padding: 20px 16px; }.tools-form-grid,.tools-budget { grid-template-columns: 1fr; }.tools-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }.tools-tabs button { padding: 11px 6px; font-size: 12px; }.tools-total { font-size: 18px; }.tools-panel h3 { font-size: 20px; } }
+.tools-form-actions, .tools-form-actions small { min-width: 0; overflow-wrap: anywhere; }
+@media(max-width:600px) { .tools-form-grid,.tools-budget { grid-template-columns: minmax(0,1fr); } }

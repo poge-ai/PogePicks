@@ -20,6 +20,8 @@ import {TEAM_COUNTS} from './public/teams.mjs';
 import {VERSION} from './public/release.mjs';
 import {createUserConfig} from './lib/user-config.mjs';
 import {resolveBookSelection} from './public/bookmakers.mjs';
+import {createWorkbenchStore} from './lib/workbench-store.mjs';
+import {createPriceAlerts} from './lib/price-alerts.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
@@ -31,6 +33,10 @@ for(const [name,value] of Object.entries(userConfig.legacy))
 
 const PORT = Number(process.env.PORT || 3000);
 const marketHistory=createMarketHistory();
+const toolsStore=createWorkbenchStore();
+const oddsContexts=new Map();
+const priceAlerts=createPriceAlerts({store:toolsStore,resolveContext:value=>oddsContexts.get(contextId(value)),fetchQuotes:context=>fetchEventPrices(context,true)});
+const contextId=value=>JSON.stringify([value?.sport,value?.eventId,value?.market,value?.books||'us']);
 let KEY = userConfig.keys.ODDS_API_KEY;
 let REALTIME_KEY = userConfig.keys.REALTIME_SPORTS_API_KEY;
 const playerLogRequests = new Map();
@@ -93,7 +99,24 @@ async function providerFetch(url, cacheKey, ttlMs, force=false) {
   return value;
 }
 
+async function fetchEventPrices({sport,eventId,market,books='us'},force=false){
+ const selection=resolveBookSelection(books);
+ const selector=selection.mode==='bookmakers'?`bookmakers=${encodeURIComponent(selection.value)}`:`regions=${encodeURIComponent(selection.value)}`;
+ const value=await providerFetch(`/v4/sports/${sport}/events/${encodeURIComponent(eventId)}/odds?markets=${encodeURIComponent(market)}&${selector}`,`odds-${sport}-${eventId}-${market}-${selection.id}`,30_000,force);
+ const league={basketball_nba:'NBA',americanfootball_nfl:'NFL',baseball_mlb:'MLB',icehockey_nhl:'NHL'}[sport];
+ const normalized=normalizeMarketPayload(value.data,{sport:league,eventId,market});
+ if(selection.mode==='bookmakers'){const count=normalized.outcomes.length;normalized.outcomes=normalized.outcomes.filter(q=>selection.keys.includes(q.bookmakerKey));normalized.rejected+=count-normalized.outcomes.length;}
+ let historyWarning=null;
+ try{await marketHistory.append(sport,eventId,market,normalized.outcomes,value.fetchedAt);}catch{historyWarning='Prices loaded, but this observation could not be saved to local history.';}
+ const context={sport,eventId,market,books:selection.id,startsAt:normalized.event.startsAt,outcomes:normalized.outcomes.map(q=>({...q,eventLabel:`${normalized.event.awayTeam} @ ${normalized.event.homeTeam}`,startsAt:normalized.event.startsAt,observedAt:value.fetchedAt,sourceKind:'live'}))};
+ oddsContexts.set(contextId(context),context);if(oddsContexts.size>100)oddsContexts.delete(oddsContexts.keys().next().value);
+ return {...normalized,outcomes:context.outcomes,market,selection:selection.label,sourceCount:new Set(normalized.outcomes.map(q=>q.bookmakerKey)).size,remaining:value.remaining,fetchedAt:value.fetchedAt,historyWarning};
+}
+
 async function handleApi(url, res) {
+  if(url.pathname==='/api/tools'){
+   try{return json(res,200,{state:await toolsStore.read(),alerts:await priceAlerts.status()});}catch(error){return json(res,error.status||500,{error:error.message});}
+  }
   if(url.pathname==='/api/odds-history'){
     const sport=url.searchParams.get('sport'),eventId=url.searchParams.get('eventId'),market=url.searchParams.get('market');
     try{validateHistoryQuery(sport,eventId,market);return json(res,200,{quotes:await marketHistory.read(sport,eventId,market),source:'Locally observed provider quotes',retentionDays:30,maxRecords:2400});}
@@ -204,21 +227,7 @@ async function handleApi(url, res) {
       let selection;
       try { selection=resolveBookSelection(url.searchParams.get('books')||'us'); }
       catch(error){return json(res,400,{error:error.message});}
-      // Selected books are sent upstream, not merely filtered after an expensive request.
-      // A custom set of up to ten books counts as one region per The Odds API docs.
-      const selector=selection.mode==='bookmakers'?`bookmakers=${encodeURIComponent(selection.value)}`:`regions=${encodeURIComponent(selection.value)}`;
-      const value = await providerFetch(`/v4/sports/${sport}/events/${encodeURIComponent(eventId)}/odds?markets=${encodeURIComponent(market)}&${selector}`, `odds-${sport}-${eventId}-${market}-${selection.id}`, 30_000,url.searchParams.get('refresh')==='1');
-      const league={basketball_nba:'NBA',americanfootball_nfl:'NFL',baseball_mlb:'MLB',icehockey_nhl:'NHL'}[sport];
-      const normalized=normalizeMarketPayload(value.data,{sport:league,eventId,market});
-      if(selection.mode==='bookmakers'){
-        const count=normalized.outcomes.length;
-        normalized.outcomes=normalized.outcomes.filter(q=>selection.keys.includes(q.bookmakerKey));
-        normalized.rejected+=count-normalized.outcomes.length;
-      }
-      let historyWarning=null;
-      try{await marketHistory.append(sport,eventId,market,normalized.outcomes,value.fetchedAt);}
-      catch{historyWarning='Prices loaded, but this observation could not be saved to local history.';}
-      return json(res, 200, {...normalized,market,selection:selection.label,sourceCount:new Set(normalized.outcomes.map(item=>item.bookmakerKey)).size,remaining:value.remaining,fetchedAt:value.fetchedAt,historyWarning});
+      return json(res,200,await fetchEventPrices({sport,eventId,market,books:selection.id},url.searchParams.get('refresh')==='1'));
     }
     return json(res, 404, { error: 'Unknown API route.' });
   } catch (err) {
@@ -280,10 +289,30 @@ async function handleConfig(req, res,provider='odds') {
     return json(res, 500, {error:'Could not save shared credentials. Check your private user configuration folder permissions.'});
   }
 }
+async function handleTools(req,res){
+ const origin=req.headers.origin;
+ if(origin){try{const u=new URL(origin);if(u.protocol!=='http:'||!['localhost','127.0.0.1'].includes(u.hostname)||u.port!==String(PORT))return json(res,403,{error:'Only the local PogePicks site can change research tools.'});}catch{return json(res,403,{error:'Invalid local origin.'});}}
+ if(!String(req.headers['content-type']||'').startsWith('application/json'))return json(res,415,{error:'Expected JSON.'});
+ let raw='';
+ try{
+  for await(const chunk of req){raw+=chunk.toString('utf8');if(Buffer.byteLength(raw)>2_000_000)return json(res,413,{error:'Research-tools request exceeds 2 MB.'});}
+  const command=JSON.parse(raw);let result;
+  if(command.type==='budget.start')result=await priceAlerts.start(command.payload||{});
+  else if(command.type==='budget.pause')result=await priceAlerts.pause();
+  else if(command.type==='budget.poll'){
+   const health=await diagnostic();if(!health.verified)return json(res,503,{error:health.message});result=await priceAlerts.poll(command.payload?.sessionId);
+  }else if(command.type==='alert.check')result=await priceAlerts.check(command.payload?.context);
+  else if(/^(profile|rule|alert|history|paper)\.(save|delete|import|preview|queue|fill|cancel|settle)$/.test(command.type||''))result=(await toolsStore.command(command)).result;
+  else return json(res,400,{error:'Unsupported research-tools command.'});
+  return json(res,200,{result,state:await toolsStore.read(),alerts:await priceAlerts.status()});
+ }catch(error){return json(res,error instanceof SyntaxError?400:error.status||500,{error:error instanceof SyntaxError?'Invalid JSON.':error.status?error.message:'Research tools could not be saved.'});}
+}
+
 http.createServer(async (req, res) => {
   // Reject malicious Host values to reduce local-server DNS rebinding exposure.
   const host = String(req.headers.host || '').split(':')[0].toLowerCase();
   if (host && !['localhost','127.0.0.1'].includes(host)) return json(res, 403, {error:'This server is only available locally.'});
+  if (req.method === 'POST' && req.url === '/api/tools') return handleTools(req,res);
   if (req.method === 'POST' && req.url === '/api/configure') return handleConfig(req,res,'odds');
   if (req.method === 'POST' && req.url === '/api/realtime-configure') return handleConfig(req,res,'realtime');
   if (req.method !== 'GET') return json(res, 405, { error: 'Method not allowed.' });

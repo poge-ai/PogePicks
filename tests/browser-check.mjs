@@ -115,6 +115,27 @@ try{
  await evaluate(`document.querySelector('.top-actions [data-show-release]').click()`);assert.equal(await evaluate(`document.getElementById('release-dialog').open`),true);
  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'/',code:'Slash',text:'/'});assert.equal(await evaluate(`document.body.dataset.activeWorkspace`),'odds','global shortcuts must not navigate away from a dialog');await click('release-dismiss');
  await go('analyzer');const order=await evaluate(`({controls:document.querySelector('.builder-panel').getBoundingClientRect().top,history:document.querySelector('.left-content').getBoundingClientRect().top})`);assert.ok(order.controls<order.history,'mobile controls must precede chart');
+ await device(1440,1100);await go('tools');await until(`document.getElementById('tools-message').textContent!=='Loading private research settings…' || document.querySelectorAll('#tools-quote option').length>1`);
+ await until(`document.querySelectorAll('#tools-quote option').length>1`);
+ await evaluate(`document.getElementById('tools-quote').value=[...document.getElementById('tools-quote').options].find(o=>o.value!=='manual').value`);
+ const toolTab=name=>evaluate(`document.querySelector('[data-tool-tab="${name}"]').click()`);
+ await set('profile-books','book1, book2');await set('profile-fees','book1=2');await evaluate(`document.getElementById('profile-form').requestSubmit()`);await until(`document.querySelectorAll('#profile-list tbody tr').length===1`);
+ await toolTab('rules');await set('rule-source','Fixture official policy reference');await set('rule-void','Postponed games void');await evaluate(`document.getElementById('rule-form').requestSubmit()`);await until(`document.querySelectorAll('#rule-list tbody tr').length===1`);
+ await toolTab('alerts');await set('alert-label','Fixture price alert');await set('alert-price','-200');await evaluate(`document.getElementById('alert-form').requestSubmit()`);await until(`document.querySelectorAll('#alert-list tbody tr').length===1`);
+ await click('alert-check');await until(`document.querySelectorAll('#alert-notifications tbody tr').length===1`);
+ await set('alert-limit','1');await click('alert-start');await until(`document.getElementById('alert-poll').disabled===false`);await click('alert-poll');await until(`document.getElementById('alert-budget-status').textContent.includes('1 / 1')`);await click('alert-pause');await until(`document.getElementById('alert-poll').disabled===true`);
+ await toolTab('paper');await evaluate(`document.getElementById('paper-form').requestSubmit()`);await until(`document.querySelectorAll('#paper-orders tbody tr').length===1`);
+ await evaluate(`[...document.querySelectorAll('#paper-orders button')].find(b=>b.textContent==='Queue simulation').click()`);await until(`document.getElementById('paper-orders').textContent.includes('queued')`);
+ await evaluate(`[...document.querySelectorAll('#paper-orders button')].find(b=>b.textContent==='Simulate fill').click()`);await until(`document.querySelector('#paper-orders tbody tr')?.cells[1].textContent.startsWith('filled')`);
+ await toolTab('exposure');assert.match(await text('exposure-total'),/10\.00/);
+ await toolTab('history');
+ const stamp=new Date().toISOString(),history=['sport,eventId,market,participant,side,point,price,bookmakerKey,updatedAt,observedAt',`NBA,history-event,h2h,Chicago Bulls,win,,120,examplebook,${stamp},${stamp}`].join('\n');
+ await set('history-source','Fixture licensed export');await set('history-origin','backfill','change');await set('history-paste',history);await click('history-rights');await evaluate(`document.getElementById('history-form').requestSubmit()`);await until(`document.querySelectorAll('#history-datasets tbody tr').length===1`);assert.match(await text('history-imported'),/backfill/);
+ await toolTab('paper');await evaluate(`document.querySelector('#paper-orders select').value='push'`);await evaluate(`[...document.querySelectorAll('#paper-orders button')].find(b=>b.textContent==='Settle paper').click()`);await until(`document.getElementById('paper-orders').textContent.includes('settled')`);
+ await screenshot('research-tools-desktop');await call('Page.reload');await until(`document.body?.dataset.activeWorkspace==='tools'`);await until(`document.querySelectorAll('#paper-orders tbody tr').length===1`);
+ assert.equal(await evaluate(`document.querySelectorAll('#rule-list tbody tr').length`),1);assert.equal(await evaluate(`document.querySelectorAll('#history-datasets tbody tr').length`),1);
+ for(const width of [390,320]){await device(width,900);for(const tab of ['profiles','rules','alerts','exposure','history','paper']){await toolTab(tab);const size=await evaluate(`({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})`);assert.ok(size.scroll<=size.viewport+1,`tools ${tab} ${width}: ${JSON.stringify(size)}`);}}
+ await toolTab('alerts');await screenshot('research-tools-mobile');
  assert.deepEqual(errors,[]);console.log('PASS: custom lines/increments, CSV source and H2H, edited write-ups, combo persistence, saved research layouts/filters, mobile menu/release notes, dialog shortcuts and 320/390/768/1440px layouts.');
  console.log('Browser screenshots:',shots);
  }catch(error){

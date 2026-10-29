@@ -6,12 +6,13 @@ import os from 'node:os';
 import net from 'node:net';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {VERSION} from '../public/release.mjs';
 
 const project=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
 async function freePort(){const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const port=s.address().port;await new Promise(r=>s.close(r));return port;}
 
-test('v1.10.1 server serves valid ES modules, team history and safe in-app API setup',async()=>{
+test('current release server serves valid ES modules, team history and safe in-app API setup',async()=>{
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'pogepicks-integration-'));
   let child;
   try {
@@ -27,7 +28,7 @@ test('v1.10.1 server serves valid ES modules, team history and safe in-app API s
     assert.match(js.headers.get('x-content-type-options'),/nosniff/);
     for(const name of ['demo.mjs','release.mjs','teams.mjs','comparison.mjs','projections.mjs']) assert.match((await fetch(base+'/'+name)).headers.get('content-type'),/^text\/javascript/);
     const status=await fetch(base+'/api/status').then(r=>r.json());
-    assert.equal(status.version,'1.10.1');
+    assert.equal(status.version,VERSION);
     const teamResponse=await fetch(base+'/api/team-logs?sport=NBA&team=CHI');
     assert.equal(teamResponse.status,200);
     const history=await teamResponse.json();
@@ -44,7 +45,7 @@ test('v1.10.1 server serves valid ES modules, team history and safe in-app API s
     assert.match(page,/id="team-research"/);
     assert.equal((await fetch(base+'/team-view.mjs')).status,200);
     assert.equal((await fetch(base+'/team-research.mjs')).status,200);
-    for(const name of ['workspace.css','workspace.mjs','combo.mjs','combo-view.mjs','markets.mjs','market-intelligence.mjs','market-history-view.mjs','market.css','studio.css','polish.css','research-studio.mjs','studio-view.mjs'])assert.equal((await fetch(base+'/'+name)).status,200);
+    for(const name of ['workspace.css','workspace.mjs','combo.mjs','combo-view.mjs','markets.mjs','market-intelligence.mjs','market-history-view.mjs','market.css','studio.css','workbench.css','workbench.mjs','workbench-view.mjs','polish.css','research-studio.mjs','studio-view.mjs'])assert.equal((await fetch(base+'/'+name)).status,200);
     assert.match(page,/id="combo-form"/);
     assert.match(page,/data-workspace="combo"/);
     assert.deepEqual(status.teamCounts,{NBA:30,NFL:32,MLB:30,NHL:32});
