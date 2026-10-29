@@ -1,7 +1,7 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.12.2",
-  "description": "PogePicks: filtered NBA line research, day-grouped weekly games and clear source coverage.",
+  "version": "1.13.0",
+  "description": "PogePicks: current game history, robust NBA research ranking and a charcoal projections desk.",
   "type": "module",
   "scripts": {
     "start": "node server.js",

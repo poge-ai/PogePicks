@@ -1,4 +1,11 @@
-# PogePicks roadmap — Filtered lines & weekly games v1.12.2
+# PogePicks roadmap — Live research desk v1.13.0
+
+## Completed in v1.13.0
+
+- Main Team analyzer loads native scoring history automatically, preserving real source/game times, imported data and explicit example mode. New default team lines use team thresholds; unavailable history never becomes simulated evidence.
+- Visible-page schedule/event checks with pause/manual controls, one-minute nearby/five-minute distant schedule windows, five-minute player/team history caches and 30-minute rosters. Game checks preserve stable reports and do not request prices.
+- Experimental model v2 adds 20/40-game lower-bound pricing checks, recent rate disagreement screens, prior-only expanding-history replay comparisons and exported ranking explanations. Prospective calibration and profitability remain future milestones.
+- Charcoal/violet projection rows, sample-aware historical cells, compact filters, phone cards and expandable evidence inspired by the supplied reference. Previous colors remain recoverable.
 
 ## Completed in v1.12.2
 

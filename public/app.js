@@ -1,3 +1,5 @@
+import {initGameRefresh} from './live-refresh.mjs';
+import {teamAnalysisData,TEAM_SCORE_STAT} from './team-analysis.mjs';
 import {initGamePicker,renderWeekSchedule} from './game-picker.mjs';
 import {SPORT_KEYS, STATS, STAT_LABELS, PROP_MARKETS, MARKET_TO_STAT, DEFAULT_LINES, outcome, summarize, importGameLogs, availableImportedStats,derivedGameRows} from './analytics.mjs';
 import {demoRowsFor} from './demo.mjs';
@@ -44,6 +46,7 @@ try { const raw = localStorage.getItem(storeKey); if (raw && raw.length < 150000
 let storedPreferences=null;
 try{storedPreferences=safePreferences(JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null'));}catch{}
 const state = {sport:storedPreferences?.sport||'NBA', mode:storedPreferences?.mode||'team',teamCode:storedPreferences?.teamCode||'CHI',entity:storedPreferences?.entity||'',stat:storedPreferences?.stat||'points',target:storedPreferences?.target??24.5,direction:storedPreferences?.direction||'over',window:storedPreferences?.window||'10',rows:saved || [],isDemo:!saved,dataMode:saved?'import':'demo',importRows:saved||[],liveMeta:null,connected:false,rosters:new Map(),rosterError:'',split:'all',opponent:'all',requestedPlayerKey:''};
+state.exampleMode=false;
 let preferenceWritesEnabled=false;
 let liveLogsToken=0;
 let watchlist=[];try{watchlist=parseWatchlist(localStorage.getItem(WATCHLIST_KEY));}catch{}
@@ -90,7 +93,7 @@ function sportChoices() {
 }
 function availableStats(){
  if(!state.entity)return [];
- if(!state.isDemo)return availableImportedStats(state.rows,state.sport,state.mode,state.entity);
+ if(!state.isDemo){const available=availableImportedStats(state.rows,state.sport,state.mode,state.entity);return state.dataMode==='live'&&state.mode==='team'?[...new Set([TEAM_SCORE_STAT[state.sport],...available])]:available;}
  const general=[...(STATS[state.sport]?.[state.mode]||[])];
  if(state.mode!=='player')return general;
  const pos=activeRoster().find(p=>p.name===state.entity)?.position?.toUpperCase()||'';
@@ -115,7 +118,7 @@ function updateSelections(preferredEntity,preferredStat,resetLine=true){
  const previous={entity:state.entity,stat:state.stat};
  updateTeamFilter();
  const entries=sportChoices(), names=entries.map(p=>p.name);
- state.entity=names.includes(preferredEntity)?preferredEntity:names.includes(state.entity)?state.entity:names[0]||'';
+ state.entity=names.includes(preferredEntity)?preferredEntity:names.includes(state.entity)?state.entity:state.mode==='team'&&names.includes(teamFor(state.sport,state.teamCode)?.name)?teamFor(state.sport,state.teamCode).name:names[0]||'';
  refreshEntityOptions();
  const available=availableStats();
  const ordered=[...new Set([...(STATS[state.sport]?.[state.mode]||[]),...available])].filter(m=>available.includes(m));
@@ -133,18 +136,18 @@ function updateSelections(preferredEntity,preferredStat,resetLine=true){
  updateAnalysis();
  maybeLoadLiveLogs();
 }
-let rosterToken=0;
+let rosterToken=0;const rosterTimes=new Map();
 async function loadRoster(force=false){
  if(state.mode!=='player')return;
  const sport=state.sport,code=state.teamCode,key=`${sport}:${code}`,token=++rosterToken;
- if(!force&&state.rosters.has(key)) {renderRosterState();updateSelections(null,null,'changed');return;}
+ if(!force&&state.rosters.has(key)&&Date.now()-(rosterTimes.get(key)||0)<30*60000) {renderRosterState();updateSelections(null,null,'changed');return;}
  state.rosterError='';text('roster-status',`Loading ${teamFor(sport,code).name} roster…`);
  $('refresh-roster').disabled=true;
  state.rosters.delete(key);updateSelections(null,null,'changed');
  try{
   const result=await request(`/api/roster?sport=${encodeURIComponent(sport)}&team=${encodeURIComponent(code)}${force?'&refresh=1':''}`);
   if(token!==rosterToken||state.sport!==sport||state.teamCode!==code)return;
-  state.rosters.set(key,result.players||[]);
+  state.rosters.set(key,result.players||[]);rosterTimes.set(key,Date.parse(result.updatedAt||result.nbaApi?.fetchedAt)||Date.now());
   text('roster-status',`${result.players.length} players · ${teamFor(sport,code).name}${result.nbaApi?' · PogePicks NBA API':''} · Source: ESPN (unofficial)${result.cached?' · cached':''}${result.stale?' · OFFLINE ROSTER':''}`);
   state.rosterError='';
  }catch(err){
@@ -170,43 +173,43 @@ function switchToImportedOrDemo(){
 }
 function selectedPlayer(){return activeRoster().find(p=>p.name===state.entity);}
 function maybeLoadLiveLogs(){
- if(state.mode!=='player')return;
+ if(state.exampleMode)return;
  if(state.dataMode==='import'&&availableImportedStats(state.importRows,state.sport,state.mode,state.entity).length){
   text('live-logs-status','Using your imported game logs. Sync latest logs switches this player to an automatic provider.');return;
  }
- const player=selectedPlayer();if(!player?.id)return;
- const key=`${state.teamCode}:${player.id}`;
+ const player=selectedPlayer(),team=teamCodeOfEntity();if(state.mode==='player'&&!player?.id)return;
+ const key=state.mode==='team'?`${state.sport}:team:${team}`:`${state.sport}:${state.teamCode}:${player.id}`;
  if(state.requestedPlayerKey===key)return;
  void loadLiveLogs(false);
 }
 async function loadLiveLogs(refresh=false){
- if(state.mode!=='player'){
-  text('live-logs-status','Switch to Player mode and select a roster athlete to load real game logs.');return;
- }
- const player=selectedPlayer();if(!player?.id){text('live-logs-status','Select a player from a loaded team roster first.');return;}
- const key=`${state.teamCode}:${player.id}`;
+ state.exampleMode=false;
+ const teamMode=state.mode==='team',team=teamMode?teamCodeOfEntity():state.teamCode,player=teamMode?{name:state.entity}:selectedPlayer();
+ if(!teamMode&&!player?.id){text('live-logs-status','Select a player from a loaded team roster first.');return;}
+ if(!team||!player?.name)return;
+ const key=teamMode?`${state.sport}:team:${team}`:`${state.sport}:${state.teamCode}:${player.id}`;
  if(!refresh&&key===state.requestedPlayerKey)return;
  const token=++liveLogsToken;state.requestedPlayerKey=key;
- const before={sport:state.sport,team:state.teamCode,entity:state.entity};
+ const before={sport:state.sport,team:state.teamCode,entity:state.entity,mode:state.mode};
  state.dataMode='live';state.rows=[];state.isDemo=false;state.liveMeta=null;state.opponent='all';options($('research-opponent'),[],'Choose opponent');
  text('live-logs-status',`Loading real ${state.sport} game logs for ${player.name}…`);
  $('refresh-player-logs').disabled=true;
  updateAnalysis();
  try{
-  const q=new URLSearchParams({sport:state.sport,id:player.id,name:player.name,team:state.teamCode});if(refresh)q.set('refresh','1');
-  const data=await request(`/api/player-logs?${q}`);
-  if(token!==liveLogsToken||state.sport!==before.sport||state.teamCode!==before.team||state.entity!==before.entity)return;
-  if(!Array.isArray(data.rows)||!data.rows.length)throw Error('This player has no final game statistics available for the requested seasons.');
+  const q=new URLSearchParams(teamMode?{sport:state.sport,team}:{sport:state.sport,id:player.id,name:player.name,team});if(refresh)q.set('refresh','1');
+  const response=await request(`/api/${teamMode?'team-logs':'player-logs'}?${q}`),data=teamMode?teamAnalysisData(response,{sport:before.sport,team,name:before.entity}):response;
+  if(token!==liveLogsToken||state.sport!==before.sport||state.teamCode!==before.team||state.entity!==before.entity||state.mode!==before.mode)return;
+  if(!Array.isArray(data.rows)||!data.rows.length)throw Error('No final game statistics are available for this selection.');
   state.rows=data.rows;state.liveMeta=data;state.dataMode='live';state.isDemo=false;
   const preferred=state.stat;
-  updateSelections(player.name,preferred,false);
+  updateSelections(player.name,preferred,'changed');
   text('live-logs-status',`✓ ${data.games} completed games${data.nbaApi?' · PogePicks NBA API':''} · ${data.source} · latest completed game ${data.health?.latestGame||'unknown'} · downloaded ${data.retrievedAt?new Date(data.retrievedAt).toLocaleString():'unknown'}${data.cached?' · cached':''}${data.stale?' · OFFLINE CACHE':''}${data.freshness?.warning?' · ⚠ '+data.freshness.warning:''}${data.warning?' · '+data.warning:''}${data.games<5?' · Only '+data.games+' games available; do not overinterpret the sample.':''}`);
-  renderDataCenter();void refreshRealtimeKeyStatus();
+  renderDataCenter();void refreshRealtimeKeyStatus();return true;
  }catch(e){
   if(token!==liveLogsToken)return;
   state.requestedPlayerKey='';state.dataMode='live';state.rows=[];state.isDemo=false;state.liveMeta=null;updateAnalysis();
   text('live-logs-status',`No verified ${before.sport} logs loaded: ${e.message}. Try syncing later. No simulated results were substituted. Optional CSV backup is available.`);
-  renderDataCenter();void refreshRealtimeKeyStatus();
+  renderDataCenter();void refreshRealtimeKeyStatus();return false;
  }finally{if(token===liveLogsToken)$('refresh-player-logs').disabled=false;}
 }
 
@@ -246,8 +249,8 @@ function renderDataCenter(){
  const live=state.dataMode==='live',meta=state.liveMeta,health=meta?.health;
  text('source-center-status',live?(meta?'REAL · '+meta.source.toUpperCase():'AWAITING VERIFIED GAMES'):state.dataMode==='import'?'CSV IMPORTED':'SIMULATED EXAMPLE');
  text('source-center-coverage',`${state.sport} · ${state.mode==='team'?'Team':'Player'} · ${unique.size} games · ${meta?.seasons?.join(', ')||'No verified season range'}`);
- text('source-center-refresh',live?(meta?.retrievedAt?`Downloaded ${new Date(meta.retrievedAt).toLocaleString()} · latest completed game ${meta.health?.latestGame||'unknown'} · ${meta.sourceState==='stale'?'OFFLINE / OLDER CACHE':meta.sourceState==='cached'?'CACHE':'PROVIDER FETCH'}${meta.freshness?.warning?' · '+meta.freshness.warning:''}`:'Retrieving data…'):state.dataMode==='import'?'Your own CSV data; refresh by importing another file.':'Switch to Player and pick a roster athlete for automatic game logs.');
- $('source-center-refresh-btn').disabled=state.mode!=='player'||!selectedPlayer()?.id;
+ text('source-center-refresh',live?(meta?.retrievedAt?`Downloaded ${new Date(meta.retrievedAt).toLocaleString()} · latest completed game ${meta.health?.latestGame||'unknown'} · ${meta.sourceState==='stale'?'OFFLINE / OLDER CACHE':meta.sourceState==='cached'?'CACHE':'PROVIDER FETCH'}${meta.freshness?.warning?' · '+meta.freshness.warning:''}`:'Retrieving data…'):state.dataMode==='import'?'Your own CSV data; refresh by importing another file.':'Choose a team or roster athlete for automatic completed-game history.');
+ $('source-center-refresh-btn').disabled=state.mode==='player'&&!selectedPlayer()?.id;
  const wrapper=$('source-health-stats');wrapper.replaceChildren();
  $('source-health-summary').classList.toggle('warning',!!meta?.stale||!!health?.limitedSample||!!health?.rejectedRows);
  if(!health){
@@ -331,8 +334,9 @@ function updateAnalysis() {
   const supportedCombo=state.sport==='NBA'&&Boolean(state.entity)&&Object.hasOwn(COMBO_MARKETS,analysisComboMarket()||'');
   $('analysis-combo-prepare').disabled=!supportedCombo;
   text('analysis-combo-note',supportedCombo?'Prepare this line, then enter its current odds. Historical rates are never used as prices.':'The combo pilot supports NBA player props and NBA team points.');
-  $('data-badge').className='status-pill '+(state.isDemo?'status-demo':'status-live');
-  $('data-badge').replaceChildren(node('span','dot '+(state.isDemo?'dot-warn':'dot-good')), document.createTextNode(state.dataMode==='demo'?' SIMULATED DATA':state.dataMode==='live'?' LIVE GAME LOGS':' IMPORTED DATA'));
+  const unverified=state.isDemo||state.dataMode==='live'&&(!state.liveMeta||state.liveMeta.stale);
+  $('data-badge').className='status-pill '+(unverified?'status-demo':'status-live');
+  $('data-badge').replaceChildren(node('span','dot '+(unverified?'dot-warn':'dot-good')), document.createTextNode(state.dataMode==='demo'?' SIMULATED DATA':state.dataMode==='live'?state.liveMeta?.stale?' OFFLINE HISTORY':state.liveMeta?' VERIFIED HISTORY':' NO VERIFIED HISTORY':' IMPORTED DATA'));
   text('current-source',state.dataMode==='demo'?'Simulated examples (NOT real results)':state.dataMode==='live'?(state.liveMeta?.source || 'Waiting for automatic provider'): 'Your imported game logs');
   const rows=shownRows(); const s=summarize(rows,state.target,state.direction);
   text('kpi-hit',percentage(s.hitRate));
@@ -431,11 +435,10 @@ function localStart(value){
  if(Number.isNaN(date.getTime()))return 'Date unavailable';
  return date.toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
 }
-async function fetchSchedule(force=false){
+async function fetchSchedule(force=false,{background=false}={}){
  const token=++scheduleToken,sport=state.sport;
  $('refresh-schedule').disabled=true;
- text('schedule-state',`Checking ${sport} schedule…`);
- $('schedule-items').replaceChildren();
+ if(!background){text('schedule-state',`Checking ${sport} schedule…`);$('schedule-items').replaceChildren();}
  try{
   const query=new URLSearchParams({sport:SPORT_KEYS[sport],days:'7'});if(force)query.set('refresh','1');
   const result=await request(`/api/schedule?${query}`);
@@ -443,27 +446,27 @@ async function fetchSchedule(force=false){
   const games=result.events||[];
   const list=$('schedule-items');list.replaceChildren();
   text('schedule-state',(games.length?`${games.length} upcoming games · next ${result.windowDays} days · times on your device · checked ${new Date(result.fetchedAt).toLocaleString()} · ${result.verifiedSource}${result.cached?' · cached':''}`:`No upcoming ${sport} games verified in the next ${result.windowDays} days (checked ${new Date(result.fetchedAt).toLocaleString()}).`)+(result.warning?` ⚠ ${result.warning}`:''));
-  renderWeekSchedule(list,games,{days:7});
+  renderWeekSchedule(list,games,{days:7});return true;
  }catch(error){
   if(token!==scheduleToken||sport!==state.sport)return;
-  text('schedule-state',`Schedule unavailable: ${error.message}`);
+  $('schedule-items').replaceChildren();text('schedule-state',`Schedule unavailable: ${error.message}`);return false;
  }finally{if(token===scheduleToken)$('refresh-schedule').disabled=false;}
 }
 
-async function fetchEvents(force=false) {
+async function fetchEvents(force=false,{background=false}={}) {
   if(!state.connected||eventsLoading)return;
   eventsLoading=true; const token=++eventsToken;
   $('fetch-events').disabled=true;
   text('fetch-events','Loading...');
-  clearOddsView();
-  const sport=state.sport;
+  if(!background)clearOddsView();
+  const sport=state.sport,previousEvent=$('event-select').value,previousGame=JSON.stringify(oddsGamePicker.selectedEvent);
   try { const response=await request(`/api/events?sport=${encodeURIComponent(SPORT_KEYS[sport])}&days=7${force?'&refresh=1':''}`);
     if(token!==eventsToken||sport!==state.sport)return;
     const events=response.events||[];
-    oddsGamePicker.setData(response);
+    oddsGamePicker.setData(response);if(background&&previousEvent===$('event-select').value&&previousGame===JSON.stringify(oddsGamePicker.selectedEvent))return true;clearOddsView();
     if (events.length) {apiMessage('Select a matchup and market',`${events.length} matchups matched the independent schedule. ${response.unverifiedCount||0} provider events were excluded because their date, time, or teams could not be confirmed. Press “Get current odds” to request prices.${response.scheduleWarning?` Note: ${response.scheduleWarning}`:''}`);}
     else apiMessage('No verified odds matchups',`The Odds API currently has no ${sport} games that match the independent schedule. ${response.unverifiedCount||0} unmatched events were hidden. Check the schedule panel below for the official fixture list.${response.scheduleWarning?` Note: ${response.scheduleWarning}`:''}`);
-  } catch(error){if(token!==eventsToken||sport!==state.sport)return;apiMessage('Could not load games',error.message,true);oddsGamePicker.clear('No events available');}
+  } catch(error){if(token!==eventsToken||sport!==state.sport)return;apiMessage('Could not load games',error.message,true);oddsGamePicker.clear('No events available');clearOddsView();return false;}
   finally{if(token===eventsToken){eventsLoading=false;$('fetch-events').disabled=!state.connected;text('fetch-events','Refresh events');}}
 }
 async function fetchOdds(refresh=false) {
@@ -596,7 +599,8 @@ function renderMarketMapping(){
 function saveDownload(contents,filename,type='text/csv;charset=utf-8'){
  const url=URL.createObjectURL(new Blob([contents],{type}));const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function onSportChange(sport) {
+function onSportChange(sport,{demo=false}={}) {
+  state.exampleMode=demo;
   if(!SPORT_KEYS[sport])return;
   ++rosterToken;++eventsToken;eventsLoading=false;++scheduleToken;
   pendingPlayerRestore=null;preferenceWritesEnabled=true;clearSearch();
@@ -619,7 +623,7 @@ function initBookmakerFilter(){
 }
 function configureEvents() {
   $('sport-tabs').addEventListener('click',e=>{const button=e.target.closest('button[data-sport]');if(button)onSportChange(button.dataset.sport);});
-  $('mode-switch').addEventListener('click',e=>{const button=e.target.closest('button[data-mode]');if(!button)return;++rosterToken;++liveLogsToken;state.requestedPlayerKey='';if(state.dataMode==='live')switchToImportedOrDemo();pendingPlayerRestore=null;preferenceWritesEnabled=true;clearSearch();state.mode=button.dataset.mode;if(state.mode==='team')text('live-logs-status','Use Team scores & head-to-head below for recent team scores and matchups. This analyzer supports other team metrics through CSV or labeled simulated examples.');state.entity='';state.stat='';updateSelections(null,null);if(state.mode==='player')loadRoster();});
+  $('mode-switch').addEventListener('click',e=>{const button=e.target.closest('button[data-mode]');if(!button)return;++rosterToken;++liveLogsToken;state.requestedPlayerKey='';if(state.dataMode==='live')switchToImportedOrDemo();pendingPlayerRestore=null;preferenceWritesEnabled=true;clearSearch();state.exampleMode=false;state.mode=button.dataset.mode;if(state.mode==='team')text('live-logs-status','Loading verified completed team scores. Additional team metrics can be imported through CSV.');state.entity='';state.stat='';updateSelections(null,null);if(state.mode==='player')loadRoster();});
   $('team-select').addEventListener('change',e=>{++liveLogsToken;state.requestedPlayerKey='';if(state.dataMode==='live')switchToImportedOrDemo();state.teamCode=e.target.value;state.entity='';state.stat='';clearSearch();loadRoster();});
   $('refresh-roster').addEventListener('click',()=>loadRoster(true));
   $('entity-search').addEventListener('input',refreshEntityOptions);
@@ -628,7 +632,7 @@ function configureEvents() {
     if(event.key!=='/'||event.ctrlKey||event.metaKey||event.altKey||event.target.closest('input,select,textarea,[contenteditable="true"]')||document.querySelector('dialog[open]'))return;
     event.preventDefault();workspaces.go('analyzer');$('entity-search').focus();
   });
-  $('entity-select').addEventListener('change',e=>{++liveLogsToken;state.requestedPlayerKey='';if(state.dataMode==='live')switchToImportedOrDemo();state.entity=e.target.value;state.stat='';clearSearch();updateSelections(e.target.value,null);});
+  $('entity-select').addEventListener('change',e=>{++liveLogsToken;state.requestedPlayerKey='';if(state.dataMode==='live')switchToImportedOrDemo();state.exampleMode=false;state.entity=e.target.value;state.stat='';clearSearch();updateSelections(e.target.value,null);});
   $('stat-select').addEventListener('change',e=>{state.stat=e.target.value;state.target=defaultTarget(state.sport,state.mode,state.stat);$('target-input').value=state.target;updateAnalysis();});
   $('target-input').addEventListener('input',e=>{const num=Number(e.target.value);if(!Number.isFinite(num)||e.target.value==='')return;state.target=Math.max(0,num);updateAnalysis();});
   $('target-input').addEventListener('blur',e=>{e.target.value=state.target;});
@@ -746,7 +750,7 @@ function configureEvents() {
     }catch(error){text('import-result',`Error: ${error.message}`);}
     finally{e.target.value='';}
   });
-  $('reset-btn').addEventListener('click',()=>{++liveLogsToken;state.requestedPlayerKey='';state.rows=[];state.importRows=[];state.isDemo=true;state.dataMode='demo';state.liveMeta=null;try{localStorage.removeItem(storeKey);}catch{}state.sport='NBA';state.mode='team';onSportChange('NBA');text('import-result','Simulated examples restored. No fictional franchises or fake athlete names are added.');});
+  $('reset-btn').addEventListener('click',()=>{++liveLogsToken;state.requestedPlayerKey='';state.rows=[];state.importRows=[];state.isDemo=true;state.dataMode='demo';state.liveMeta=null;try{localStorage.removeItem(storeKey);}catch{}state.sport='NBA';state.mode='team';onSportChange('NBA',{demo:true});text('import-result','Simulated examples restored. No fictional franchises or fake athlete names are added.');});
   $('sample-csv-btn').addEventListener('click',()=>{
     const csv=['sport,type,name,team,opponent,date,stat,value','NBA,player,Sample Athlete,CHI,BOS,2026-10-25,points,27','NBA,player,Sample Athlete,CHI,BOS,2026-10-25,rebounds,8','NBA,player,Sample Athlete,CHI,BOS,2026-10-25,assists,6','NBA,player,Sample Athlete,CHI,NYK,2026-10-23,points,22','NBA,player,Sample Athlete,CHI,NYK,2026-10-23,rebounds,11','NBA,player,Sample Athlete,CHI,NYK,2026-10-23,assists,5','NBA,team,Chicago Bulls,CHI,BOS,2026-10-25,points,113'].join('\r\n');
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='pogepicks-example.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),500);
@@ -817,8 +821,8 @@ const teamResearchView=initTeamResearch(state.sport,{prepareCombo:value=>comboBu
 configureEvents();
 if(!TEAMS[state.sport].some(t=>t.code===state.teamCode))state.teamCode=TEAMS[state.sport][0].code;
 updateMarketOptions(storedPreferences?.market||'');
-updateSelections(storedPreferences?.entity||null,storedPreferences?.stat||null,false);
-initGenerator();
+updateSelections(storedPreferences?.entity||null,storedPreferences?.stat||null,!storedPreferences);
+const generatorView=initGenerator();
 initReading();
 initNbaApiView();
 initAppearance();
@@ -830,5 +834,6 @@ renderDataCenter();
 if(state.mode==='player')loadRoster();else{preferenceWritesEnabled=true;savePreferences();}
 fetchSchedule();checkStatus();
 const workspaces=initWorkspace();
+initGameRefresh({getPage:()=>workspaces.active,refreshGames:async()=>workspaces.active==='generator'?generatorView.refreshGames({background:true}):(await Promise.all([fetchSchedule(false,{background:true}),state.connected?fetchEvents(false,{background:true}):true])).every(r=>r!==false),refreshScores:()=>workspaces.active==='teams'?teamResearchView.refresh():state.mode==='team'&&state.dataMode==='live'&&!$('refresh-player-logs').disabled?loadLiveLogs(true):Promise.resolve()});
 
 setInterval(()=>{if(latestOdds&&!document.hidden&&workspaces.active==='odds')renderOddsView();},60_000);

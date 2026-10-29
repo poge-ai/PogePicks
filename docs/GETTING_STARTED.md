@@ -8,6 +8,8 @@ Open the app, then choose **Getting started** in the navigation. On a phone, use
 2. Choose a stat and enter your target line, such as 24.5 points.
 3. Read the game chart, sample size and source. Check that real game records loaded; simulated examples are labeled.
 
+Team mode now loads verified final scoring history directly: points for NBA/NFL, runs for MLB and goals for NHL. Extra team metrics require an imported source. Data failures leave a visible empty/error state; explicit demonstration examples remain available from CSV backup.
+
 Public game-history feeds do not need an Odds API key. Historical hit rates describe past games and do not establish the chance of the next outcome.
 
 ## Compare prices at Polymarket or another site
@@ -31,3 +33,13 @@ Provider requests can consume credits. The app runs a scan only when requested. 
 ## On your phone
 
 Use the bottom tabs for Home, Player, Prices and Generator. **More** opens the other workspaces even when you have scrolled down. Tap More again or press Escape to close it. Book profiles and saved research use cards on narrow screens. Long game charts scroll sideways so their labels stay readable. **Settings & connections → Text size** saves Comfortable/Large for this browser.
+
+## Keep game data current
+
+The top status bar offers **Pause updates / Resume updates** and **Check now**. While the relevant page is visible, schedules/posted game lists check every minute and team scores every five minutes. This control does not fetch sportsbook prices or run the Generator. Player history updates when selected/refreshed or used in a requested scan; optional provider charges still apply. A fetch time and the latest completed-game date describe different things—check both.
+
+## Read the new projections table
+
+After generating a report, scan controls fold away and the projection table opens. **Evidence rank** favors qualifying lines supported by the weaker 20/40-game lower-bound return after supplied fees. **Chance** stays experimental; L5/L10/L20/H2H cells describe actual past games. Use **+** or **Inspect** for reasons and replay checks. A small sample, changed recent form or unsuitable price can leave a line unranked. Use **Change game / sources** for another scan.
+
+The update applies the charcoal/violet design once. Settings retains all palettes and offers **Restore previous colors**. Subsequent custom choices survive reloads.

@@ -76,3 +76,8 @@ test('failed sources do not invent results when neither provider returns logs',a
 test('season windows use actual season calendars',()=>{
  assert.deepEqual(seasons('NBA',NOW),[2026,2025]);assert.deepEqual(seasons('NHL',NOW),[2026,2025]);assert.deepEqual(seasons('NFL',NOW),[2026,2025]);
 });
+test('NFL release requests coalesce and an explicit refresh bypasses the shared bundle cache',async()=>{
+ resetAutoLogCache();let calls=0,yards=250;
+ const fetchImpl=async url=>{calls++;await new Promise(r=>setImmediate(r));return new Response(String(url).includes('player_stats')?`season,week,season_type,player_display_name,recent_team,opponent_team,passing_yards\n2026,7,REG,Sam Example,CHI,MIN,${yards}\n`:'season,week,away_team,home_team,gameday,game_id\n2026,7,MIN,CHI,2026-10-18,2026_07_MIN_CHI\n');};
+ try{const input={sport:'NFL',name:'Sam Example',team:'CHI',now:NOW,fetchImpl};const results=await Promise.all(['1','2'].map(id=>getAutoPlayerLogs({...input,id})));assert.equal(calls,2);assert.equal(results[0].rows[0].value,250);yards=300;const fresh=await getAutoPlayerLogs({...input,id:'1',refresh:true});assert.equal(calls,4);assert.equal(fresh.rows[0].value,300);assert.ok(Number.isFinite(Date.parse(fresh.retrievedAt)));}finally{resetAutoLogCache();}
+});

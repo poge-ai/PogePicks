@@ -1,8 +1,12 @@
-# PogePicks v1.12.2 — Filtered lines & weekly games
+# PogePicks v1.13.0 — Live research desk
 
-A local sports research dashboard for NBA, NFL, MLB and NHL. **All assessed lines** now has filters for American odds, experimental probability ranges, player teams, search and evidence status, plus payout/probability sorting. Filters use the loaded report, without extra provider requests. No npm dependencies or frontend build are required.
+A local sports research dashboard for NBA, NFL, MLB and NHL. This release connects the main Team analyzer to **verified completed scores**, adds visible game-update controls, strengthens the NBA Generator’s evidence ranking and introduces a charcoal/violet projection table inspired by the supplied design reference. No npm dependencies or frontend build are required.
 
-Line shopping and the NBA Generator show the **next seven days grouped by playing day** in your device’s time zone. Choose a day or view the whole week. Verified games without a price-feed event are labeled **prices not posted** and cannot be scanned yet. The independent schedule displays the full week, including days with no verified games. Six new proposed ideas appear in the [roadmap](ROADMAP.md) and in the app.
+**Game updates:** while the relevant workspace is visible, schedules and posted game lists check each minute; team scores check every five minutes. Pause/resume or select **Check now** in the top status bar. Near-date source windows cache for one minute and more distant schedule dates for five; completed history caches for five minutes and rosters for 30. Actual game dates and original source times remain visible. The game-update control never requests sportsbook prices or starts a scan. Player history updates on demand and through requested scans; optional player-data charges can apply.
+
+**Better research ranking:** model v2 retains its 40-game experimental estimate, then checks 20/40-game agreement, recent chronological replay versus an expanding-history baseline, supplied fees and the weaker window’s lower-bound return. A strong average can now be rejected when recent evidence deteriorates. Evidence ranks explain the comparison; this does not confirm winners or establish calibrated future probabilities. See [NBA_GENERATOR.md](docs/NBA_GENERATOR.md) for exact rules.
+
+**New research desk:** compact filters, selected-site price chips, sample-aware L5/L10/L20/H2H cells, Over/Under filtering and expandable evidence. Phones use cards and existing bottom navigation. The charcoal design applies once for this update; **Settings & connections → Restore previous colors** recovers the earlier palette, and future custom choices persist.
 
 Choose **Polymarket**, **Polymarket US**, another named site, or **Choose several sites** in Price sources. The choice saves in this browser and stays in sync between the two screens. Quotes still come through **The Odds API**; this is not a direct exchange connection. Market coverage depends on your feed and the selected site. An empty player-prop result does not fall back to another site. Try team moneylines or game totals in Line shopping, then request prices explicitly.
 
@@ -29,14 +33,14 @@ Open **Research tools** in the sidebar or mobile menu:
 
 Research Tools data saves privately across release folders. Export/preview/restore backups exclude API keys and browser-local board/combo data. Restoring pauses monitoring and retains current request usage. Paper orders are simulations; no real bets are placed. See [the Research Tools guide](docs/RESEARCH_TOOLS.md) for workflows, storage limits and release-by-release changes.
 
-The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.12.2 and v1.12.1.
+The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.13.0 and v1.12.2.
 
 ## Open this version on Windows
 
 1. Close the previous PogePicks server terminal.
 2. Download this branch using GitHub’s **Code → Download ZIP**, then extract the ZIP to a new folder.
 3. Double-click **start-windows.bat**. Install [Node.js LTS](https://nodejs.org/) first if prompted.
-4. Confirm **v1.12.2** in the dashboard. Leave the terminal open while using the app.
+4. Confirm **v1.13.0** in the dashboard. Leave the terminal open while using the app.
 
 On Mac/Linux run `sh start-mac-linux.sh`, or run `npm start` from the project folder and open `http://127.0.0.1:3000`. Node 18+ is required; current LTS is recommended. If an old dashboard appears, close its server and press Ctrl+Shift+R in the new tab.
 
