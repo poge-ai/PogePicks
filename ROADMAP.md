@@ -1,4 +1,11 @@
-# PogePicks roadmap — NBA research generator v1.12.0
+# PogePicks roadmap — Named sources & mobile research v1.12.1
+
+## Completed in v1.12.1
+
+- Shared individual-site selection in Line shopping and the NBA Generator, including separate Polymarket and Polymarket US sources. Browser preferences migrate without silently widening an empty custom selection.
+- Explicit source/profile conflicts before a price lookup, filtered exact-site results and source coverage details. Missing player props offer an explicit team-moneyline workflow.
+- Getting started workflows, named-site profile checkboxes, accessible phone navigation and small-screen research cards. Changing settings while a Generator reply is pending invalidates the old report.
+- Direct exchange integrations, independently collected odds and verified live market coverage remain future work; selected-site quotes use the existing Odds API connection.
 
 ## Completed in v1.12.0
 

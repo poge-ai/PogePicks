@@ -160,6 +160,10 @@ test('current release server serves valid ES modules, team history and safe in-a
     }
     assert.equal((await fetch(base+'/api/odds-history?sport=bad&eventId=exampleevent123456&market=h2h')).status,400);
     assert.ok(!JSON.stringify(before).includes('test_1234567890123456'));
+    for(const site of ['polymarket','polymarket_us']){
+      const response=await fetch(base+`/api/event-odds?sport=basketball_nba&eventId=exampleevent123456&market=h2h&books=custom:${site}`);assert.equal(response.status,200);const named=await response.json();assert.deepEqual([...new Set(named.outcomes.map(q=>q.bookmakerKey))],[site]);
+      const props=await fetch(base+`/api/event-odds?sport=basketball_nba&eventId=exampleevent123456&market=player_points&books=custom:${site}`).then(r=>r.json());assert.equal(props.outcomes.length,0);
+    }
     const custom=await fetch(base+'/api/event-odds?sport=basketball_nba&eventId=exampleevent123456&market=h2h&books=custom:draftkings').then(r=>r.json());
     assert.equal(custom.outcomes.length,0,'unexpected books are not included in a custom selection');assert.ok(custom.rejected>0);
     assert.equal((await setup({action:'clear'})).status,200);

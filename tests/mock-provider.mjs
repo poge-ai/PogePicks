@@ -96,6 +96,12 @@ globalThis.fetch=async(url,options={})=>{
   }else if(market==='spreads')books=[book('book1','Example Book',[{name:home,point:-3.5,price:-110},{name:away,point:3.5,price:-110}]),book('book2','Second Book',[{name:home,point:-4.5,price:-110},{name:away,point:4.5,price:-110}])];
   else if(market==='player_points'&&oddsMatch[1]==='basketball_nba')books=['book1','book2'].map((key,i)=>book(key,i?'Second Book':'Example Book',['Example Athlete','Second Athlete'].flatMap(name=>[{name:'Over',description:name,point:24.5,price:i?-105:-110},{name:'Under',description:name,point:24.5,price:-110}])));
   else books=[book('book1','Example Book',[{name:'Over',description:'Example Player',point:12.5,price:-115},{name:'Under',description:'Example Player',point:12.5,price:-105}])];
+  // Distinct exchange fixtures intentionally omit player props. Include unrelated books
+  // to verify exact named-source filtering even when an upstream response is broad.
+  if(['h2h','totals'].includes(market))for(const key of (target.searchParams.get('bookmakers')||'').split(',')){
+   if(!['polymarket','polymarket_us'].includes(key))continue;
+   books.push(book(key,key==='polymarket'?'Polymarket':'Polymarket US',market==='h2h'?[{name:home,price:-119},{name:away,price:109}]:[{name:'Over',point:224.5,price:-108},{name:'Under',point:224.5,price:-112}]));
+  }
   return Response.json({id:oddsMatch[2],sport_key:oddsMatch[1],home_team:home,away_team:away,commence_time:gameStart(),bookmakers:books},{headers:h});
  }
  return new Response('{}',{status:404});

@@ -5,11 +5,11 @@ const clock=Date.parse('2026-10-29T18:00:00Z'),stamp=new Date(clock).toISOString
 const records=Array.from({length:80},(_,i)=>({id:'espn:game:'+i,date:new Date(clock-(80-i)*86400000).toISOString().slice(0,10),stats:{points:i%5?31:20},opponentId:'nba:BOS',home:true,minutes:30}));
 const event={id:'fixtureevent12345',homeTeam:'Chicago Bulls',awayTeam:'Boston Celtics',startsAt:new Date(clock+86400000).toISOString()};
 function fixture(options={}){
- let oddsCalls=0,playerCalls=0;
- const nbaApi={schedule:async()=>({data:{events:[event]}}),roster:async code=>({data:{players:[{nbaApiId:code==='CHI'?'espn:1':'espn:2',name:code==='CHI'?'Home Guard':'Away Guard'}]},meta:{}}),playerGames:async()=>{playerCalls++;return {data:{gameRecords:records},meta:{source:'ESPN fixture',fetchedAt:stamp,...options.meta}};},...options.nbaApi};
+ let oddsCalls=0,playerCalls=0,rosterCalls=0;const priceRequests=[];
+ const nbaApi={schedule:async()=>({data:{events:[event]}}),roster:async code=>{rosterCalls++;return {data:{players:[{nbaApiId:code==='CHI'?'espn:1':'espn:2',name:code==='CHI'?'Home Guard':'Away Guard'}]},meta:{}};},playerGames:async()=>{playerCalls++;return {data:{gameRecords:records},meta:{source:'ESPN fixture',fetchedAt:stamp,...options.meta}};},...options.nbaApi};
  const outcomes=options.outcomes||['book1','book2'].flatMap((book,i)=>['over','under'].map(side=>({sport:'NBA',eventId:event.id,market:'player_points',participant:'Home Guard',side,point:25.5,price:side==='over'?(i?-110:-105):-110,bookmakerKey:book,bookmaker:book,settlement:'player_points:provider-default',pairKey:'points:25.5',expectedCount:2,updatedAt:options.quoteTime??stamp})));
- const service=createGeneratorService({nbaApi,getPrices:async()=>{oddsCalls++;return {event,outcomes};},hasOddsKey:()=>options.key!==false,getSettings:async()=>options.settings||{profiles:[],rules:[],preferences:{}},now:()=>clock});
- return {service,get oddsCalls(){return oddsCalls;},get playerCalls(){return playerCalls;}};
+ const service=createGeneratorService({nbaApi,getPrices:async input=>{oddsCalls++;priceRequests.push(input);return {event,outcomes};},hasOddsKey:()=>options.key!==false,getSettings:async()=>options.settings||{profiles:[],rules:[],preferences:{}},now:()=>clock});
+ return {service,get oddsCalls(){return oddsCalls;},get playerCalls(){return playerCalls;},get rosterCalls(){return rosterCalls;},priceRequests};
 }
 const request={mode:'live',eventId:event.id,market:'player_points',fallbackCommission:0};
 test('generator compares net payouts, produces experimental candidates and keeps one play per player',async()=>{
@@ -51,4 +51,22 @@ test('a broad price response cannot exceed the eight-player and eighty-contract 
 test('private settings failures are diagnosed without exposing the stored file or contacting providers',async()=>{
  let calls=0;const service=createGeneratorService({nbaApi:{},getPrices:async()=>{calls++;},getSettings:async()=>{throw Error('private-file-details');}});
  await assert.rejects(service.scan(request),error=>error.code==='GENERATOR_SETTINGS_UNAVAILABLE'&&!error.message.includes('private-file-details'));assert.equal(calls,0);
+});
+
+const sourceQuotes=keys=>keys.flatMap(book=>['over','under'].map(side=>({sport:'NBA',eventId:event.id,market:'player_points',participant:'Home Guard',side,point:25.5,price:-110,bookmakerKey:book,bookmaker:book,settlement:'player_points:provider-default',pairKey:'points:25.5',expectedCount:2,updatedAt:stamp})));
+test('a named site is requested exactly and unexpected upstream sites cannot enter the scan',async()=>{
+ const f=fixture({outcomes:sourceQuotes(['polymarket','polymarket_us','draftkings'])}),report=await f.service.scan({...request,books:'polymarket'});
+ assert.equal(f.priceRequests[0].books,'custom:polymarket');assert.deepEqual(report.sourceDetails.returned,[{key:'polymarket',label:'Polymarket'}]);assert.ok(report.candidates.length);assert.ok(report.candidates.every(c=>c.offers.every(o=>o.quote.bookmakerKey==='polymarket')));
+});
+test('an unavailable selected site never substitutes unrelated quotes or loads player histories',async()=>{
+ const f=fixture(),report=await f.service.scan({...request,books:'custom:polymarket_us'});
+ assert.equal(report.candidates.length,0);assert.equal(f.rosterCalls,0);assert.equal(f.playerCalls,0);assert.deepEqual(report.sourceDetails.missing,['Polymarket US']);assert.match(report.warnings.join(' '),/No other source was substituted/);
+});
+test('a conflicting named site fails before any billed price lookup',async()=>{
+ const f=fixture({settings:{profiles:[{id:'p',name:'Sportsbooks only',books:['draftkings'],fees:{}}],activeProfileId:'p',rules:[],preferences:{}}});
+ await assert.rejects(f.service.scan({...request,books:'custom:polymarket'}),e=>e.status===409&&e.code==='SOURCE_PROFILE_CONFLICT');assert.equal(f.oddsCalls,0);
+});
+test('partially available sites restrict the provider query and explain the active profile scope',async()=>{
+ const f=fixture({outcomes:sourceQuotes(['polymarket','polymarket_us']),settings:{profiles:[{id:'p',name:'My sites',books:['polymarket_us'],fees:{polymarket_us:0}}],activeProfileId:'p',rules:[],preferences:{}}}),report=await f.service.scan({...request,books:'custom:polymarket,polymarket_us'});
+ assert.equal(f.priceRequests[0].books,'custom:polymarket_us');assert.equal(report.sourceDetails.requested,'Polymarket, Polymarket US');assert.equal(report.sourceDetails.effective,'Polymarket US');assert.match(report.warnings.join(' '),/limits the request/);assert.ok(report.candidates.every(c=>c.quote.bookmakerKey==='polymarket_us'));
 });

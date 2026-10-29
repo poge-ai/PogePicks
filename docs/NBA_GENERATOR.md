@@ -1,11 +1,11 @@
-# NBA Pick Generator · v1.12.0
+# NBA Pick Generator · v1.12.1
 
 This workspace researches individual NBA points, rebounds, assists and threes lines. It compares exact offered thresholds and prices with verified roster history, displays an experimental statistical estimate and can return an empty shortlist. It always reports `calibrated: false`. It is not an independently validated forecast model or profitable betting strategy.
 
 ## Use the workspace
 
 1. Open **NBA Pick Generator** in the sidebar/mobile menu.
-2. In **Scan NBA market**, select **Load verified NBA games** using your existing Odds API connection. Choose one upcoming matchup and market.
+2. In **Scan NBA market**, select **Load verified NBA games** using your existing Odds API connection. Choose one upcoming matchup. In step 2, choose a market and an individual Price source, such as Polymarket or Polymarket US, or choose several sites. This choice syncs with Line shopping and saves in this browser.
 3. Supply fee assumptions. Saved Book profile fees take priority; the optional fallback applies only to books without a saved fee. Blank means unknown. Entering `0` explicitly creates a zero-fee scenario; the app does not certify actual exchange billing or account fees.
 4. Select **Find NBA research candidates**. The request loads one market's prices and history for at most eight exactly matched roster players. Up to ten exact contracts per player / 80 total are assessed. Requests can consume provider credits; configured optional stats providers have separate billing/request limits.
 5. Inspect each result's historical L5/L10/L20 counts, experimental rate, model-rate interval, break-even requirement, source timestamps, testing and offered book prices. The shortlist contains at most one selection per player for that event.
@@ -14,6 +14,14 @@ This workspace researches individual NBA points, rebounds, assists and threes li
 **Manual line research** uses a current roster athlete and actual completed-game history with your supplied line, side, American odds, fee and optional opponent. It assumes full-game statistics including overtime. No sportsbook price or scheduled event is verified in this mode, and it does not contact the odds provider. Public history needs no additional key; an optional configured player-data provider can still incur its own requests. Manual scenarios remain explicitly labeled and do not establish an executable offer.
 
 No scan starts automatically. Identical simultaneous requests share one scan; matching recent results can be reused for up to 60 seconds. The price-request count is an upper bound because the server can also reuse its existing price cache. At most one distinct scan runs at a time. A rerun is required after prices expire, an event starts, or inputs change. The browser ages results without fetching more odds.
+
+## Named price sources and coverage
+
+All selected-site prices use the existing **The Odds API** feed. There is no direct Polymarket account connection. Polymarket and Polymarket US remain separate provider IDs (`polymarket` and `polymarket_us`). The API accepts `books: "custom:polymarket"` or a comma-separated list of up to ten supported IDs. Source changes do not fetch prices or start scans.
+
+The active Book profile can restrict available sites. A fully excluded explicit selection returns `409 SOURCE_PROFILE_CONFLICT` before a price lookup. Partial overlap restricts the upstream request to the intersection and explains the effective selection. Unexpected upstream sites are excluded. Each report includes `sourceDetails` with requested/effective sites, returned IDs and missing named sources.
+
+If the selected site returns no eligible player lines, the scan does not fetch player rosters or histories. It explains the gap and offers **Try team moneylines in Line shopping**. This action selects the moneyline market without fetching paid prices. Select **Get current odds** when ready. Changing a source, profile, fees or settlement settings clears old results; a pending response from earlier settings is discarded.
 
 ## What the model estimates
 
@@ -89,4 +97,4 @@ Manual requests use `mode: "manual"`, `team`, an actual roster `playerId`, one s
 
 Automated checks cover beta calculations, push/fee math, chronology, evidence replay, small samples, stale history/quotes, sparse coverage, identity matching, resource bounds, strict terms, origin guards, exports, text preference persistence, chart navigation and phone layouts. Provider-shaped fixtures exercise positive and abstention paths; they do not certify live NBA accuracy, provider availability, probability calibration or profitability. Those require real, time-stamped out-of-sample evaluation across players and seasons.
 
-Release verification: 211 automated tests passed, and the browser suite passed at 320/390/768/1440 pixels. The live ESPN probe in this cloud was denied by its outbound network policy. Source access and real-world model calibration remain unverified here.
+Release verification is recorded in CHANGELOG.md. Fixture-backed checks cover named-source filtering, profile conflicts, unavailable player props and guided/mobile workflows. The cloud outbound policy prevents live provider verification here; source coverage and real-world model calibration remain unverified.

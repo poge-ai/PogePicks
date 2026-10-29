@@ -4,7 +4,8 @@ import {TEAMS, TEAM_COUNTS, teamFor} from './teams.mjs';
 import {VERSION, RELEASES, recentReleases} from './release.mjs';
 import {initAppearance} from './theme.mjs';
 import {quoteAge,quoteSummary} from './freshness.mjs';
-import {BOOKMAKERS, resolveBookSelection} from './bookmakers.mjs';
+import {BOOKMAKERS, resolveBookSelection,sourceForProfile} from './bookmakers.mjs';
+import {initSourcePicker} from './source-picker.mjs';
 import {SETTINGS_KEY, safePreferences, rowsToCSV, sampleLabel, summaryText} from './qol.mjs';
 import {researchEstimate,rollingBacktest,parseWatchlist,addWatchItem,WATCHLIST_KEY,opponentScenario} from './research.mjs';
 import {filterBestOdds,usPrice,percentagePoints} from './comparison.mjs';
@@ -24,19 +25,14 @@ import {initReading} from './reading-view.mjs';
 import {initGenerator} from './generator-view.mjs';
 import {COMBO_MARKETS} from './combo.mjs';
 
-const BOOK_PREF_KEY='statedge_bookmakers_v167';
 const LINE_STEP_KEY='pogepicks_line_step_v179';
 let lineIncrement=.5;
 try{const value=Number(localStorage.getItem(LINE_STEP_KEY));if([.5,1,5].includes(value))lineIncrement=value;}catch{}
 
-let savedBooks=null;
-try{savedBooks=JSON.parse(localStorage.getItem(BOOK_PREF_KEY)||'null');}catch{}
-let activeBookPreset=['us','us_ex','all_us','custom'].includes(savedBooks?.preset)?savedBooks.preset:'us';
-let activeBookKeys=Array.isArray(savedBooks?.keys)?[...new Set(savedBooks.keys.filter(k=>BOOKMAKERS.some(b=>b.key===k)))].slice(0,10):['draftkings','fanduel','betmgm'];
+let sourcePicker=null;
 let latestOdds=null;
 let allComparisons=[];
-function saveBookPrefs(){try{localStorage.setItem(BOOK_PREF_KEY,JSON.stringify({preset:activeBookPreset,keys:activeBookKeys}));}catch{}}
-function selectedBooks(){return activeBookPreset==='custom'?'custom:'+activeBookKeys.join(','):activeBookPreset;}
+function selectedBooks(){return sourcePicker?.raw||'us';}
 function clearOddsView(){historyView.clear();$('market-mapping').hidden=true;latestOdds=null;allComparisons=[];workbench.marketChanged();document.getElementById('odds-tools').hidden=true;document.getElementById('odds-results').replaceChildren();document.getElementById('odds-footer').hidden=true;document.getElementById('best-odds').hidden=true;document.getElementById('best-odds-body').replaceChildren();$('price-cards').replaceChildren();}
 const $ = id => document.getElementById(id);
 const storeKey = 'statedge_demo_import_v1';
@@ -478,19 +474,19 @@ async function fetchOdds(refresh=false) {
   if(oddsLoading)return;
   const eventId=$('event-select').value,market=$('market-select').value;
   if(!eventId){apiMessage('Choose a matchup','Select an upcoming game first.',true);return;}
-  const requestedSport=state.sport,requestedBooks=selectedBooks();
+  const requestedSport=state.sport,requestedBooks=selectedBooks(),requestedSettings=researchSettingsSignature;
   oddsLoading=true;$('fetch-odds').disabled=true;text('fetch-odds','Loading...');
   clearOddsView();
   try {
     let selection;
-    try{selection=resolveBookSelection(requestedBooks);}
+    try{const profile=workbench.state.profiles.find(p=>p.id===workbench.state.activeProfileId);selection=sourceForProfile(requestedBooks,profile).effective;}
     catch(error){apiMessage('Choose a sportsbook',error.message,true);return;}
     const query = new URLSearchParams({sport:SPORT_KEYS[state.sport],eventId,market,books:selection.id});
     if(refresh===true)query.set('refresh','1');
     const response=await request(`/api/event-odds?${query}`);
-    if(state.sport!==requestedSport||$('event-select').value!==eventId||$('market-select').value!==market||selectedBooks()!==requestedBooks)return;
+    if(state.sport!==requestedSport||$('event-select').value!==eventId||$('market-select').value!==market||selectedBooks()!==requestedBooks||researchSettingsSignature!==requestedSettings)return;
     const outcomes=response.outcomes||[];
-    if(!outcomes.length){clearOddsView();apiMessage('No lines from the selected sportsbooks',`The provider returned no ${marketLabel(state.sport,market)} prices for ${response.selection||'this selection'} at this event. Try other sportsbooks or a different market. Some exchanges do not offer player props.`);return;}
+    if(!outcomes.length){clearOddsView();apiMessage('No lines from the selected sportsbooks',`The provider returned no ${marketLabel(state.sport,market)} prices for ${response.selection||'this selection'} at this event. Try another site or market. Exchange player props may be unavailable. No other site was substituted.`);if(market!=='h2h'){const next=node('a','generator-next-step','Choose team moneylines →');next.href='#odds';next.dataset.helpAction='moneylines';$('api-message').lastElementChild.append(next);}return;}
     $('api-message').style.display='none';
     latestOdds={outcomes,market,sport:requestedSport,eventId,books:selection.id,event:response.event,rejected:response.rejected,eventLabel:$('event-select').selectedOptions[0]?.textContent||''};$('odds-tools').hidden=false;$('best-odds').hidden=false;
     renderOddsView();workbench.marketChanged();
@@ -621,33 +617,9 @@ function onSportChange(sport) {
   else apiMessage('Connect real sportsbook lines','Save your API key in the connection form to load upcoming games and bookmaker prices.');
 }
 function initBookmakerFilter(){
- const container=$('bookmaker-options');container.replaceChildren();
- for(const book of BOOKMAKERS){
-  const label=node('label','bookmaker-option');
-  const input=document.createElement('input');input.type='checkbox';input.value=book.key;input.checked=activeBookKeys.includes(book.key);
-  input.addEventListener('change',()=>{
-   const selected=[...container.querySelectorAll('input:checked')].map(i=>i.value);
-   if(selected.length>10){input.checked=false;text('bookmaker-note','Choose up to 10 sportsbooks at a time to limit API usage.');return;}
-   activeBookKeys=selected;saveBookPrefs();clearOddsView();updateBookmakerNote();
-  });
-  label.append(input,node('span','',book.label),node('small','',book.group));container.append(label);
- }
- function sync(){container.querySelectorAll('input').forEach(i=>i.checked=activeBookKeys.includes(i.value));saveBookPrefs();clearOddsView();updateBookmakerNote();}
- $('bookmaker-popular').addEventListener('click',()=>{activeBookKeys=['draftkings','fanduel','betmgm'];activeBookPreset='custom';$('bookmaker-preset').value='custom';sync();});
- $('bookmaker-polymarket').addEventListener('click',()=>{activeBookKeys=['polymarket'];activeBookPreset='custom';$('bookmaker-preset').value='custom';sync();});
- $('bookmaker-preset').value=activeBookPreset;
- $('bookmaker-preset').addEventListener('change',e=>{activeBookPreset=e.target.value;saveBookPrefs();clearOddsView();updateBookmakerNote();});
- updateBookmakerNote();
-}
-function updateBookmakerNote(){
- text('bookmaker-summary',`Sportsbooks & exchanges · ${{us:'US sportsbooks',us_ex:'US exchanges',all_us:'All US sources',custom:activeBookKeys.length+' selected books'}[activeBookPreset]}`);
- $('bookmaker-custom').hidden=activeBookPreset!=='custom';
- let explanation='';
- if(activeBookPreset==='us')explanation='Regular US sportsbooks. Keeps the original v1.6.6 API request cost.';
- if(activeBookPreset==='us_ex')explanation='US exchanges including Polymarket, Polymarket US, Kalshi and Novig. Player props may not be offered.';
- if(activeBookPreset==='all_us')explanation='US, US2 and US exchanges together. This may cost roughly 3× as many API credits per market.';
- if(activeBookPreset==='custom')explanation=activeBookKeys.length?`${activeBookKeys.length} selected · ${activeBookKeys.map(k=>BOOKMAKERS.find(b=>b.key===k)?.label||k).join(', ')}. Click “Get current odds” to request these providers only.`:'Select at least one provider before requesting odds.';
- text('bookmaker-note',explanation+' Changing filters never spends credits until you request odds.');
+ sourcePicker=initSourcePicker({select:$('bookmaker-preset'),custom:$('bookmaker-custom'),choices:$('bookmaker-options'),note:$('bookmaker-note'),summary:$('bookmaker-summary'),onChange:()=>{clearOddsView();apiMessage('Price source selected','Choose a matchup and market, then select Get current odds to request your chosen sites.');}});
+ $('bookmaker-polymarket').addEventListener('click',()=>sourcePicker.set({preset:'custom:polymarket',keys:['polymarket']}));
+ $('bookmaker-popular').addEventListener('click',()=>sourcePicker.set({preset:'custom',keys:['draftkings','fanduel','betmgm']}));
 }
 function configureEvents() {
   $('sport-tabs').addEventListener('click',e=>{const button=e.target.closest('button[data-sport]');if(button)onSportChange(button.dataset.sport);});
@@ -837,8 +809,9 @@ $('realtime-key-clear')?.addEventListener('click',async()=>{
  catch(error){text('realtime-key-status',`Could not remove key: ${error.message}`);}
 });
 void refreshRealtimeKeyStatus();
-const workbench=initWorkbench({getMarket:()=>latestOdds,navigate:target=>workspaces.go(target),onChange:()=>{if(latestOdds)renderOddsView();},onMarketResponse:response=>{if(latestOdds&&response.event.id===latestOdds.eventId&&response.market===latestOdds.market&&response.selectionId===latestOdds.books&&response.outcomes.every(q=>q.sport===latestOdds.sport)){latestOdds.outcomes=response.outcomes;renderOddsView();}},onApplyProfile:profile=>{
- const known=profile.books.filter(key=>BOOKMAKERS.some(book=>book.key===key));activeBookPreset=known.length&&known.length<=10&&known.length===profile.books.length?'custom':profile.region;activeBookKeys=known.slice(0,10);$('bookmaker-preset').value=activeBookPreset;for(const input of $('bookmaker-options').querySelectorAll('input'))input.checked=activeBookKeys.includes(input.value);saveBookPrefs();clearOddsView();updateBookmakerNote();workspaces.go('odds');apiMessage('Profile request controls ready','Review the selected books/regions, then Get current odds. The active profile also filters returned quotes; changing controls makes no provider request.');
+let researchSettingsSignature='';
+const workbench=initWorkbench({getMarket:()=>latestOdds,navigate:target=>workspaces.go(target),onChange:()=>{if(latestOdds)renderOddsView();const state=workbench.state,profile=state.profiles.find(p=>p.id===state.activeProfileId)||null,signature=JSON.stringify([profile,state.rules,state.preferences?.strictRules,state.preferences?.ruleReviewDays]);if(signature!==researchSettingsSignature){researchSettingsSignature=signature;document.dispatchEvent(new CustomEvent('pogepicks:researchsettingschange',{detail:{profile}}));}},onMarketResponse:response=>{if(latestOdds&&response.event.id===latestOdds.eventId&&response.market===latestOdds.market&&response.selectionId===latestOdds.books&&response.outcomes.every(q=>q.sport===latestOdds.sport)){latestOdds.outcomes=response.outcomes;renderOddsView();}},onApplyProfile:profile=>{
+ const known=profile.books.filter(key=>BOOKMAKERS.some(book=>book.key===key));sourcePicker.set({preset:known.length&&known.length<=10&&known.length===profile.books.length?(known.length===1?'custom:'+known[0]:'custom'):profile.region,keys:known.slice(0,10)});clearOddsView();workspaces.go('odds');apiMessage('Profile applied','Review your price sources, choose a game and market, then Get current odds. No price request has been made yet.');
 }});
 const studio=initResearchStudio({getContext:()=>({sport:state.sport,entity:state.entity,stat:state.stat,statLabel:statName(state.stat),target:state.target,direction:state.direction,split:state.dataMode==='live'?state.split:'all',opponent:state.opponent,isDemo:state.isDemo,rows:matchingRows(),source:state.dataMode==='live'?(state.liveMeta?.source||'Verified game logs'):'Imported CSV'}),navigate:target=>workspaces.go(target)});
 const historyView=initMarketHistory();
