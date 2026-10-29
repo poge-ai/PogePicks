@@ -59,6 +59,7 @@ try{
  await click('release-dismiss');await go('analyzer');
  await evaluate(`document.querySelector('[data-mode="player"]').click()`);await until(`!document.getElementById('pin-research').disabled`);
  assert.match(await text('live-logs-status'),/PogePicks NBA API/);
+ await evaluate(`document.querySelector('#performance-chart [data-chart-index="0"]').focus();document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))`);assert.equal(await evaluate(`document.activeElement.dataset.chartIndex`),'1');assert.ok(await evaluate(`document.querySelector('#performance-chart + .chart-detail').textContent.includes(' at over ')`));
  await set('target-input','31.5');await set('line-step','5','change');await click('refresh-roster');await until(`!document.getElementById('refresh-roster').disabled`);
  assert.equal(await evaluate(`document.getElementById('target-input').value`),'31.5','roster refresh must preserve custom line');
  assert.equal(await evaluate(`document.getElementById('target-input').step`),'5','roster refresh must preserve line increment');
@@ -177,6 +178,7 @@ try{
  await evaluate(`document.getElementById('nba-api-resource-list').closest('details').open=true`);await screenshot('nba-api-desktop');
  for(const width of [768,390,320]){await device(width,1000);const size=await evaluate(`({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})`);assert.ok(size.scroll<=size.viewport+1,`NBA API settings ${width}: ${JSON.stringify(size)}`);}
  await screenshot('nba-api-mobile');
+ await set('reading-size','large','change');assert.equal(await evaluate(`getComputedStyle(document.body).fontSize`),'18px');await call('Page.reload');await until(`document.documentElement.dataset.reading==='large'`);await until(`document.body.dataset.activeWorkspace==='settings'`);const largeSize=await evaluate(`({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})`);assert.ok(largeSize.scroll<=largeSize.viewport+1,`large reading layout: ${JSON.stringify(largeSize)}`);await set('reading-size','comfortable','change');
  assert.deepEqual(errors,[]);console.log('PASS: research/combo workflows, all six Research Tools, lost-response retries, backups, NBA API integration/status/history/export, and 320/390/768/1440px layouts.');
  console.log('Browser screenshots:',shots);
  }catch(error){

@@ -1,0 +1,36 @@
+:root { font-size: 16px; --chart-hit: #58d7ad; --chart-miss: #828da4; --chart-push: #f2c779; }
+:root[data-reading="large"] { font-size: 18px; }
+body { font-size: 1rem; line-height: 1.7; }
+.action-btn,.subtle-btn,.segmented button { max-width: 100%; white-space: normal; overflow-wrap: break-word; }
+.workspace-heading p,.section-head p,.overview-intro,.overview-card p,.overview-note p,.research-toolbar p,.nba-api-panel p { font-size: .94rem; }
+.helper-text,.summary-inline,.panel-top p,.research-disclaimer { font-size: .875rem !important; line-height: 1.8 !important; }
+.side-nav a,.nav-release,.mobile-nav a,.mobile-nav button { font-size: .9rem; }
+.action-btn,.subtle-btn,.segmented button,.tools-tabs button,.builder-panel label,.filter-label,.team-history-controls label,.tools-form-grid label,.tools-budget > label,.studio-filters label { font-size: .85rem; }
+.metric-name,.metric-sub,.roster-line span,.source-center p,.chart-legend,.sample-warning,.history-tiles span,.history-tiles small { font-size: .8rem; }
+.data-table td,.best-table td,.board-table td,.tools-table td { font-size: .875rem; line-height: 1.75; }
+.data-table th,.best-table th,.board-table th,.tools-table th { font-size: .75rem; letter-spacing: .3px; }
+.board-table h3,.board-card-head h3,.combo-leg h3 { font-size: 1rem; }
+.board-source summary,.board-source p,.board-sample,.snapshot-source,.price-shopping-meta,.selection-chip,.tools-check { font-size: .8rem !important; }
+.data-table,.best-table,.board-table,.tools-table { font-variant-numeric: tabular-nums; }
+.chart-wrap { height: auto; min-height: 340px; overflow-x: auto; padding-block: 6px; }
+.chart-wrap > svg { max-width: none; display: block; }
+.chart-panel .panel-top { flex-wrap: wrap; gap: 12px; }
+.chart-panel .panel-top > div { min-width: 0; }
+.chart-legend { white-space: normal; max-width: 100%; }
+.odds-prices small,.odds-prices p,.odds-footer,.price-table-details > summary,.shopping-details .helper-text { font-size: .8rem; }
+#history-chart,#import-history-chart { max-height: none; display: block; max-width: 100%; }
+.chart-detail { color: var(--text); font-size: .875rem; line-height: 1.7; padding: 10px 12px; margin-top: 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--side); overflow-wrap: anywhere; }
+[data-chart-index] { cursor: pointer; outline: none; }
+[data-chart-index]:focus,[data-chart-index].chart-selected { stroke: var(--text); stroke-width: 2; }
+.chart-legend .legend-dot { background: var(--chart-hit); }
+.chart-legend .legend-muted { background: var(--chart-miss); }
+.reading-setting { margin-block: 20px; display: grid; gap: 8px; max-width: 420px; color: var(--muted); font-size: .9rem; }
+.reading-setting select { background: var(--side); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font: inherit; }
+@media(max-width:600px) {
+ .metric-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+ .metric-card:last-child { grid-column: 1/-1; }.metric-name { min-height: 0; font-size: .75rem; }.metric-sub { font-size: .8rem; }
+ .tools-workspace input:not([type=checkbox]),.tools-workspace select,.tools-workspace textarea,.builder-panel input,.builder-panel select,.odds-toolbar select,.studio-filters input,.studio-filters select,.team-history-controls input { font-size: 1rem; }
+ .workspace-heading h1 { font-size: 1.8rem; }.section-head h2 { font-size: 1.4rem; }
+ .chart-wrap { min-height: 340px; }.chart-panel { min-width: 0; }
+ .status-pill,.breadcrumb { font-size: .75rem; }
+}
