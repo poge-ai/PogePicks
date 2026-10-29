@@ -1,4 +1,19 @@
-# PogePicks roadmap — Named sources & mobile research v1.12.1
+# PogePicks roadmap — Filtered lines & weekly games v1.12.2
+
+## Completed in v1.12.2
+
+- Local filters and sorting for All assessed lines: American odds, experimental probability ranges, player team, search and evidence status. The table adds team/opponent and explicit probability coverage; expired quotes leave candidate-only views.
+- Seven-day verified schedules and game choices grouped by the device’s playing day, including unpriced fixtures. Day selectors preserve a valid matchup on refresh and do not fetch prices. Removed the 32-game display cutoff.
+- Fixed stale game-list failures overwriting newer league selections, guarded missing event envelopes and aligned table/inspector expiry handling. Tests cover local midnight, daylight-saving changes, missing prices and filter boundaries.
+
+## Six new roadmap ideas · proposed
+
+1. **Saved research views.** Save named filter and sort presets, such as Chicago players with a chosen odds range. Show active filters clearly and restore them without fetching prices. Acceptance: Presets round-trip, retain their scope and offer a one-click reset.
+2. **Weekly research planner.** Pin upcoming games, add preparation notes and export calendar reminders. Keep local playing dates visible and flag schedule changes. Acceptance: Changed or cancelled fixtures update their reminders without creating duplicate games.
+3. **Source coverage explorer.** Show which sites have posted each NBA market for each day, with the last checked time, missing coverage and the request cost before refreshing. Acceptance: Unknown coverage stays unknown; refreshing is explicit and respects provider budgets.
+4. **Prospective model scorecard.** Freeze predictions before tipoff, record actual settlements and chart calibration by probability band, market and season. Acceptance: Use held-out outcomes, sample sizes and Brier/log-loss; never label retrospective fixed-line replay as prospective validation.
+5. **Availability change timeline.** Attach dated injury, lineup and rotation updates from a licensed source to a saved play so users can see what changed after their research. Acceptance: Show source and publication time, preserve earlier versions and avoid inventing missing status.
+6. **Executable-price review.** Add an optional check of available size, fee schedule and settlement terms alongside a quote before treating its headline price as usable. Acceptance: Require authorized provider support; unknown liquidity/fees remain explicit and no automatic bet is sent.
 
 ## Completed in v1.12.1
 

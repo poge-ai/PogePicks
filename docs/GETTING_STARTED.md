@@ -13,7 +13,7 @@ Public game-history feeds do not need an Odds API key. Historical hit rates desc
 ## Compare prices at Polymarket or another site
 
 1. Open **Line shopping → Odds API connection & key**. Paste your Odds API key and select **Save & verify**. The key saves privately on this local server across release folders.
-2. Choose the upcoming matchup and market. In **Price sources**, choose **Polymarket**, **Polymarket US** or another site. Use **Choose several sites** for up to ten named providers.
+2. Choose a day within the next week, then the matchup and market. Games are grouped by their local playing date; games without a posted price-feed event are labeled and cannot be selected for prices yet. In **Price sources**, choose **Polymarket**, **Polymarket US** or another site. Use **Choose several sites** for up to ten named providers.
 3. Select **Get current odds**. Read the exact line, offered price, source, fees and update time together.
 
 The selection saves in this browser and syncs with the Generator. Changing a selection does not request prices. Prices come through **The Odds API**, rather than a direct exchange account connection. Polymarket and Polymarket US are separate sources. Your feed access and the site's posted markets determine coverage; NBA player props may be unavailable. If nothing is returned, choose another site or try moneylines/game totals, then request prices again.
@@ -24,7 +24,7 @@ If the app says the site is excluded by your Book profile, open **Research tools
 
 1. Open **NBA Generator** and select **Load verified NBA games**, then choose a matchup.
 2. Choose your market and price source. Review the active Book profile and saved fee assumptions. Blank fees mean unknown; entering 0 explicitly assumes no winning-profit commission.
-3. Select **Find NBA research candidates**. Read the historical results, experimental estimate, uncertainty, reasons and source times. An empty shortlist means no line met all checks.
+3. Select **Find NBA research candidates**. Read the historical results, experimental estimate, uncertainty, reasons and source times. Open **All assessed lines** to filter odds, probability ranges and player teams, or sort the results without requesting more prices. An empty shortlist means no line met all checks.
 
 Provider requests can consume credits. The app runs a scan only when requested. **Manual line research** uses your supplied price with actual player history; it does not verify a posted offer. See [NBA_GENERATOR.md](NBA_GENERATOR.md) for assumptions and calculations.
 

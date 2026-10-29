@@ -1,6 +1,11 @@
 /** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
-export const VERSION='1.12.1';
+export const VERSION='1.12.2';
 export const RELEASES=[
+ {version:'1.12.2',changes:[
+  'Filter All assessed lines by American odds, experimental probability range, player team, name/site and evidence status. Sort by payout or model estimate and inspect each line. Filtering uses the loaded report and never requests prices.',
+  'Plan the next seven days with games grouped by local playing date. Day selectors in Line shopping and the Generator distinguish verified fixtures from posted price-feed events; all verified games remain visible beyond the old 32-game cutoff.',
+  'Fixed stale game-refresh failures, preserved valid matchup selections and aligned expired-price status across cards, tables and inspectors. Added six proposed roadmap ideas for saved views, weekly planning, coverage, prospective calibration, availability changes and executable-price review.'
+ ]},
  {version:'1.12.1',changes:[
   'Choose an individual price source, including separate Polymarket and Polymarket US choices, in Line shopping and the NBA Generator. Choices stay in sync and save in this browser. Coverage depends on the connected Odds API feed.',
   'A Getting started workspace explains player history, current prices and Generator research in short steps. Empty source results offer a clear next action without automatically requesting more prices.',

@@ -1,11 +1,11 @@
-# NBA Pick Generator · v1.12.1
+# NBA Pick Generator · v1.12.2
 
 This workspace researches individual NBA points, rebounds, assists and threes lines. It compares exact offered thresholds and prices with verified roster history, displays an experimental statistical estimate and can return an empty shortlist. It always reports `calibrated: false`. It is not an independently validated forecast model or profitable betting strategy.
 
 ## Use the workspace
 
 1. Open **NBA Pick Generator** in the sidebar/mobile menu.
-2. In **Scan NBA market**, select **Load verified NBA games** using your existing Odds API connection. Choose one upcoming matchup. In step 2, choose a market and an individual Price source, such as Polymarket or Polymarket US, or choose several sites. This choice syncs with Line shopping and saves in this browser.
+2. In **Scan NBA market**, select **Load verified NBA games** using your existing Odds API connection. Choose a day within the next seven days or leave all days selected, then choose a matchup. Date headings and tipoff times use your device’s time zone; verified games without a posted price-feed event are visible but disabled. Refreshing retains the selected matchup when it still exists in that day. In step 2, choose a market and an individual Price source, such as Polymarket or Polymarket US, or choose several sites. This choice syncs with Line shopping and saves in this browser.
 3. Supply fee assumptions. Saved Book profile fees take priority; the optional fallback applies only to books without a saved fee. Blank means unknown. Entering `0` explicitly creates a zero-fee scenario; the app does not certify actual exchange billing or account fees.
 4. Select **Find NBA research candidates**. The request loads one market's prices and history for at most eight exactly matched roster players. Up to ten exact contracts per player / 80 total are assessed. Requests can consume provider credits; configured optional stats providers have separate billing/request limits.
 5. Inspect each result's historical L5/L10/L20 counts, experimental rate, model-rate interval, break-even requirement, source timestamps, testing and offered book prices. The shortlist contains at most one selection per player for that event.
@@ -14,6 +14,12 @@ This workspace researches individual NBA points, rebounds, assists and threes li
 **Manual line research** uses a current roster athlete and actual completed-game history with your supplied line, side, American odds, fee and optional opponent. It assumes full-game statistics including overtime. No sportsbook price or scheduled event is verified in this mode, and it does not contact the odds provider. Public history needs no additional key; an optional configured player-data provider can still incur its own requests. Manual scenarios remain explicitly labeled and do not establish an executable offer.
 
 No scan starts automatically. Identical simultaneous requests share one scan; matching recent results can be reused for up to 60 seconds. The price-request count is an upper bound because the server can also reuse its existing price cache. At most one distinct scan runs at a time. A rerun is required after prices expire, an event starts, or inputs change. The browser ages results without fetching more odds.
+
+## Filter All assessed lines
+
+Open **All assessed lines** after a scan. Filter by the player’s team, player/site text, minimum/maximum American odds, minimum/maximum experimental probability, or evidence status. Sort by probability, offered payout or player name. **Clear filters** restores the full assessment order. The count always shows visible lines versus all assessed lines; an invalid range explains what to change. A filter change clears the old inspector, so evidence always belongs to a visible choice.
+
+American price bounds compare equivalent payouts: -100 and +100 are the same price. Enter valid prices at or beyond ±100. Probability bounds are percentages from 0–100; missing/limited-data estimates are excluded whenever a bound is present, including a zero lower bound. These are experimental model estimates conditional on no push, not calibrated future chances. The shortlist and full-report export do not change when you filter. No filter action contacts a provider. Candidate-only views exclude expired prices, and expiry is reflected in the table and inspector.
 
 ## Named price sources and coverage
 

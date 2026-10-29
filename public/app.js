@@ -1,3 +1,4 @@
+import {initGamePicker,renderWeekSchedule} from './game-picker.mjs';
 import {SPORT_KEYS, STATS, STAT_LABELS, PROP_MARKETS, MARKET_TO_STAT, DEFAULT_LINES, outcome, summarize, importGameLogs, availableImportedStats,derivedGameRows} from './analytics.mjs';
 import {demoRowsFor} from './demo.mjs';
 import {TEAMS, TEAM_COUNTS, teamFor} from './teams.mjs';
@@ -436,18 +437,13 @@ async function fetchSchedule(force=false){
  text('schedule-state',`Checking ${sport} schedule…`);
  $('schedule-items').replaceChildren();
  try{
-  const query=new URLSearchParams({sport:SPORT_KEYS[sport]});if(force)query.set('refresh','1');
+  const query=new URLSearchParams({sport:SPORT_KEYS[sport],days:'7'});if(force)query.set('refresh','1');
   const result=await request(`/api/schedule?${query}`);
   if(token!==scheduleToken||sport!==state.sport)return;
   const games=result.events||[];
   const list=$('schedule-items');list.replaceChildren();
   text('schedule-state',(games.length?`${games.length} upcoming games · next ${result.windowDays} days · times on your device · checked ${new Date(result.fetchedAt).toLocaleString()} · ${result.verifiedSource}${result.cached?' · cached':''}`:`No upcoming ${sport} games verified in the next ${result.windowDays} days (checked ${new Date(result.fetchedAt).toLocaleString()}).`)+(result.warning?` ⚠ ${result.warning}`:''));
-  for(const game of games.slice(0,32)){
-   const el=node('div','schedule-item');
-   el.append(node('strong','',`${game.awayTeam} @ ${game.homeTeam}`),node('span','',localStart(game.startsAt)));
-   list.append(el);
-  }
-  if(games.length>32)list.append(node('p','schedule-extra',`Showing 32 of ${games.length} games.`));
+  renderWeekSchedule(list,games,{days:7});
  }catch(error){
   if(token!==scheduleToken||sport!==state.sport)return;
   text('schedule-state',`Schedule unavailable: ${error.message}`);
@@ -461,14 +457,14 @@ async function fetchEvents(force=false) {
   text('fetch-events','Loading...');
   clearOddsView();
   const sport=state.sport;
-  try { const response=await request(`/api/events?sport=${encodeURIComponent(SPORT_KEYS[sport])}${force?'&refresh=1':''}`);
+  try { const response=await request(`/api/events?sport=${encodeURIComponent(SPORT_KEYS[sport])}&days=7${force?'&refresh=1':''}`);
     if(token!==eventsToken||sport!==state.sport)return;
     const events=response.events||[];
-    options($('event-select'),events.map(event=>[event.id,`${event.awayTeam} @ ${event.homeTeam} · ${localStart(event.startsAt)}`]),events.length?'Select a matchup':'No upcoming games');
-    if (events.length) {$('event-select').value=events[0].id;apiMessage('Select a matchup and market',`${events.length} matchups matched the independent schedule. ${response.unverifiedCount||0} provider events were excluded because their date, time, or teams could not be confirmed. Press “Get current odds” to request prices.${response.scheduleWarning?` Note: ${response.scheduleWarning}`:''}`);}
+    oddsGamePicker.setData(response);
+    if (events.length) {apiMessage('Select a matchup and market',`${events.length} matchups matched the independent schedule. ${response.unverifiedCount||0} provider events were excluded because their date, time, or teams could not be confirmed. Press “Get current odds” to request prices.${response.scheduleWarning?` Note: ${response.scheduleWarning}`:''}`);}
     else apiMessage('No verified odds matchups',`The Odds API currently has no ${sport} games that match the independent schedule. ${response.unverifiedCount||0} unmatched events were hidden. Check the schedule panel below for the official fixture list.${response.scheduleWarning?` Note: ${response.scheduleWarning}`:''}`);
-  } catch(error){apiMessage('Could not load games',error.message,true);options($('event-select'),[],'No events available');}
-  finally{eventsLoading=false;$('fetch-events').disabled=!state.connected;text('fetch-events','Refresh events');}
+  } catch(error){if(token!==eventsToken||sport!==state.sport)return;apiMessage('Could not load games',error.message,true);oddsGamePicker.clear('No events available');}
+  finally{if(token===eventsToken){eventsLoading=false;$('fetch-events').disabled=!state.connected;text('fetch-events','Refresh events');}}
 }
 async function fetchOdds(refresh=false) {
   if(oddsLoading)return;
@@ -493,7 +489,7 @@ async function fetchOdds(refresh=false) {
     void historyView.load({sport:SPORT_KEYS[requestedSport],eventId,market,historyWarning:response.historyWarning});
     $('odds-footer').hidden=false;
     text('odds-footer',`${response.sourceCount||0} providers · ${response.selection} · The Odds API · Retrieved ${new Date(response.fetchedAt).toLocaleString()} · Credits left: ${response.remaining ?? 'not reported'}. Availability varies by provider, market and plan. Prices change; no guarantees.`);
-  } catch(error){apiMessage('Could not load market prices',error.message,true);$('odds-footer').hidden=true;}
+  } catch(error){if(state.sport!==requestedSport||$('event-select').value!==eventId||$('market-select').value!==market||selectedBooks()!==requestedBooks||researchSettingsSignature!==requestedSettings)return;apiMessage('Could not load market prices',error.message,true);$('odds-footer').hidden=true;}
   finally{oddsLoading=false;$('fetch-odds').disabled=!state.connected;text('fetch-odds','Get current odds');}
 }
 function addQuoteToCombo(quote,{participant,market,line,side}){
@@ -612,7 +608,7 @@ function onSportChange(sport) {
   updateSelections(null,null);
   fetchSchedule();
   if(state.mode==='player')loadRoster();
-  options($('event-select'),[],'Select a matchup');clearOddsView();
+  oddsGamePicker.clear('Select a matchup');clearOddsView();
   if(state.connected){apiMessage('Loading upcoming games',`Checking available ${sport} matchups.`);fetchEvents();}
   else apiMessage('Connect real sportsbook lines','Save your API key in the connection form to load upcoming games and bookmaker prices.');
 }
@@ -700,7 +696,7 @@ function configureEvents() {
   $('export-best-odds').addEventListener('click',()=>{if(!latestOdds)return;saveDownload(comparisonCsv(selectedComparisons(),{sport:state.sport,marketLabel:marketLabel(state.sport,latestOdds.market)}),'pogepicks-market-intelligence-v1.9.1.csv');text('best-odds-action','✓ Exported ranked, exact-line odds to CSV.');});
   $('copy-best-odds').addEventListener('click',async()=>{const rows=selectedComparisons().slice(0,60),t=['PogePicks · Selected best-odds lines (same prop and side)',...rows.map(r=>`${r.participant} | ${marketLabel(state.sport,r.market)} ${selectionLabel(r)} | ${cap(r.side)} | ${r.best.bookmaker} ${usPrice(r.best.price)} | ${(r.best.implied*100).toFixed(1)}% break-even | ${percentagePoints(r.advantage)} better than worst | ${r.providers} books`),'Prices are provider snapshots and can change. Advantage refers only to price, not predictive edge.'].join('\n');text('best-odds-action',await copyPlainText(t)?'✓ Comparison copied.':'Clipboard is unavailable.');});
   $('clear-odds-search').addEventListener('click',()=>{$('odds-player-search').value='';renderOddsView();$('odds-player-search').focus();});
-  $('event-select').addEventListener('change',()=>{clearOddsView();});
+
   $('market-select').addEventListener('change',()=>{clearOddsView();savePreferences();});
   $('check-connection').addEventListener('click',()=>checkStatus(true));
   $('key-toggle').addEventListener('click',()=>{
@@ -731,7 +727,7 @@ function configureEvents() {
       const r=await fetch('/api/configure',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'clear'})});
       const result=await r.json();if(!r.ok)throw Error(result.error||`HTTP ${r.status}`);
       $('api-key-input').value='';text('key-result',result.message);await checkStatus(true);
-      options($('event-select'),[],'Connect an API key to load events');$('odds-results').replaceChildren();$('odds-footer').hidden=true;
+      oddsGamePicker.clear('Connect an API key to load events');$('odds-results').replaceChildren();$('odds-footer').hidden=true;
     }catch(err){text('key-result',`Could not remove key: ${err.message}`);}
     finally{$('key-remove').disabled=false;}
   });
@@ -815,6 +811,7 @@ const workbench=initWorkbench({getMarket:()=>latestOdds,navigate:target=>workspa
 }});
 const studio=initResearchStudio({getContext:()=>({sport:state.sport,entity:state.entity,stat:state.stat,statLabel:statName(state.stat),target:state.target,direction:state.direction,split:state.dataMode==='live'?state.split:'all',opponent:state.opponent,isDemo:state.isDemo,rows:matchingRows(),source:state.dataMode==='live'?(state.liveMeta?.source||'Verified game logs'):'Imported CSV'}),navigate:target=>workspaces.go(target)});
 const historyView=initMarketHistory();
+const oddsGamePicker=initGamePicker({day:$('event-day'),select:$('event-select'),note:$('event-days-note'),onChange:()=>clearOddsView()});
 const comboBuilder=initComboBuilder({navigate:target=>workspaces.go(target)});
 const teamResearchView=initTeamResearch(state.sport,{prepareCombo:value=>comboBuilder.prepare(value)});
 configureEvents();

@@ -134,7 +134,10 @@ test('current release server serves valid ES modules, team history and safe in-a
     const hockey=await fetch(base+'/api/schedule?sport=icehockey_nhl').then(r=>r.json());
     assert.equal(hockey.events.length,1);
     const events=await fetch(base+'/api/events?sport=basketball_nba').then(r=>r.json());
-    assert.equal(events.events.length,1);
+    assert.equal(events.events.length,1);assert.equal(events.windowDays,7);assert.equal(events.scheduleEvents.length,1);
+    for(const route of ['schedule','events'])for(const days of ['0','15','bad','1.5','1&days=14'])assert.equal((await fetch(base+`/api/${route}?sport=basketball_nba&days=${days}`)).status,400);
+    assert.equal((await fetch(base+'/api/schedule?sport=basketball_nba&days=1').then(r=>r.json())).events.length,0);
+    assert.equal((await fetch(base+'/api/schedule?sport=basketball_nba&days=7').then(r=>r.json())).windowDays,7);
     assert.equal(events.unverifiedCount,1);
     assert.equal(events.events[0].homeTeam,'Chicago Bulls');
     const odds=await fetch(base+'/api/event-odds?sport=basketball_nba&eventId=exampleevent123456&market=player_rebounds_assists').then(r=>r.json());
@@ -191,4 +194,15 @@ test('saved HTTP credentials survive a new release folder and remain cleared whe
   assert.equal((await configure({action:'clear'})).status,200);await stop();
   base=await start(releases[0]);assert.equal((await fetch(base+'/api/status').then(r=>r.json())).configured,false);
  }finally{await stop();await fs.rm(root,{recursive:true,force:true});}
+});
+
+test('weekly event API separates posted prices from verified unpriced games and excludes the eighth day',async()=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'pogepicks-week-http-')),port=await freePort(),base=`http://127.0.0.1:${port}`;let child;
+ try{
+  child=spawn(process.execPath,['--import','./tests/mock-provider.mjs','server.js'],{cwd:project,env:{...process.env,PORT:String(port),POGEPICKS_WEEK_FIXTURE:'1',ODDS_API_KEY:'test_1234567890123456',REALTIME_SPORTS_API_KEY:'',POGEPICKS_CONFIG_DIR:path.join(root,'private'),POGEPICKS_HISTORY_DIR:path.join(root,'history')},stdio:'ignore'});
+  let alive=false;for(let i=0;i<70;i++){try{if((await fetch(base+'/api/status')).ok){alive=true;break;}}catch{}await sleep(100);}assert.ok(alive);
+  const week=await fetch(base+'/api/events?sport=basketball_nba&days=7').then(r=>r.json());assert.equal(week.windowDays,7);assert.equal(week.events.length,2);assert.equal(week.scheduleEvents.length,3);assert.ok(week.scheduleEvents.every(g=>Date.parse(g.startsAt)<=Date.now()+7*86400000));
+  const longer=await fetch(base+'/api/schedule?sport=basketball_nba&days=14').then(r=>r.json());assert.equal(longer.events.length,4);
+  const early=await fetch(base+'/api/events?sport=basketball_nba&days=1').then(r=>r.json());assert.equal(early.events.length,0);assert.equal(early.scheduleEvents.length,0);
+ }finally{if(child){child.kill('SIGTERM');await sleep(100);if(child.exitCode===null)child.kill('SIGKILL');}await fs.rm(root,{recursive:true,force:true});}
 });

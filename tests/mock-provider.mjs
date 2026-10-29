@@ -1,6 +1,7 @@
 /* Offline fixture: mocks ESPN scoreboard, ESPN roster and The Odds API. */
 const FIXTURE_TIME = new Date(Date.now()+2*86400000).toISOString();
 const gameStart=()=>FIXTURE_TIME;
+const extraTimes=process.env.POGEPICKS_WEEK_FIXTURE==='1'?[4,6,8].map(d=>new Date(Date.now()+d*86400000).toISOString()):[];
 const quoteCalls=new Map();
 const scoreboard=(league)=>{
  const opponents={
@@ -11,6 +12,7 @@ const scoreboard=(league)=>{
  };
  const [home,away]=opponents[league];
  return {events:[
+  ...extraTimes.map(date=>({date,status:{type:{state:'pre',completed:false}},competitions:[{date,competitors:[{homeAway:'home',team:{displayName:home}},{homeAway:'away',team:{displayName:away}}]}]})),
   {date:gameStart(),status:{type:{state:'pre',completed:false}},competitions:[{date:gameStart(),competitors:[{homeAway:'home',team:{displayName:home}},{homeAway:'away',team:{displayName:away}}]}]},
   {date:new Date(Date.now()-86400000).toISOString(),status:{type:{state:'post',completed:true}},competitions:[{competitors:[{homeAway:'home',team:{displayName:home}},{homeAway:'away',team:{displayName:away}}]}]}
  ]};
@@ -47,8 +49,7 @@ globalThis.fetch=async(url,options={})=>{
    if(date.includes('-'))return Response.json({code:400,message:'Failed to get events endpoint.'},{status:400});
    // Exercise the supported single-day fallback for NFL specifically.
    if(league==='football/nfl'&&/^\d{6}$/.test(date))return Response.json({code:400,message:'Monthly query not accepted.'},{status:400});
-   const kickoff=FIXTURE_TIME.slice(0,10).replaceAll('-','');
-   const requested=date.length===6?kickoff.startsWith(date):date===kickoff;
+   const requested=[FIXTURE_TIME,...extraTimes].some(time=>{const kickoff=time.slice(0,10).replaceAll('-','');return date.length===6?kickoff.startsWith(date):date===kickoff;});
    return Response.json(requested?scoreboard(league):{events:[]});
   }
   const opponents={'basketball/nba':'Boston Celtics','football/nfl':'Green Bay Packers','baseball/mlb':'Chicago White Sox','hockey/nhl':'Boston Bruins'};
@@ -75,7 +76,7 @@ globalThis.fetch=async(url,options={})=>{
  const eventMatch=target.pathname.match(/^\/v4\/sports\/([^/]+)\/events$/);
  if(eventMatch&&leagueInfo[eventMatch[1]]){
   const [home,away,id]=leagueInfo[eventMatch[1]];
-  return Response.json([{id,home_team:home,away_team:away,commence_time:gameStart()},...(eventMatch[1]==='basketball_nba'?[{id:'bogusevent123456',home_team:home,away_team:'Los Angeles Lakers',commence_time:gameStart()}]:[])],{headers:h});
+  return Response.json([{id,home_team:home,away_team:away,commence_time:gameStart()},...extraTimes.slice(0,1).map(commence_time=>({id:"weekevent123456",home_team:home,away_team:away,commence_time})),...(eventMatch[1]==='basketball_nba'?[{id:'bogusevent123456',home_team:home,away_team:'Los Angeles Lakers',commence_time:gameStart()}]:[])],{headers:h});
  }
  const oddsMatch=target.pathname.match(/^\/v4\/sports\/([^/]+)\/events\/([^/]+)\/odds$/);
  if(oddsMatch&&leagueInfo[oddsMatch[1]]){
@@ -94,7 +95,7 @@ globalThis.fetch=async(url,options={})=>{
    const line=oddsMatch[1]==='basketball_nba'?224.5:oddsMatch[1]==='americanfootball_nfl'?46.5:oddsMatch[1]==='baseball_mlb'?8.5:5.5;
    books=[book('book1','Example Book',[{name:'Over',point:line+(count>1?1:0),price:-110},{name:'Under',point:line+(count>1?1:0),price:-110}]),book('book2','Second Book',[{name:'Over',point:line+1,price:-110},{name:'Under',point:line+1,price:-110}])];
   }else if(market==='spreads')books=[book('book1','Example Book',[{name:home,point:-3.5,price:-110},{name:away,point:3.5,price:-110}]),book('book2','Second Book',[{name:home,point:-4.5,price:-110},{name:away,point:4.5,price:-110}])];
-  else if(market==='player_points'&&oddsMatch[1]==='basketball_nba')books=['book1','book2'].map((key,i)=>book(key,i?'Second Book':'Example Book',['Example Athlete','Second Athlete'].flatMap(name=>[{name:'Over',description:name,point:24.5,price:i?-105:-110},{name:'Under',description:name,point:24.5,price:-110}])));
+  else if(market==='player_points'&&oddsMatch[1]==='basketball_nba')books=['book1','book2'].map((key,i)=>book(key,i?'Second Book':'Example Book',['Example Athlete','Second Athlete',...(process.env.POGEPICKS_WEEK_FIXTURE==='1'?['Opponent Guard']:[])].flatMap(name=>[{name:'Over',description:name,point:24.5,price:i?-105:-110},{name:'Under',description:name,point:24.5,price:-110}])));
   else books=[book('book1','Example Book',[{name:'Over',description:'Example Player',point:12.5,price:-115},{name:'Under',description:'Example Player',point:12.5,price:-105}])];
   // Distinct exchange fixtures intentionally omit player props. Include unrelated books
   // to verify exact named-source filtering even when an upstream response is broad.

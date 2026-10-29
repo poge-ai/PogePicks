@@ -208,11 +208,12 @@ async function handleApi(url, res) {
     catch(error){return json(res,error.status||502,{error:error.message});}
   }
   if (url.pathname === '/api/diagnostics') return json(res, 200, { ...(await diagnostic(url.searchParams.get('refresh') === '1')), version:VERSION});
+  if(['/api/schedule','/api/events'].includes(url.pathname)&&url.searchParams.has('days')&&(url.searchParams.getAll('days').length!==1||!/^(?:[1-9]|1[0-4])$/.test(url.searchParams.get('days'))))return json(res,400,{error:'Choose 1–14 schedule days.'});
   if (url.pathname === '/api/schedule') {
     const sportCode=url.searchParams.get('sport');
     if (!SPORTS.has(sportCode)) return json(res,400,{error:'Unsupported sport.'});
     const league={basketball_nba:'NBA',americanfootball_nfl:'NFL',baseball_mlb:'MLB',icehockey_nhl:'NHL'}[sportCode];
-    try{return json(res,200,await verifiedSchedule(league,{force:url.searchParams.get('refresh')==='1'}));}
+    try{return json(res,200,await verifiedSchedule(league,{days:Number(url.searchParams.get('days')||7),force:url.searchParams.get('refresh')==='1'}));}
     catch(error){return json(res,502,{error:`Could not verify games against the public schedule service: ${error.message}. No unverified schedule is shown.`});}
   }
   if (!['/api/events','/api/event-odds'].includes(url.pathname)) return json(res, 404, {error:'Unknown API route.'});
@@ -227,12 +228,12 @@ async function handleApi(url, res) {
       // ESPN schedule must load before the Odds API list is trusted.
       // Fail closed rather than showing potentially incorrect matchups.
       let official;
-      try{official=await verifiedSchedule(league,{force:url.searchParams.get('refresh')==='1'});}
+      try{official=await verifiedSchedule(league,{days:Number(url.searchParams.get('days')||7),force:url.searchParams.get('refresh')==='1'});}
       catch(error){return json(res,502,{error:`Schedule verification unavailable: ${error.message}. No unverified odds games will be displayed.`});}
       const value = await providerFetch(`/v4/sports/${sport}/events`, `events-${sport}`, 75_000, url.searchParams.get('refresh')==='1');
       const candidates=Array.isArray(value.data)?value.data:[];
       const events=reconcileOddsEvents(candidates,official.events,league);
-      return json(res, 200, { events, unverifiedCount:candidates.length-events.length, verification:'Cross-checked with ESPN public scoreboard (unofficial)',schedulePartial:official.partial,scheduleWarning:official.warning,remaining:value.remaining,fetchedAt:value.fetchedAt });
+      return json(res, 200, { events, scheduleEvents:official.events, windowDays:official.windowDays||7, unverifiedCount:candidates.length-events.length, verification:'Cross-checked with ESPN public scoreboard (unofficial)',schedulePartial:official.partial,scheduleWarning:official.warning,remaining:value.remaining,fetchedAt:value.fetchedAt });
     }
     if (url.pathname === '/api/event-odds') {
       const eventId = url.searchParams.get('eventId') || '';
