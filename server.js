@@ -20,6 +20,8 @@ import {TEAM_COUNTS} from './public/teams.mjs';
 import {VERSION} from './public/release.mjs';
 import {createUserConfig} from './lib/user-config.mjs';
 import {resolveBookSelection} from './public/bookmakers.mjs';
+import {createNbaApi} from './lib/nba-api.mjs';
+import {routeNbaApi} from './lib/nba-http.mjs';
 import {createWorkbenchStore} from './lib/workbench-store.mjs';
 import {createPriceAlerts} from './lib/price-alerts.mjs';
 import {parseBackup,auditPaper} from './public/workbench-audit.mjs';
@@ -114,33 +116,7 @@ async function fetchEventPrices({sport,eventId,market,books='us'},force=false){
  return {...normalized,outcomes:context.outcomes,market,selection:selection.label,selectionId:selection.id,sourceCount:new Set(normalized.outcomes.map(q=>q.bookmakerKey)).size,remaining:value.remaining,fetchedAt:value.fetchedAt,historyWarning};
 }
 
-async function handleApi(url, res) {
-  if(url.pathname==='/api/tools'){
-   try{return json(res,200,{state:await toolsStore.read(),alerts:await priceAlerts.status()});}catch(error){return json(res,error.status||500,{error:error.message});}
-  }
-  if(url.pathname==='/api/odds-history'){
-    const sport=url.searchParams.get('sport'),eventId=url.searchParams.get('eventId'),market=url.searchParams.get('market');
-    try{validateHistoryQuery(sport,eventId,market);return json(res,200,{quotes:await marketHistory.read(sport,eventId,market),source:'Locally observed provider quotes',retentionDays:30,maxRecords:2400});}
-    catch(error){return json(res,error.status||500,{error:error.status?error.message:'Local quote history could not be read.'});}
-  }
-  if (url.pathname === '/api/team-logs') {
-    try {return json(res,200,await getTeamLogs({sport:url.searchParams.get('sport'),team:url.searchParams.get('team'),seasonCount:Number(url.searchParams.get('seasons')??2),refresh:url.searchParams.get('refresh')==='1'}));}
-    catch(error){return json(res,error.status||502,{error:`Could not load completed team scores: ${error.message}`});}
-  }
-  if (url.pathname === '/api/realtime-verify') return json(res,200,await realtimeDiagnostic(true));
-  if (url.pathname === '/api/status') return json(res, 200, {configured:isConfigured(KEY), provider:'The Odds API', version:VERSION, teamCounts:TEAM_COUNTS,credentialStorage:{scope:'This computer and user account, shared across releases',warning:userConfig.warning}, statsSource:REALTIME_KEY?'Realtime Sports API (optional) → NBA Stats / nflverse / MLB / NHL Web API → ESPN fallback':'NBA Stats / nflverse / MLB / NHL Web API → ESPN fallback', realtimeConfigured:Boolean(REALTIME_KEY),realtimeProvider:'Realtime Sports API (not Real Sports / realsports.io)',realtimeAuth:{verified:realtimeAuth.verified,code:realtimeAuth.code,message:realtimeAuth.message,checkedAt:realtimeAuth.checkedAt||null,remaining:realtimeAuth.remaining??null},dataService:{premium:REALTIME_KEY?(realtimeCooldownUntil>Date.now()?'paused':realtimeLastSuccess?'last_sync_ok':realtimeLastError?'error':'not_tested'):'not_configured',lastSuccess:realtimeLastSuccess,lastError:realtimeLastError?.at||null,cooldownUntil:realtimeCooldownUntil>Date.now()?new Date(realtimeCooldownUntil).toISOString():null}, oddsSource:'The Odds API (optional)'});
-  if (url.pathname === '/api/roster') {
-    const sport = url.searchParams.get('sport');
-    const team = url.searchParams.get('team');
-    try { return json(res,200,await getTeamRoster(sport,team,url.searchParams.get('refresh')==='1')); }
-    catch(error) {return json(res,error.status || 502,{error:`Could not load player roster: ${error.message}. The live roster directory is an unofficial service; imported game logs still work offline.`});}
-  }
-  if (url.pathname === '/api/player-logs') {
-    const sport=url.searchParams.get('sport'), id=url.searchParams.get('id');
-    const name=(url.searchParams.get('name')||'').trim().slice(0,100),team=(url.searchParams.get('team')||'').trim().slice(0,4);
-    if(!['NBA','NFL','MLB','NHL'].includes(sport))return json(res,400,{error:'Unsupported league.'});
-    if(!/^\d{1,20}$/.test(id||'')||!name)return json(res,400,{error:'Select a named player from the team roster.'});
-    const refresh=url.searchParams.get('refresh')==='1';
+async function loadPlayerLogs({sport,id,name,team,refresh=false}){
     // Coalesce simultaneous browser requests for the same athlete to avoid duplicate
     // provider calls and credit consumption. Refresh intentionally bypasses TTL.
     const requestKey=JSON.stringify([sport,id,name,team,refresh,Boolean(REALTIME_KEY)]);
@@ -191,7 +167,39 @@ async function handleApi(url, res) {
       playerLogRequests.set(requestKey,task);
       task.finally(()=>{if(playerLogRequests.get(requestKey)===task)playerLogRequests.delete(requestKey);}).catch(()=>{});
     }
-    try{return json(res,200,await task);}
+  return task;
+}
+const nbaApi=createNbaApi({playerLogs:loadPlayerLogs});
+
+async function handleApi(url, res) {
+  if(url.pathname==='/api/v1/nba'||url.pathname.startsWith('/api/v1/nba/')){const result=await routeNbaApi(url,nbaApi);return json(res,result.status,result.body);}
+  if(url.pathname==='/api/tools'){
+   try{return json(res,200,{state:await toolsStore.read(),alerts:await priceAlerts.status()});}catch(error){return json(res,error.status||500,{error:error.message});}
+  }
+  if(url.pathname==='/api/odds-history'){
+    const sport=url.searchParams.get('sport'),eventId=url.searchParams.get('eventId'),market=url.searchParams.get('market');
+    try{validateHistoryQuery(sport,eventId,market);return json(res,200,{quotes:await marketHistory.read(sport,eventId,market),source:'Locally observed provider quotes',retentionDays:30,maxRecords:2400});}
+    catch(error){return json(res,error.status||500,{error:error.status?error.message:'Local quote history could not be read.'});}
+  }
+  if (url.pathname === '/api/team-logs') {
+    try {return json(res,200,await getTeamLogs({sport:url.searchParams.get('sport'),team:url.searchParams.get('team'),seasonCount:Number(url.searchParams.get('seasons')??2),refresh:url.searchParams.get('refresh')==='1'}));}
+    catch(error){return json(res,error.status||502,{error:`Could not load completed team scores: ${error.message}`});}
+  }
+  if (url.pathname === '/api/realtime-verify') return json(res,200,await realtimeDiagnostic(true));
+  if (url.pathname === '/api/status') return json(res, 200, {configured:isConfigured(KEY), provider:'The Odds API', version:VERSION, teamCounts:TEAM_COUNTS,credentialStorage:{scope:'This computer and user account, shared across releases',warning:userConfig.warning}, statsSource:REALTIME_KEY?'Realtime Sports API (optional) → NBA Stats / nflverse / MLB / NHL Web API → ESPN fallback':'NBA Stats / nflverse / MLB / NHL Web API → ESPN fallback', realtimeConfigured:Boolean(REALTIME_KEY),realtimeProvider:'Realtime Sports API (not Real Sports / realsports.io)',realtimeAuth:{verified:realtimeAuth.verified,code:realtimeAuth.code,message:realtimeAuth.message,checkedAt:realtimeAuth.checkedAt||null,remaining:realtimeAuth.remaining??null},dataService:{premium:REALTIME_KEY?(realtimeCooldownUntil>Date.now()?'paused':realtimeLastSuccess?'last_sync_ok':realtimeLastError?'error':'not_tested'):'not_configured',lastSuccess:realtimeLastSuccess,lastError:realtimeLastError?.at||null,cooldownUntil:realtimeCooldownUntil>Date.now()?new Date(realtimeCooldownUntil).toISOString():null}, oddsSource:'The Odds API (optional)'});
+  if (url.pathname === '/api/roster') {
+    const sport = url.searchParams.get('sport');
+    const team = url.searchParams.get('team');
+    try { return json(res,200,await getTeamRoster(sport,team,url.searchParams.get('refresh')==='1')); }
+    catch(error) {return json(res,error.status || 502,{error:`Could not load player roster: ${error.message}. The live roster directory is an unofficial service; imported game logs still work offline.`});}
+  }
+  if (url.pathname === '/api/player-logs') {
+    const sport=url.searchParams.get('sport'), id=url.searchParams.get('id');
+    const name=(url.searchParams.get('name')||'').trim().slice(0,100),team=(url.searchParams.get('team')||'').trim().slice(0,4);
+    if(!['NBA','NFL','MLB','NHL'].includes(sport))return json(res,400,{error:'Unsupported league.'});
+    if(!/^\d{1,20}$/.test(id||'')||!name)return json(res,400,{error:'Select a named player from the team roster.'});
+    const refresh=url.searchParams.get('refresh')==='1';
+    try{return json(res,200,await loadPlayerLogs({sport,id,name,team,refresh}));}
     catch(error){return json(res,error.status||502,{error:error.message});}
   }
   if (url.pathname === '/api/diagnostics') return json(res, 200, { ...(await diagnostic(url.searchParams.get('refresh') === '1')), version:VERSION});
