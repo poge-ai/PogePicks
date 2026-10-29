@@ -1,4 +1,17 @@
-# PogePicks roadmap — NBA API v1.11.0
+# PogePicks roadmap — NBA research generator v1.12.0
+
+## Completed in v1.12.0
+
+- Larger type with a saved reading preference, readable/scrolled chart histories, actual value/line labels, keyboard/touch details and better phone wrapping.
+- A separate NBA Pick Generator for four native player markets, using exact live contracts or explicitly manual prices, verified history, supplied fees and source-aware abstention.
+- Experimental fixed-line Bayesian rates, bounded chronological replay, model-rate uncertainty, evidence exports and one selection per player. This is the initial model milestone; calibrated forecasts and validated betting value remain future work. See [NBA_GENERATOR.md](docs/NBA_GENERATOR.md).
+
+## Next generator validation milestones
+
+1. Record prospective predictions alongside exact pregame quotes, availability and source times before observing outcomes.
+2. Evaluate frozen model versions on held-out players/seasons and compare against synchronized no-vig market estimates, not only a neutral forecast.
+3. Obtain verified injury/lineup/minutes and actual settlement history before testing contextual adjustments or expanding to other leagues.
+4. Report uncertainty, calibration, failure cases and the effects of scanning many lines before changing the experimental label.
 
 ## Completed in v1.11.0
 
@@ -105,6 +118,7 @@ PogePicks should become easier to use **and** statistically more trustworthy. Th
 | **v1.10.0–v1.10.1 — Done** | Research studio and readable workflows | Saved board, counted write-ups, persistent keys, desktop rows, mobile controls and workflow fixes | Actual loaded records only, explicit sample/source labels and browser regression checks |
 | **v1.10.2–v1.10.5 — Done** | Six Research Tools | Bounded alerts, reviewed rules, exposure, licensed-file history, paper execution and personal profiles | Request/freshness guards, source-separated history, reconciled integer-cent receipts, private recoverable storage and desktop/mobile regression checks |
 | **v1.11.0 — Done** | NBA Sports API | Shared identities, audited games/form/H2H, persisted source snapshots and API documentation/status UI | Three tested improvement rounds; source timestamps, conflicts, partial coverage and outage limits explicit; live source access still requires verification |
+| **v1.12.0 — Done** | Readable charts & experimental generator | Saved text size, accessible plots and a separate NBA line research workspace | Exact contracts, dated history, tested math, explicit abstentions and exported evidence; probability calibration/profitability remain unverified |
 | **Future probabilities** | Defensible probabilities | Time-ordered walk-forward backtests by league/market; training vs test separation; Brier/log-loss, calibration and intervals | Forecast bins demonstrably calibrated on held-out games; publish sample and failure cases; abstain where evidence weak |
 | **Future price research** | Bet-price research | Opening/current quotes and timestamps, licensed combo quotes, matching settlement rules and historical line movement | No line comparisons between different props; stale odds excluded or labeled; quote collection lawful and budgeted |
 | **Future research history** | Friendly decision workflow | Dashboard presets, prediction performance history, broader accessibility and optional budget tracking | Users can audit evidence and distinguish historical rates, forecasts and market prices |

@@ -25,10 +25,11 @@ globalThis.fetch=async(url,options={})=>{
  if(target.hostname==='site.web.api.espn.com'){
   const sport=target.pathname.includes('football/nfl')?'NFL':target.pathname.includes('baseball/mlb')?'MLB':target.pathname.includes('hockey/nhl')?'NHL':'NBA';
   const y=Number(target.searchParams.get('season')||'2027');
-  const dates=y===2027?['2026-10-25','2026-10-23']:['2026-04-11','2026-04-09'];
+  const extended=sport==='NBA'&&target.pathname.includes('/athletes/654321/');
+  const dates=extended?(y===2027?['2026-10-27','2026-10-25']:Array.from({length:58},(_,i)=>new Date(Date.UTC(2026,3,14-i)).toISOString().slice(0,10))):y===2027?['2026-10-25','2026-10-23']:['2026-04-11','2026-04-09'];
   const events={};dates.forEach((d,i)=>{events[String(y*100+i)]={eventId:String(y*100+i),gameDate:d,opponent:{abbreviation:i?'BOS':'NYK'},atVs:i?'@':'vs',gameResult:'W'};});
   const categories={
-   NBA:[{displayName:'general',labels:['MIN','FG','3PT','REB','AST','BLK','STL','TO','PTS'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['30','8-15','3-8',String(7+i),'6','1','1','2',String(26+i)]}))}],
+   NBA:[{displayName:'general',labels:['MIN','FG','3PT','REB','AST','BLK','STL','TO','PTS'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['30','8-15','3-8',String(extended?7:7+i),'6','1','1','2',String(extended?31:26+i)]}))}],
    NFL:[{displayName:'passing',labels:['YDS','TD','CMP/ATT'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:[String(240+i),'2','22-30']}))},{displayName:'rushing',labels:['YDS'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['24']}))}],
    MLB:[{displayName:'batting',labels:['H','TB','RBI'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['2','3','1']}))},{displayName:'pitching',labels:['SO','H'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['9','4']}))}],
    NHL:[{displayName:'skating',labels:['G','A','SOG','PTS'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['1','2','4','3']}))},{displayName:'goaltending',labels:['SV'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['29']}))}]
@@ -63,7 +64,7 @@ globalThis.fetch=async(url,options={})=>{
    // Return the current season only; prior season is a genuine empty fixture.
    return Response.json({team:{id:isOpponent?'99':own.id},season:{year:season},events:season===current?events:[]});
   }
-  if(parts.endsWith('/roster'))return Response.json({athletes:[{items:[{id:'123456',displayName:'Example Athlete',position:{abbreviation:'PG'}},{id:'654321',displayName:'Second Athlete',position:{abbreviation:'SG'}}]}]});
+  if(parts.endsWith('/roster'))return Response.json({athletes:[{items:league==='basketball/nba'&&parts.includes('/teams/99/')?[{id:'777777',displayName:'Opponent Guard',position:{abbreviation:'PG'}}]:[{id:'123456',displayName:'Example Athlete',position:{abbreviation:'PG'}},{id:'654321',displayName:'Second Athlete',position:{abbreviation:'SG'}}]}]});
   return new Response('{}',{status:404});
  }
  if(target.hostname!=='api.the-odds-api.com')throw Error('Unexpected external destination');
@@ -93,6 +94,7 @@ globalThis.fetch=async(url,options={})=>{
    const line=oddsMatch[1]==='basketball_nba'?224.5:oddsMatch[1]==='americanfootball_nfl'?46.5:oddsMatch[1]==='baseball_mlb'?8.5:5.5;
    books=[book('book1','Example Book',[{name:'Over',point:line+(count>1?1:0),price:-110},{name:'Under',point:line+(count>1?1:0),price:-110}]),book('book2','Second Book',[{name:'Over',point:line+1,price:-110},{name:'Under',point:line+1,price:-110}])];
   }else if(market==='spreads')books=[book('book1','Example Book',[{name:home,point:-3.5,price:-110},{name:away,point:3.5,price:-110}]),book('book2','Second Book',[{name:home,point:-4.5,price:-110},{name:away,point:4.5,price:-110}])];
+  else if(market==='player_points'&&oddsMatch[1]==='basketball_nba')books=['book1','book2'].map((key,i)=>book(key,i?'Second Book':'Example Book',['Example Athlete','Second Athlete'].flatMap(name=>[{name:'Over',description:name,point:24.5,price:i?-105:-110},{name:'Under',description:name,point:24.5,price:-110}])));
   else books=[book('book1','Example Book',[{name:'Over',description:'Example Player',point:12.5,price:-115},{name:'Under',description:'Example Player',point:12.5,price:-105}])];
   return Response.json({id:oddsMatch[2],sport_key:oddsMatch[1],home_team:home,away_team:away,commence_time:gameStart(),bookmakers:books},{headers:h});
  }

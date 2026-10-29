@@ -19,6 +19,9 @@ import {initComboBuilder} from './combo-view.mjs';
 import {initWorkbench} from './workbench-view.mjs';
 import {initResearchStudio} from './studio-view.mjs';
 import {initNbaApiView} from './nba-api-view.mjs';
+import {barChart} from './charts.mjs';
+import {initReading} from './reading-view.mjs';
+import {initGenerator} from './generator-view.mjs';
 import {COMBO_MARKETS} from './combo.mjs';
 
 const BOOK_PREF_KEY='statedge_bookmakers_v167';
@@ -345,7 +348,7 @@ function updateAnalysis() {
   $('kpi-avg-progress').style.width=(s.avg===null||!state.target?0:Math.min(100,s.avg/state.target*80))+'%';
   text('insight-high',format(s.highest));text('insight-low',format(s.lowest));text('insight-med',format(s.median));text('insight-std',format(s.std));
   text('insight-streak', s.streakKind ? `${s.streak} ${s.streakKind}${s.streak===1?'':'s'}` : '—');
-  text('chart-subtitle',`${state.entity||'—'} · ${statName(state.stat||'stat')} · ${cap(state.direction)} ${format(state.target)} · Fair odds ${s.fairOdds}`);
+  text('chart-subtitle',`${state.entity||'—'} · ${statName(state.stat||'stat')} · ${cap(state.direction)} ${format(state.target)}`);
   text('chart-range-label',`${s.count} GAMES · ${state.window==='all'?'ALL AVAILABLE':`LAST ${state.window}`}`);
   text('game-log-subtitle',`${state.entity||'—'} · ${statName(state.stat||'stat')} · most recent first`);
   text('game-count-badge',`${s.count} GAMES`);
@@ -373,38 +376,7 @@ function updateFocusStrip(){
 }
 function analysisComboMarket(){return state.mode==='team'?(state.stat==='points'?'team_points':null):Object.keys(PROP_MARKETS.NBA).find(key=>MARKET_TO_STAT[key]===state.stat);}
 function drawChart(descRows) {
-  const svg=$('performance-chart');svg.replaceChildren();
-  svg.setAttribute('aria-label',`${state.entity}: historical ${statName(state.stat||'stat')} chart`);
-  const rows=[...descRows].reverse();
-  if(!rows.length) {svg.append(svgNode('text',{x:400,y:150,fill:'#8b9aaf','font-size':18,'text-anchor':'middle'},'No data to chart'));return;}
-  const w=800,h=300,left=39,right=12,top=24,bottom=34;
-  const plotH=h-top-bottom, plotW=w-left-right;
-  const maximum=Math.max(1,...rows.map(r=>r.value),state.target*1.1);
-  const ceil=max=>{const pow=Math.pow(10,Math.floor(Math.log10(max)));const unit=pow*(max/pow < 2 ? .25 : max/pow < 5 ? .5 : 1);return Math.ceil(max/unit)*unit;};
-  const ymax=ceil(maximum);
-  const y=value=>top+plotH-Math.max(0,value)/ymax*plotH;
-  for(let i=0;i<=4;i++) {
-    const value=ymax*i/4, yy=y(value);
-    svg.append(svgNode('line',{x1:left,x2:w-right,y1:yy,y2:yy,stroke:'#2c3a51','stroke-width':1,'stroke-dasharray':i===0?'0':'4 6'}));
-    svg.append(svgNode('text',{x:left-10,y:yy+4,'text-anchor':'end','font-size':12,fill:'#8295ac'},format(value,0)));
-  }
-  const step=plotW/rows.length, barW=Math.min(step*.64,38);
-  for(let i=0;i<rows.length;i++) {
-    const r=rows[i], x=left+(i+.5)*step, yy=y(r.value);
-    const result=outcome(r.value,state.target,state.direction);
-    const bar=svgNode('rect',{x:x-barW/2,y:yy,width:barW,height:Math.max(1,y(0)-yy),rx:Math.min(4,barW*.25),fill:result==='hit'?(getComputedStyle(document.documentElement).getPropertyValue('--mint').trim()||'#59dfaf'):result==='push'?'#e8bd79':'#455e7d'});
-    bar.append(svgNode('title',{},`${r.date} vs ${r.opponent}: ${r.value} (${result})`));svg.append(bar);
-    if (rows.length <= 12 || i%Math.ceil(rows.length/10)===0 || i===rows.length-1)
-      svg.append(svgNode('text',{x,y:h-11,'text-anchor':'middle','font-size':11,fill:'#899bb0'},r.date.slice(5)));
-  }
-  if(state.target <= ymax && state.target>=0) {
-    const lineY=y(state.target);
-    svg.append(svgNode('line',{x1:left,x2:w-right,y1:lineY,y2:lineY,stroke:'#c8b0ff','stroke-width':2,'stroke-dasharray':'7 5'}));
-    const label=`LINE ${format(state.target)}`;
-    const labelW=label.length*7.3+15;
-    svg.append(svgNode('rect',{x:w-right-labelW,y:Math.max(2,lineY-22),width:labelW,height:19,rx:5,fill:'#413759'}));
-    svg.append(svgNode('text',{x:w-right-8,y:Math.max(16,lineY-8),'text-anchor':'end','font-size':11,'font-weight':'700',fill:'#dfd2ff'},label));
-  }
+  barChart($('performance-chart'),{rows:[...descRows].reverse(),line:state.target,direction:state.direction,label:`${state.entity||'Player'} · historical ${statName(state.stat||'stat')} · ${state.direction} ${state.target}`});
 }
 function drawTable(rows) {
   const tbody=$('game-rows');tbody.replaceChildren();
@@ -876,6 +848,8 @@ configureEvents();
 if(!TEAMS[state.sport].some(t=>t.code===state.teamCode))state.teamCode=TEAMS[state.sport][0].code;
 updateMarketOptions(storedPreferences?.market||'');
 updateSelections(storedPreferences?.entity||null,storedPreferences?.stat||null,false);
+initGenerator();
+initReading();
 initNbaApiView();
 initAppearance();
 window.addEventListener('pogepicks:themechange',()=>updateAnalysis());

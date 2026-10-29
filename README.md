@@ -1,6 +1,10 @@
-# PogePicks v1.11.0 — NBA Sports API
+# PogePicks v1.12.0 — Clearer charts & NBA Pick Generator
 
-A local sports research dashboard for NBA, NFL, MLB and NHL. The new PogePicks NBA API standardizes NBA identities, completed-game data, recent form, head-to-head results and upcoming fixtures. It powers existing NBA dashboard requests and retains validated source snapshots across updates. No npm dependencies or frontend build are required.
+A local sports research dashboard for NBA, NFL, MLB and NHL. This update improves text sizes and chart readability, adds a saved **Comfortable / Large** reading setting, and introduces a separate **NBA Pick Generator** workspace. No npm dependencies or frontend build are required.
+
+The generator compares posted NBA points/rebounds/assists/threes lines with verified player history, experimental probability estimates, quoted break-even requirements and supplied fee assumptions. It displays chronological testing, source times, uncertainty and explicit reasons when no candidate qualifies. See [the generator guide](docs/NBA_GENERATOR.md) for workflows, assumptions and calculations.
+
+Use **Scan NBA market** with your existing Odds API key, or **Manual line research** with supplied prices and actual roster history. No automated betting is added. The NBA data API from v1.11.0 remains the shared backend.
 
 Open **Settings & connections → Your NBA data service** to check local service status, load team history, export an attributed response or download the API guide. Read [the NBA API guide](docs/NBA_API.md) for endpoints, storage and the three testing/improvement rounds. The service runs inside the existing local PogePicks server; source statistics still come from the attributed providers.
 
@@ -19,14 +23,14 @@ Open **Research tools** in the sidebar or mobile menu:
 
 Research Tools data saves privately across release folders. Export/preview/restore backups exclude API keys and browser-local board/combo data. Restoring pauses monitoring and retains current request usage. Paper orders are simulations; no real bets are placed. See [the Research Tools guide](docs/RESEARCH_TOOLS.md) for workflows, storage limits and release-by-release changes.
 
-The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.11.0 and v1.10.5.
+The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.12.0 and v1.11.0.
 
 ## Open this version on Windows
 
 1. Close the previous PogePicks server terminal.
 2. Download this branch using GitHub’s **Code → Download ZIP**, then extract the ZIP to a new folder.
 3. Double-click **start-windows.bat**. Install [Node.js LTS](https://nodejs.org/) first if prompted.
-4. Confirm **v1.11.0** in the dashboard. Leave the terminal open while using the app.
+4. Confirm **v1.12.0** in the dashboard. Leave the terminal open while using the app.
 
 On Mac/Linux run `sh start-mac-linux.sh`, or run `npm start` from the project folder and open `http://127.0.0.1:3000`. Node 18+ is required; current LTS is recommended. If an old dashboard appears, close its server and press Ctrl+Shift+R in the new tab.
 
@@ -98,7 +102,7 @@ The result is a price calculation, not a sportsbook parlay offer or joint win fo
 
 Run `npm test` for the automated calculation, data, server and persistence suite.
 
-For optional reproducible browser checks, use Node 22+ with Chrome/Chromium installed and run `npm run test:browser`. Set `CHROME_BIN` to the executable if it is not in a standard location. This separate development check starts isolated fixture-backed servers and a temporary headless browser, exercises existing workflow regressions plus all six tools, lost-response retries and backup/restore, and checks layouts at 320, 390, 768 and 1440 pixels. It shuts down its processes afterward. Screenshots save in the OS temporary directory under `pogepicks-browser-artifacts`; `BROWSER_ARTIFACT_DIR` overrides that path. The application itself still supports Node 18+.
+For optional reproducible browser checks, use Node 22+ with Chrome/Chromium installed and run `npm run test:browser`. Set `CHROME_BIN` to the executable if it is not in a standard location. This separate development check starts isolated fixture-backed servers and a temporary headless browser, exercises existing workflow regressions plus all six tools, lost-response retries and backup/restore, and checks layouts at 320, 390, 768 and 1440 pixels. It also checks chart keyboard navigation, saved text sizes, live/manual generator flows, insufficient-evidence results, strict rules, quote expiry and evidence export. It shuts down its processes afterward. Screenshots save in the OS temporary directory under `pogepicks-browser-artifacts`; `BROWSER_ARTIFACT_DIR` overrides that path. The application itself still supports Node 18+.
 
 Automated HTTP and browser checks use provider-shaped fixtures; no personal provider credentials are required. Live provider accuracy, access and availability have not been certified in this cloud environment.
 

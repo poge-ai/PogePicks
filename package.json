@@ -1,7 +1,7 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.11.0",
-  "description": "PogePicks: a local NBA Sports API with audited history, recent form, persistent source snapshots and research tools.",
+  "version": "1.12.0",
+  "description": "PogePicks: readable charts, saved text sizes and an experimental NBA line research generator.",
   "type": "module",
   "scripts": {
     "start": "node server.js",

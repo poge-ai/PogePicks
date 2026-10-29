@@ -1,0 +1,54 @@
+/** Experimental stationary NBA threshold model. Never labels its output calibrated. */
+import {decimalOdds} from './combo.mjs';
+export const GENERATOR_MODEL='nba-threshold-beta-v1';
+export const GENERATOR_STATS={player_points:'points',player_rebounds:'rebounds',player_assists:'assists',player_threes:'threes'};
+const factorial=[0];
+function logFactorial(n){for(let i=factorial.length;i<=n;i++)factorial[i]=factorial[i-1]+Math.log(i);return factorial[n];}
+export function betaCdf(x,a,b){
+ if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||b<1||a+b>250)throw Error('Unsupported beta parameters.');
+ if(x<=0)return 0;if(x>=1)return 1;const n=a+b-1;let sum=0;
+ for(let j=a;j<=n;j++)sum+=Math.exp(logFactorial(n)-logFactorial(j)-logFactorial(n-j)+j*Math.log(x)+(n-j)*Math.log1p(-x));
+ return Math.min(1,Math.max(0,sum));
+}
+export function betaQuantile(p,a,b){if(p<=0)return 0;if(p>=1)return 1;let low=0,high=1;for(let i=0;i<55;i++){const middle=(low+high)/2;if(betaCdf(middle,a,b)<p)low=middle;else high=middle;}return (low+high)/2;}
+function counts(rows,line,side){let wins=0,losses=0,pushes=0;for(const r of rows){if(r.value===line)pushes++;else if(side==='over'?r.value>line:r.value<line)wins++;else losses++;}const decided=wins+losses;return {games:rows.length,wins,losses,pushes,decided,hitRate:decided?wins/decided:null,average:rows.length?rows.reduce((s,r)=>s+r.value,0)/rows.length:null};}
+function sample(records,{stat,asOf}){
+ const cutoff=new Date(asOf).toISOString().slice(0,10),start=new Date(Date.parse(asOf)-730*86400000).toISOString().slice(0,10),unique=new Map(),conflicts=new Set();let rejected=0;
+ for(const r of records){const value=r?.stats?.[stat],date=r?.date;
+  if(typeof r?.id!=='string'||!r.id||typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date+'T00:00:00Z'))||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date||date>=cutoff||date<start||!Number.isInteger(value)||value<0||value>999){rejected++;continue;}
+  const item={...r,value},old=unique.get(r.id);if(old&&(old.date!==date||old.value!==value))conflicts.add(r.id);unique.set(r.id,item);
+ }
+ for(const id of conflicts)unique.delete(id);
+ return {rows:[...unique.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).slice(-200),rejected,conflicts:conflicts.size};
+}
+export function evaluateNbaLine(records,{stat,line,side='over',asOf=new Date().toISOString(),opponentId=null,home=null}={}){
+ if(!Array.isArray(records)||records.length>20000)throw Error('Invalid NBA history.');
+ if(!Object.values(GENERATOR_STATS).includes(stat)||!Number.isFinite(line)||line<0||line>999||!['over','under'].includes(side)||!Number.isFinite(Date.parse(asOf)))throw Error('Invalid NBA model input.');
+ const {rows,rejected,conflicts}=sample(records,{stat,asOf}),training=rows.slice(-40),n=counts(training,line,side),a=n.wins+2,b=n.losses+2;
+ const probability=n.decided?a/(a+b):null,interval=n.decided?{low:betaQuantile(.025,a,b),high:betaQuantile(.975,a,b)}:null;
+ const pushProbability=Number.isInteger(line)&&training.length?(n.pushes+1)/(training.length+5):0;
+ const predictions=[];
+ for(const current of rows){const prior=rows.filter(r=>r.date<current.date).slice(-40),history=counts(prior,line,side);if(history.decided<20||current.value===line)continue;
+  const p=(history.wins+2)/(history.decided+4),actual=(side==='over'?current.value>line:current.value<line)?1:0;predictions.push({date:current.date,predicted:p,actual,trainingGames:prior.length,trainedThrough:prior.at(-1).date});
+ }
+ const tested=predictions.length,brier=tested?predictions.reduce((s,p)=>s+(p.predicted-p.actual)**2,0)/tested:null,logLoss=tested?predictions.reduce((s,p)=>s-(p.actual*Math.log(p.predicted)+(1-p.actual)*Math.log1p(-p.predicted)),0)/tested:null;
+ const calibrationBins=[[0,1/3],[1/3,2/3],[2/3,1]].map(([low,high],i)=>{const values=predictions.filter(p=>p.predicted>=low&&(p.predicted<high||i===2&&p.predicted===1));return {low,high,count:values.length,predicted:values.length?values.reduce((s,p)=>s+p.predicted,0)/values.length:null,observed:values.length?values.reduce((s,p)=>s+p.actual,0)/values.length:null};});
+ const recentMinutes=training.slice(-5).map(r=>r.minutes).filter(Number.isFinite),priorMinutes=training.slice(-20,-5).map(r=>r.minutes).filter(Number.isFinite),mean=values=>values.reduce((s,n)=>s+n,0)/values.length;
+ const minutesChange=recentMinutes.length>=3&&priorMinutes.length>=5&&mean(priorMinutes)>0?mean(recentMinutes)/mean(priorMinutes)-1:null;
+ const ageDays=rows.length?(Date.parse(asOf)-Date.parse(rows.at(-1).date+'T00:00:00Z'))/86400000:null;
+ const reasons=[];if(n.decided<30)reasons.push('Needs at least 30 decided games in the latest 40 stat records.');if(tested<10)reasons.push('Needs at least 10 chronological test outcomes after the initial 20-game training sample.');if(ageDays===null||ageDays>14)reasons.push('No recorded appearance in the last 14 days.');if(brier!==null&&brier>.25)reasons.push('Historical probability errors exceed the neutral 50% benchmark.');if(minutesChange!==null&&Math.abs(minutesChange)>.25)reasons.push('Recent recorded minutes changed by more than 25%; role needs review.');if(conflicts)reasons.push('Conflicting game records require review.');
+ return {model:GENERATOR_MODEL,calibrated:false,parameters:{trainingWindow:40,minTrainingForReplay:20,priorWins:2,priorLosses:2,maxHistoryGames:200,historyDays:730},probability,interval,pushProbability,training:n,availableGames:rows.length,latestGame:rows.at(-1)?.date||null,rejectedRecords:rejected,conflictingGames:conflicts,
+  windows:{l5:counts(rows.slice(-5),line,side),l10:counts(rows.slice(-10),line,side),l20:counts(rows.slice(-20),line,side)},
+  matchup:{opponentId,headToHead:counts(rows.filter(r=>opponentId&&r.opponentId===opponentId).slice(-20),line,side),location:counts(rows.filter(r=>typeof home==='boolean'&&r.home===home).slice(-20),line,side),minutesChange},
+  validation:{tested,brier,logLoss,calibrationBins,predictions,kind:'Chronological replay of today’s fixed line; no historical betting prices or profit validation.'},
+  evidenceReady:reasons.length===0,reasons,chart:training.slice(-20),evidence:rows.map(r=>({id:r.id,date:r.date,value:r.value,opponentId:r.opponentId||null,home:r.home??null,minutes:r.minutes??null})),assumptions:['Stationary per-game hit rate over the latest 40 available stat records.','No verified injury, lineup, pace or next-game minutes adjustment.','Model-rate uncertainty does not cover all changes in next-game conditions.']};
+}
+export function lineValue(model,price,commission=null){
+ const decimal=decimalOdds(price);if(decimal===null)throw Error('Invalid American odds.');
+ if(commission!==null&&(!Number.isFinite(commission)||commission<0||commission>30))throw Error('Invalid profit commission.');
+ const known=commission!==null,profit=(decimal-1)*(1-(commission||0)/100),breakEven=1/(1+profit),decided=1-model.pushProbability;
+ return {decimal,commission,feeKnown:known,breakEven,grossBreakEven:1/decimal,edge:known&&model.probability!==null?model.probability-breakEven:null,
+  expectedReturn:known&&model.probability!==null?decided*(model.probability*profit-(1-model.probability)):null,
+  conservativeReturn:known&&model.interval?decided*(model.interval.low*profit-(1-model.interval.low)):null};
+}
+export function researchShortlist(candidates,limit=3){const used=new Set();return candidates.filter(c=>c.eligible).sort((a,b)=>b.value.conservativeReturn-a.value.conservativeReturn||b.value.expectedReturn-a.value.expectedReturn||a.id.localeCompare(b.id)).filter(c=>{const key=c.eventId+':'+c.player.id;if(used.has(key))return false;used.add(key);return true;}).slice(0,limit);}
