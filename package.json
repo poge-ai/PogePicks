@@ -1,7 +1,7 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.10.5",
-  "description": "PogePicks: price alerts, settlement rules, exposure mapping, historical imports, paper execution and book profiles.",
+  "version": "1.11.0",
+  "description": "PogePicks: a local NBA Sports API with audited history, recent form, persistent source snapshots and research tools.",
   "type": "module",
   "scripts": {
     "start": "node server.js",

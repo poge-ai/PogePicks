@@ -36,7 +36,7 @@ test('NBA source outages serve labeled, age-bounded history and back off repeate
  let clock=start,calls=0,down=false;const api=createNbaApi({now:()=>clock,teamLogs:async()=>{calls++;if(down)throw Error('Upstream unavailable');return {sport:'NBA',team:'CHI',source:'ESPN',fetchedAt:new Date(clock).toISOString(),games:[game('1')]};}});
  await api.teamGames('CHI');clock+=16*60000;down=true;
  const cached=await api.teamGames('CHI');assert.equal(cached.meta.stale,true);assert.equal(cached.data.stale,true);assert.equal(cached.meta.fetchedAt,new Date(start).toISOString());assert.equal(cached.data.games[0].scoreFor,110);
- await api.teamGames('CHI');assert.equal(calls,2);clock+=8*86400000;await assert.rejects(api.teamGames('CHI'),/unavailable/);
+ await api.teamGames('CHI');assert.equal(calls,2);assert.equal(api.status().data.resources.find(r=>r.resource==='team:CHI:2').stale,true);clock+=8*86400000;await assert.rejects(api.teamGames('CHI'),/unavailable/);
 });
 test('partial NBA history preserves failed windows; complete refreshes apply corrections and removals',async()=>{
  let clock=start,round=0;const api=createNbaApi({now:()=>clock,teamLogs:async()=>({sport:'NBA',team:'CHI',source:'ESPN',fetchedAt:new Date(clock).toISOString(),games:round===0?[game('1'),game('2',2026)]:[game('1',2027,112)],partial:round===1,checked:round===1?[{season:2027,seasonType:2}]:[{season:2027,seasonType:2},{season:2026,seasonType:2}],failed:round===1?[{season:2026,seasonType:2}]:[]})});

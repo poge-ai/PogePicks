@@ -24,6 +24,7 @@ test('NBA recent form excludes pushes from decided rates and keeps missing data 
 });
 test('NBA head-to-head merges the two team perspectives once per game',async()=>{
  const result=await fixtureApi().headToHead('CHI','BOS',{seasons:2,line:210});assert.equal(result.data.games.length,1);assert.equal(result.data.summary.pushes,1);assert.equal(result.data.summary.wins,1);
+ assert.equal((await fixtureApi().headToHead('CHI','BOS',{line:''})).data.summary.lineValid,false,'a blank line is not a zero-point comparison');
 });
 test('versioned NBA routes expose structured errors without exposing upstream internals',async()=>{
  const api=fixtureApi(),route=path=>routeNbaApi(new URL('http://localhost/api/v1/nba'+path),api);

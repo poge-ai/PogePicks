@@ -1,3 +1,11 @@
+## v1.11.0 — PogePicks NBA Sports API (October 29, 2026)
+
+- Added `/api/v1/nba` for teams, rosters, completed player/team games, recent-form comparisons, H2H and verified upcoming fixtures, with canonical/provider-specific identities and an OpenAPI 3.1 guide.
+- Connected existing NBA dashboard requests to the shared service. Added private per-user snapshots, original source times, correction counts, partial-window retention, source-failure backoff and bounded/coalesced loading.
+- Completed three review rounds: corrected invalid dates, DNP/final flags, ambiguous IDs and conflicting game values; verified persistence/outages and request limits; added preflight validation, safe errors and responsive status/history/export controls in Settings.
+- Kept actual provider attribution and explicit missing/historical-team context. No independent live-stat feed, injury source, new sportsbook feed or forecast accuracy claim is introduced. This release includes the cumulative v1.10.5 Research Tools.
+- Validation: 189 automated tests and fixture-backed browser checks at 320/390/768/1440 pixels, including API status/history/export and failed-load handling. Live ESPN verification was blocked by the cloud network policy.
+
 ## v1.10.5 — Research Tools series (October 28, 2026)
 
 - Completed the six-tool refinement series: alert cooldown/crossing controls, reviewed-rule expiry, exposure concentration limits, portable history provenance, paper-ledger reconciliation and research-tools backups.

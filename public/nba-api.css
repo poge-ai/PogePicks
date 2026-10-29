@@ -1,0 +1,15 @@
+.nba-api-panel { padding: 26px; margin-bottom: 24px; min-width: 0; }
+.nba-api-panel > h2 { margin: 9px 0 12px; font-size: 25px; }
+.nba-api-panel p { color: var(--muted); font-size: 13px; line-height: 1.8; }
+.nba-api-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin: 20px 0; }
+.nba-api-stats > div { background: var(--side); border: 1px solid var(--border); border-radius: 10px; padding: 17px; min-width: 0; }
+.nba-api-stats strong { display: block; color: var(--mint); font-size: 21px; margin-bottom: 5px; overflow-wrap: anywhere; }
+.nba-api-stats span { font-size: 12px; color: var(--muted); }
+.nba-api-panel .tools-actions { margin: 16px 0; }
+.nba-api-panel select { width: 100%; min-width: 0; max-width: 100%; border: 1px solid var(--border); border-radius: 8px; background: var(--side); color: var(--text); font: inherit; font-size: 13px; padding: 11px; }
+.nba-api-panel .table-scroller { overflow-x: auto; }
+.nba-api-panel details { margin-top: 23px; }
+.nba-api-panel details summary { cursor: pointer; color: var(--mint); font-size: 13px; }
+.nba-api-panel code { overflow-wrap: anywhere; }
+#nba-api-recent { color: var(--text); line-height: 2; padding-left: 20px; font-size: 13px; }
+@media(max-width:600px) { .nba-api-panel { padding: 20px 16px; }.nba-api-stats { grid-template-columns: minmax(0,1fr); gap: 10px; }.nba-api-stats strong { font-size: 18px; } }

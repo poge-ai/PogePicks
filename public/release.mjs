@@ -1,6 +1,11 @@
 /** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
-export const VERSION='1.10.5';
+export const VERSION='1.11.0';
 export const RELEASES=[
+ {version:'1.11.0',changes:[
+  'PogePicks NBA API: consistent team/player identities, audited player and team games, recent-form summaries, head-to-head results and verified upcoming fixtures. Existing NBA dashboard requests now share this service.',
+  'Three improvement rounds added source-identity/DNP/conflict checks, private snapshots with outage recovery and correction tracking, bounded requests, API documentation and a responsive status/history panel in Settings & connections.',
+  'NBA source attribution, original retrieval times, missing coverage and offline snapshots stay visible. Public stats feeds need no new key; sportsbook odds retain their existing provider. All v1.10.5 Research Tools are included.'
+ ]},
  {version:"1.10.5",changes:["Completed the six-tool refinement series: alert cooldown/crossing controls, reviewed-rule expiry, exposure concentration limits, portable history provenance, paper-ledger reconciliation and research-tools backups.", "Added regression fixes for concurrent requests, duplicate fills, exact-contract matching, reload persistence, dataset limits and narrow-screen layouts. Dashboard release notes show only this version and v1.10.4."]},
 
  {version:"1.10.4",changes:["Added alert visibility/event-start protections, strict reviewed-rule comparisons, reserved-versus-filled exposure, imported-history filters/charts, paper remainder cancellation and settlement corrections, and multiple book profiles.", "Improved all six tools with explicit unknown-data handling, account-fee assumptions and source-aware historical views."]},

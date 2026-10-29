@@ -58,6 +58,7 @@ try{
  assert.match(await text('release-changes'),new RegExp(VERSION.replaceAll('.','\\.')));
  await click('release-dismiss');await go('analyzer');
  await evaluate(`document.querySelector('[data-mode="player"]').click()`);await until(`!document.getElementById('pin-research').disabled`);
+ assert.match(await text('live-logs-status'),/PogePicks NBA API/);
  await set('target-input','31.5');await set('line-step','5','change');await click('refresh-roster');await until(`!document.getElementById('refresh-roster').disabled`);
  assert.equal(await evaluate(`document.getElementById('target-input').value`),'31.5','roster refresh must preserve custom line');
  assert.equal(await evaluate(`document.getElementById('target-input').step`),'5','roster refresh must preserve line increment');
@@ -168,7 +169,15 @@ try{
  await toolTab('paper');await click('paper-prune');await until(`document.querySelectorAll('#paper-orders tbody tr').length===0`);await click('tools-backup-preview');await until(`document.getElementById('tools-backup-status').textContent.includes('paperOrders: 3')`);await click('tools-backup-confirm');await click('tools-backup-restore');await until(`document.querySelectorAll('#paper-orders tbody tr').length===3`);
  for(const width of [390,320]){await device(width,900);for(const tab of ['profiles','rules','alerts','exposure','history','paper']){await toolTab(tab);const size=await evaluate(`({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})`);assert.ok(size.scroll<=size.viewport+1,`tools ${tab} ${width}: ${JSON.stringify(size)}`);}}
  await toolTab('alerts');await screenshot('research-tools-mobile');
- assert.deepEqual(errors,[]);console.log('PASS: existing research/combo workflows, all six Research Tools, strict rules, alert visibility, partial-fill response-loss retry, reconciliation, repeated backup/restore, and 320/390/768/1440px layouts.');
+ await device(1440,1100);await go('settings');await click('nba-api-check');await until(`document.getElementById('nba-api-status').textContent.startsWith('Local NBA API available')`);assert.ok(Number(await text('nba-api-resources'))>0);
+ await evaluate(`document.getElementById('nba-api-test-form').requestSubmit()`);await until(`document.querySelectorAll('#nba-api-recent li').length===2`);assert.match(await text('nba-api-result'),/ESPN/);
+ await click('nba-api-export');const nbaExport=await poll(async()=>{try{return JSON.parse(await fs.readFile(path.join(downloads,'pogepicks-nba-data.json'),'utf8'));}catch{return null;}},'NBA response export');assert.equal(nbaExport.league,'NBA');assert.equal(nbaExport.data.games.length,2);assert.equal(JSON.stringify(nbaExport).includes('test_1234567890123456'),false);
+ await evaluate(`window.__nbaNormalFetch=window.fetch;window.fetch=(input,init)=>String(input).startsWith('/api/v1/nba/teams/')?Promise.resolve(Response.json({error:{message:'Fixture NBA source unavailable'}},{status:502})):window.__nbaNormalFetch(input,init);document.getElementById('nba-api-test-form').requestSubmit()`);await until(`document.getElementById('nba-api-result').textContent==='Fixture NBA source unavailable'`);assert.equal(await evaluate(`document.getElementById('nba-api-export').disabled`),true);assert.equal(await evaluate(`document.querySelectorAll('#nba-api-recent li').length`),0);
+ await evaluate(`window.fetch=window.__nbaNormalFetch;delete window.__nbaNormalFetch;document.getElementById('nba-api-test-form').requestSubmit()`);await until(`document.querySelectorAll('#nba-api-recent li').length===2`);
+ await evaluate(`document.getElementById('nba-api-resource-list').closest('details').open=true`);await screenshot('nba-api-desktop');
+ for(const width of [768,390,320]){await device(width,1000);const size=await evaluate(`({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth})`);assert.ok(size.scroll<=size.viewport+1,`NBA API settings ${width}: ${JSON.stringify(size)}`);}
+ await screenshot('nba-api-mobile');
+ assert.deepEqual(errors,[]);console.log('PASS: research/combo workflows, all six Research Tools, lost-response retries, backups, NBA API integration/status/history/export, and 320/390/768/1440px layouts.');
  console.log('Browser screenshots:',shots);
  }catch(error){
  if(ws?.readyState===1&&call){

@@ -1,4 +1,11 @@
-# PogePicks roadmap — Research Tools series v1.10.2–v1.10.5
+# PogePicks roadmap — NBA API v1.11.0
+
+## Completed in v1.11.0
+
+- Local versioned NBA API for canonical franchises, roster-derived player identities, audited completed games, recent form, head-to-head scores and verified upcoming fixtures.
+- Existing NBA dashboard routes now share the API, with private per-user source snapshots, correction counts, partial-window retention, bounded resource loading and labeled outage recovery.
+- Three review rounds covered data correctness, persistence/outages and dashboard/HTTP usability. Settings includes service status, a team-history check, attributed JSON export and a downloadable OpenAPI guide.
+- Source feeds remain attributed and independently operated. Injuries, independent live-stat collection, automatic odds origination and calibrated prediction models remain future work. See [NBA_API.md](docs/NBA_API.md) for capabilities and verification limits.
 
 ## Completed across v1.10.2–v1.10.5
 
@@ -73,7 +80,7 @@ All six received working foundations in v1.10.2 and refinements in each release 
 ---
 
 # PogePicks product roadmap
-**Updated October 28, 2026 · Research Tools series**
+**Updated October 29, 2026 · NBA Sports API**
 
 PogePicks should become easier to use **and** statistically more trustworthy. The roadmap below sets intended priorities, not promised release dates. Statistically sound results may show *no edge* and should never be presented as guaranteed wins.
 
@@ -97,6 +104,7 @@ PogePicks should become easier to use **and** statistically more trustworthy. Th
 | **v1.9.1 — Done** | Price & market intelligence | Team markets, exact-contract/freshness ranking, no-vig prices, local observed movement and sportsbook mapping | Complete synchronized same-book outcomes; no fabricated opening/closing lines, historical gaps or guaranteed future accuracy |
 | **v1.10.0–v1.10.1 — Done** | Research studio and readable workflows | Saved board, counted write-ups, persistent keys, desktop rows, mobile controls and workflow fixes | Actual loaded records only, explicit sample/source labels and browser regression checks |
 | **v1.10.2–v1.10.5 — Done** | Six Research Tools | Bounded alerts, reviewed rules, exposure, licensed-file history, paper execution and personal profiles | Request/freshness guards, source-separated history, reconciled integer-cent receipts, private recoverable storage and desktop/mobile regression checks |
+| **v1.11.0 — Done** | NBA Sports API | Shared identities, audited games/form/H2H, persisted source snapshots and API documentation/status UI | Three tested improvement rounds; source timestamps, conflicts, partial coverage and outage limits explicit; live source access still requires verification |
 | **Future probabilities** | Defensible probabilities | Time-ordered walk-forward backtests by league/market; training vs test separation; Brier/log-loss, calibration and intervals | Forecast bins demonstrably calibrated on held-out games; publish sample and failure cases; abstain where evidence weak |
 | **Future price research** | Bet-price research | Opening/current quotes and timestamps, licensed combo quotes, matching settlement rules and historical line movement | No line comparisons between different props; stale odds excluded or labeled; quote collection lawful and budgeted |
 | **Future research history** | Friendly decision workflow | Dashboard presets, prediction performance history, broader accessibility and optional budget tracking | Users can audit evidence and distinguish historical rates, forecasts and market prices |

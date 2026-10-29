@@ -33,3 +33,12 @@ test('opposing team schedules with conflicting final scores do not produce a hea
  const api=createNbaApi({now:()=>+now,teamLogs:async({team})=>({sport:'NBA',team,source:'ESPN',games:[{id:'1',sport:'NBA',team,opponent:team==='CHI'?'BOS':'CHI',scoreFor:team==='CHI'?110:101,scoreAgainst:team==='CHI'?100:110,total:210,result:'W',home:team==='CHI',date:'2026-10-28',startsAt:'2026-10-28T18:00:00Z',season:2027,seasonType:2}]})});
  const got=await api.headToHead('CHI','BOS');assert.equal(got.data.games.length,0);assert.equal(got.data.conflictingGames,1);assert.equal(got.meta.partial,true);
 });
+test('NBA source parsers exclude conflicting duplicate game values before deduplication',()=>{
+ const native=payload([['1','999','OCT 28, 2026','CHI @ BOS','W',30,20,2],['1','999','OCT 28, 2026','CHI @ BOS','W',30,40,2]]);assert.equal(parseNbaStats(native,identity).length,0);
+ const espn={events:{'1':{date:'2026-10-28',opponent:{abbreviation:'BOS'}}},seasonTypes:[{id:'2',categories:[{labels:['PTS'],events:[{eventId:'1',stats:['20']},{eventId:'1',stats:['40']}]}]}]};
+ assert.equal(parseLeagueGamelog(espn,{sport:'NBA',playerId:'123',name:'Fixture Guard',team:'CHI',season:2027,now}).length,0);
+});
+test('NBA ESPN game logs reject a mismatched athlete ID or season before stamping selected identity',()=>{
+ assert.throws(()=>parseLeagueGamelog({athlete:{id:'999'}},{sport:'NBA',playerId:'123',season:2027,now}),/athlete ID/);
+ assert.throws(()=>parseLeagueGamelog({athlete:{id:'123'},season:{year:2025}},{sport:'NBA',playerId:'123',season:2027,now}),/season/);
+});

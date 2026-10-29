@@ -21,7 +21,7 @@ import {VERSION} from './public/release.mjs';
 import {createUserConfig} from './lib/user-config.mjs';
 import {resolveBookSelection} from './public/bookmakers.mjs';
 import {createNbaApi} from './lib/nba-api.mjs';
-import {routeNbaApi} from './lib/nba-http.mjs';
+import {routeNbaApi,nbaError} from './lib/nba-http.mjs';
 import {createNbaStore} from './lib/nba-store.mjs';
 import {createWorkbenchStore} from './lib/workbench-store.mjs';
 import {createPriceAlerts} from './lib/price-alerts.mjs';
@@ -171,6 +171,8 @@ async function loadPlayerLogs({sport,id,name,team,refresh=false}){
   return task;
 }
 const nbaApi=createNbaApi({playerLogs:loadPlayerLogs,store:createNbaStore()});
+const nbaLegacy=result=>({...result.data,nbaApi:{apiVersion:result.apiVersion,...result.meta},warning:[result.data.warning,result.meta.warning].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' ')});
+const verifiedSchedule=async(league,options)=>league==='NBA'?nbaLegacy(await nbaApi.schedule({days:options.days??14,refresh:options.force===true})):getSchedule(league,options);
 
 async function handleApi(url, res) {
   if(url.pathname==='/api/v1/nba'||url.pathname.startsWith('/api/v1/nba/')){const result=await routeNbaApi(url,nbaApi);return json(res,result.status,result.body);}
@@ -183,7 +185,7 @@ async function handleApi(url, res) {
     catch(error){return json(res,error.status||500,{error:error.status?error.message:'Local quote history could not be read.'});}
   }
   if (url.pathname === '/api/team-logs') {
-    try {return json(res,200,await getTeamLogs({sport:url.searchParams.get('sport'),team:url.searchParams.get('team'),seasonCount:Number(url.searchParams.get('seasons')??2),refresh:url.searchParams.get('refresh')==='1'}));}
+    try {const sport=url.searchParams.get('sport'),team=url.searchParams.get('team'),seasons=Number(url.searchParams.get('seasons')??2),refresh=url.searchParams.get('refresh')==='1';return json(res,200,sport==='NBA'?nbaLegacy(await nbaApi.teamGames(team,{seasons,refresh})):await getTeamLogs({sport,team,seasonCount:seasons,refresh}));}
     catch(error){return json(res,error.status||502,{error:`Could not load completed team scores: ${error.message}`});}
   }
   if (url.pathname === '/api/realtime-verify') return json(res,200,await realtimeDiagnostic(true));
@@ -191,7 +193,7 @@ async function handleApi(url, res) {
   if (url.pathname === '/api/roster') {
     const sport = url.searchParams.get('sport');
     const team = url.searchParams.get('team');
-    try { return json(res,200,await getTeamRoster(sport,team,url.searchParams.get('refresh')==='1')); }
+    try { const refresh=url.searchParams.get('refresh')==='1';return json(res,200,sport==='NBA'?nbaLegacy(await nbaApi.roster(team,{refresh})):await getTeamRoster(sport,team,refresh)); }
     catch(error) {return json(res,error.status || 502,{error:`Could not load player roster: ${error.message}. The live roster directory is an unofficial service; imported game logs still work offline.`});}
   }
   if (url.pathname === '/api/player-logs') {
@@ -200,7 +202,7 @@ async function handleApi(url, res) {
     if(!['NBA','NFL','MLB','NHL'].includes(sport))return json(res,400,{error:'Unsupported league.'});
     if(!/^\d{1,20}$/.test(id||'')||!name)return json(res,400,{error:'Select a named player from the team roster.'});
     const refresh=url.searchParams.get('refresh')==='1';
-    try{return json(res,200,await loadPlayerLogs({sport,id,name,team,refresh}));}
+    try{return json(res,200,sport==='NBA'?nbaLegacy(await nbaApi.playerGames('espn:'+id,team,{name,refresh})):await loadPlayerLogs({sport,id,name,team,refresh}));}
     catch(error){return json(res,error.status||502,{error:error.message});}
   }
   if (url.pathname === '/api/diagnostics') return json(res, 200, { ...(await diagnostic(url.searchParams.get('refresh') === '1')), version:VERSION});
@@ -208,7 +210,7 @@ async function handleApi(url, res) {
     const sportCode=url.searchParams.get('sport');
     if (!SPORTS.has(sportCode)) return json(res,400,{error:'Unsupported sport.'});
     const league={basketball_nba:'NBA',americanfootball_nfl:'NFL',baseball_mlb:'MLB',icehockey_nhl:'NHL'}[sportCode];
-    try{return json(res,200,await getSchedule(league,{force:url.searchParams.get('refresh')==='1'}));}
+    try{return json(res,200,await verifiedSchedule(league,{force:url.searchParams.get('refresh')==='1'}));}
     catch(error){return json(res,502,{error:`Could not verify games against the public schedule service: ${error.message}. No unverified schedule is shown.`});}
   }
   if (!['/api/events','/api/event-odds'].includes(url.pathname)) return json(res, 404, {error:'Unknown API route.'});
@@ -223,7 +225,7 @@ async function handleApi(url, res) {
       // ESPN schedule must load before the Odds API list is trusted.
       // Fail closed rather than showing potentially incorrect matchups.
       let official;
-      try{official=await getSchedule(league,{force:url.searchParams.get('refresh')==='1'});}
+      try{official=await verifiedSchedule(league,{force:url.searchParams.get('refresh')==='1'});}
       catch(error){return json(res,502,{error:`Schedule verification unavailable: ${error.message}. No unverified odds games will be displayed.`});}
       const value = await providerFetch(`/v4/sports/${sport}/events`, `events-${sport}`, 75_000, url.searchParams.get('refresh')==='1');
       const candidates=Array.isArray(value.data)?value.data:[];
@@ -330,7 +332,7 @@ http.createServer(async (req, res) => {
   if (req.method === 'POST' && req.url === '/api/tools') return handleTools(req,res);
   if (req.method === 'POST' && req.url === '/api/configure') return handleConfig(req,res,'odds');
   if (req.method === 'POST' && req.url === '/api/realtime-configure') return handleConfig(req,res,'realtime');
-  if (req.method !== 'GET') return json(res, 405, { error: 'Method not allowed.' });
+  if (req.method !== 'GET') {res.setHeader('Allow','GET');return json(res,405,String(req.url).split('?')[0].startsWith('/api/v1/nba')?nbaError('METHOD_NOT_ALLOWED','The NBA API is read-only; use GET.'):{error:'Method not allowed.'});}
   let url;
   try { url = new URL(req.url, `http://localhost:${PORT}`); } catch { return json(res, 400, { error: 'Bad URL.' }); }
   if (url.pathname.startsWith('/api/')) return handleApi(url, res);
