@@ -1,3 +1,12 @@
+## v1.12.1 — Named sources & simpler mobile research (October 29, 2026)
+
+- Added shared individual-site selectors in Line shopping and the NBA Generator: Polymarket and Polymarket US stay distinct, and multiple named sites can be selected explicitly. Browser preferences migrate and persist; changing a source never requests prices automatically.
+- Resolve explicit site selections against the active Book profile before a price lookup, reject full conflicts, explain partial overlap and exclude unexpected upstream sites. Generator reports include requested/effective/returned source details; empty coverage avoids roster/history lookups and offers an explicit team-moneyline action.
+- Added Getting started workflows, a short glossary, numbered Generator steps and named-site profile checkboxes that preserve other saved provider IDs. Moved Get current odds after source selection so the flow follows the page order.
+- Added reachable mobile bottom navigation and a scrollable More menu with Escape/focus handling, touch targets, simpler headers and narrow-screen research cards. Source/profile/rule changes invalidate pending Generator results; changed profiles cannot attach outdated Line shopping replies.
+- Dashboard and What's New show v1.12.1 and v1.12.0 only. Prices still use The Odds API; direct exchange connectivity and live Polymarket player-prop coverage are not claimed.
+- Validation: 218 automated tests, plus fixture-backed browser workflows at 320/390/768/1440 pixels covering exact-site quotes, unavailable player props, profile conflicts, synchronized/persistent choices, pending-result invalidation, guides and mobile navigation alongside existing research features. Cloud outbound restrictions prevent live provider verification; real source coverage and model calibration remain unverified here.
+
 ## v1.12.0 — Clearer charts & NBA Pick Generator (October 29, 2026)
 
 - Increased readable type for core controls, tables and notes; added a saved Comfortable/Large reading setting. Fixed long-button and chart-legend overflow on phones, and gave workspace descriptions full width on smaller screens.

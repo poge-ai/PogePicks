@@ -335,7 +335,7 @@ async function handleGenerator(req,res){
   const result=await generatorService.scan(JSON.parse(raw));return json(res,200,result);
  }catch(error){
   if(error instanceof SyntaxError)return json(res,400,{error:'Invalid generator JSON.'});
-  const known=['INVALID_GENERATOR_REQUEST','GENERATOR_BUSY','GENERATOR_SETTINGS_UNAVAILABLE','ODDS_KEY_REQUIRED','EVENT_UNAVAILABLE','EVENT_UNVERIFIED','PLAYER_NOT_FOUND','INVALID_REQUEST'].includes(error.code);
+  const known=['INVALID_GENERATOR_REQUEST','GENERATOR_BUSY','GENERATOR_SETTINGS_UNAVAILABLE','SOURCE_PROFILE_CONFLICT','ODDS_KEY_REQUIRED','EVENT_UNAVAILABLE','EVENT_UNVERIFIED','PLAYER_NOT_FOUND','INVALID_REQUEST'].includes(error.code);
   const message=known?error.message:[401,403].includes(error.status)?'The odds provider rejected the configured key. Test the connection in Line shopping.':error.status===429?'A provider quota was reached. Check the connection and usage before retrying.':'Verified NBA research could not be loaded. Check source availability in Settings and try again.';
   return json(res,known?error.status||400:502,{error:message,code:known?error.code:'GENERATOR_SOURCE_UNAVAILABLE'});
  }

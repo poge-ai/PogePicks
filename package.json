@@ -1,7 +1,7 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.12.0",
-  "description": "PogePicks: readable charts, saved text sizes and an experimental NBA line research generator.",
+  "version": "1.12.1",
+  "description": "PogePicks: named price sources, guided sports research and mobile navigation.",
   "type": "module",
   "scripts": {
     "start": "node server.js",

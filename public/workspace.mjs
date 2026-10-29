@@ -1,13 +1,14 @@
-const ROUTES={generator:'generator',tools:'tools',dashboard:'overview','research-board':'board',analyzer:'analysis','game-log':'analysis','team-research':'teams',research:'research',combo:'combo','combo-add':'combo',odds:'odds',compare:'saved',watchlist:'saved',settings:'settings',roadmap:'roadmap',import:'import'};
-const TITLES={generator:['NBA Pick Generator','Compare exact NBA lines with historical evidence, experimental estimates and current prices.'],tools:['Research tools','Book preferences, reviewed settlement rules, price alerts, history and paper execution.'],board:['Research board','Your saved lines, recent-game patterns and research notes in one place.'],overview:['Your research desk','Choose one task, keep your selections, and move between tools.'],analysis:['Player & team analysis','Review one line at a time with your controls and game history together.'],teams:['Team matchup research','Recent scores and head-to-head context for both teams.'],research:['Deeper research','Historical estimates, sample sizes and backtests for your current analysis.'],combo:['NBA combo builder','Combine plays, check the price arithmetic, and explore potential returns.'],odds:['Line shopping','Compare exact contracts, check quote freshness, and see the price across books.'],saved:['Saved research','Your watchlist and side-by-side analysis snapshots.'],settings:['Settings & connections','Manage appearance and optional data sources.'],import:['CSV workspace','Bring your own game logs when you need an extra source.'],roadmap:['What’s ahead','Product progress and the evidence needed for future features.']};
+const ROUTES={'getting-started':'help',generator:'generator',tools:'tools',dashboard:'overview','research-board':'board',analyzer:'analysis','game-log':'analysis','team-research':'teams',research:'research',combo:'combo','combo-add':'combo',odds:'odds',compare:'saved',watchlist:'saved',settings:'settings',roadmap:'roadmap',import:'import'};
+const TITLES={help:['Getting started','Three short paths from a question to evidence.'],generator:['NBA Pick Generator','Compare exact NBA lines with historical evidence, experimental estimates and current prices.'],tools:['Research tools','Book preferences, reviewed settlement rules, price alerts, history and paper execution.'],board:['Research board','Your saved lines, recent-game patterns and research notes in one place.'],overview:['Your research desk','Choose one task, keep your selections, and move between tools.'],analysis:['Player & team analysis','Review one line at a time with your controls and game history together.'],teams:['Team matchup research','Recent scores and head-to-head context for both teams.'],research:['Deeper research','Historical estimates, sample sizes and backtests for your current analysis.'],combo:['NBA combo builder','Combine plays, check the price arithmetic, and explore potential returns.'],odds:['Line shopping','Compare exact contracts, check quote freshness, and see the price across books.'],saved:['Saved research','Your watchlist and side-by-side analysis snapshots.'],settings:['Settings & connections','Manage appearance and optional data sources.'],import:['CSV workspace','Bring your own game logs when you need an extra source.'],roadmap:['What’s ahead','Product progress and the evidence needed for future features.']};
 export function initWorkspace(){
   const pages=[...document.querySelectorAll('[data-workspace]')];
   let active='';
-  const menu=document.getElementById('mobile-nav'),toggle=document.getElementById('mobile-menu-toggle');
-  function closeMenu(restoreFocus=false){menu.hidden=true;toggle.setAttribute('aria-expanded','false');if(restoreFocus)toggle.focus();}
-  toggle.addEventListener('click',()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden));});
+  const menu=document.getElementById('mobile-nav'),toggle=document.getElementById('mobile-menu-toggle'),more=document.getElementById('mobile-more'),toggles=[toggle,more].filter(Boolean);
+  let menuTrigger=toggle;
+  function closeMenu(restoreFocus=false){menu.hidden=true;for(const button of toggles)button.setAttribute('aria-expanded','false');if(restoreFocus)menuTrigger.focus();}
+  for(const button of toggles)button.addEventListener('click',()=>{menuTrigger=button;menu.hidden=!menu.hidden;for(const control of toggles)control.setAttribute('aria-expanded',String(!menu.hidden));});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!menu.hidden){event.preventDefault();closeMenu(true);}});
-  document.addEventListener('click',event=>{if(!menu.hidden&&!menu.contains(event.target)&&!toggle.contains(event.target))closeMenu();if(event.target.closest('[data-show-release]'))closeMenu();});
+  document.addEventListener('click',event=>{if(!menu.hidden&&!menu.contains(event.target)&&!toggles.some(button=>button.contains(event.target)))closeMenu();if(event.target.closest('[data-show-release]'))closeMenu();});
   window.matchMedia('(min-width:1051px)').addEventListener('change',event=>{if(event.matches)closeMenu();});
   function go(target='dashboard',{history=true,focus=true}={}){
     if(!Object.hasOwn(ROUTES,target))target='dashboard';
@@ -19,7 +20,7 @@ export function initWorkspace(){
     document.getElementById('workspace-description').textContent=description;
     document.body.dataset.activeWorkspace=active;
     document.getElementById('workspace-crumb').textContent=title;
-    document.querySelectorAll('.side-nav a[href^="#"],.mobile-nav a[href^="#"]').forEach(link=>{
+    document.querySelectorAll('.side-nav a[href^="#"],.mobile-nav a[href^="#"],.mobile-tabs a[href^="#"]').forEach(link=>{
       const selected=ROUTES[link.hash.slice(1)]===active;
       link.classList.toggle('active',selected);
       if(selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
@@ -36,6 +37,8 @@ export function initWorkspace(){
     const target=anchor.hash.slice(1);
     if(!Object.hasOwn(ROUTES,target))return;
     event.preventDefault();go(target);
+    if(anchor.dataset.helpAction==='moneylines'){const market=document.getElementById('market-select');market.value='h2h';market.dispatchEvent(new Event('change',{bubbles:true}));market.focus({preventScroll:true});market.scrollIntoView({block:'center',behavior:'instant'});}
+    if(anchor.dataset.helpAction==='connect'){const input=document.getElementById('api-key-input');for(let node=input?.parentElement;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;input?.scrollIntoView({block:'center',behavior:'instant'});input?.focus({preventScroll:true});}
   });
   document.getElementById('jump-section').addEventListener('change',event=>go(event.target.value));
   const restore=()=>go(location.hash.slice(1),{history:false,focus:false});

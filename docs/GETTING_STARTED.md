@@ -1,0 +1,33 @@
+# Get started with PogePicks
+
+Open the app, then choose **Getting started** in the navigation. On a phone, use **More → Getting started**.
+
+## Research a player
+
+1. Open **Player analysis**, choose a league, team and athlete.
+2. Choose a stat and enter your target line, such as 24.5 points.
+3. Read the game chart, sample size and source. Check that real game records loaded; simulated examples are labeled.
+
+Public game-history feeds do not need an Odds API key. Historical hit rates describe past games and do not establish the chance of the next outcome.
+
+## Compare prices at Polymarket or another site
+
+1. Open **Line shopping → Odds API connection & key**. Paste your Odds API key and select **Save & verify**. The key saves privately on this local server across release folders.
+2. Choose the upcoming matchup and market. In **Price sources**, choose **Polymarket**, **Polymarket US** or another site. Use **Choose several sites** for up to ten named providers.
+3. Select **Get current odds**. Read the exact line, offered price, source, fees and update time together.
+
+The selection saves in this browser and syncs with the Generator. Changing a selection does not request prices. Prices come through **The Odds API**, rather than a direct exchange account connection. Polymarket and Polymarket US are separate sources. Your feed access and the site's posted markets determine coverage; NBA player props may be unavailable. If nothing is returned, choose another site or try moneylines/game totals, then request prices again.
+
+If the app says the site is excluded by your Book profile, open **Research tools → Book profiles**, edit the active profile, and check the named site under **Available sites**. Save the profile, then retry. No checked sites means all returned sources are allowed. Advanced IDs preserve other saved providers.
+
+## Run the NBA Generator
+
+1. Open **NBA Generator** and select **Load verified NBA games**, then choose a matchup.
+2. Choose your market and price source. Review the active Book profile and saved fee assumptions. Blank fees mean unknown; entering 0 explicitly assumes no winning-profit commission.
+3. Select **Find NBA research candidates**. Read the historical results, experimental estimate, uncertainty, reasons and source times. An empty shortlist means no line met all checks.
+
+Provider requests can consume credits. The app runs a scan only when requested. **Manual line research** uses your supplied price with actual player history; it does not verify a posted offer. See [NBA_GENERATOR.md](NBA_GENERATOR.md) for assumptions and calculations.
+
+## On your phone
+
+Use the bottom tabs for Home, Player, Prices and Generator. **More** opens the other workspaces even when you have scrolled down. Tap More again or press Escape to close it. Book profiles and saved research use cards on narrow screens. Long game charts scroll sideways so their labels stay readable. **Settings & connections → Text size** saves Comfortable/Large for this browser.

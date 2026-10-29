@@ -1,6 +1,11 @@
 /** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
-export const VERSION='1.12.0';
+export const VERSION='1.12.1';
 export const RELEASES=[
+ {version:'1.12.1',changes:[
+  'Choose an individual price source, including separate Polymarket and Polymarket US choices, in Line shopping and the NBA Generator. Choices stay in sync and save in this browser. Coverage depends on the connected Odds API feed.',
+  'A Getting started workspace explains player history, current prices and Generator research in short steps. Empty source results offer a clear next action without automatically requesting more prices.',
+  'Phone navigation stays within reach, Book profiles use named-site checkboxes, and research tables become readable cards. Named-source/profile conflicts and settings changes during pending scans now have explicit handling.'
+ ]},
  {version:'1.12.0',changes:[
   'Larger readable type, saved Comfortable/Large text settings, clearer chart axes, value labels and line markers, plus keyboard/tap details. Small screens scroll long game histories instead of shrinking chart text.',
   'A separate NBA Pick Generator compares points, rebounds, assists and threes with real roster history, current exact-contract prices, supplied fees and settlement rules. Manual scenarios work without requesting sportsbook prices.',
