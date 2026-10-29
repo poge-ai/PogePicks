@@ -22,6 +22,7 @@ import {createUserConfig} from './lib/user-config.mjs';
 import {resolveBookSelection} from './public/bookmakers.mjs';
 import {createNbaApi} from './lib/nba-api.mjs';
 import {routeNbaApi} from './lib/nba-http.mjs';
+import {createNbaStore} from './lib/nba-store.mjs';
 import {createWorkbenchStore} from './lib/workbench-store.mjs';
 import {createPriceAlerts} from './lib/price-alerts.mjs';
 import {parseBackup,auditPaper} from './public/workbench-audit.mjs';
@@ -169,7 +170,7 @@ async function loadPlayerLogs({sport,id,name,team,refresh=false}){
     }
   return task;
 }
-const nbaApi=createNbaApi({playerLogs:loadPlayerLogs});
+const nbaApi=createNbaApi({playerLogs:loadPlayerLogs,store:createNbaStore()});
 
 async function handleApi(url, res) {
   if(url.pathname==='/api/v1/nba'||url.pathname.startsWith('/api/v1/nba/')){const result=await routeNbaApi(url,nbaApi);return json(res,result.status,result.body);}
