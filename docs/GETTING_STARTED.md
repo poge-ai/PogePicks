@@ -55,3 +55,11 @@ For soccer, choose a competition, then **Analyze match**. The **Signals** view s
 ### When the NFL scan has no picks
 
 Read **Why no qualified picks?** before changing your inputs. A blank fee means unknown, not zero; supply your actual fee or an explicit scenario. Check source coverage if no lines were returned, and inspect **All assessed lines** for history, role-change, uncertainty or settlement reasons. The update repairs current NFL statistics and alignment without guaranteeing that every scan will qualify a pick. [Data sources and verification](DATA_SOURCES.md) explains the new NFL and soccer records and the FotMob research link.
+
+## NFL zero-lines result
+
+If a report says no players were assessed, read the coverage heading. **Quotes need a current update** means source timestamps failed the price-age check, not that the algorithm rejected every player. Use **All 5 NFL player markets**, refresh explicitly, or choose **Assess returned lines for research** to inspect statistics while keeping expired prices out of the shortlist. Provider credits may apply to explicit market requests. See [the NFL guide](FOOTBALL_API.md).
+
+## More soccer markets
+
+In Soccer → Signals, choose **Winner**, **Team shots** or **Players**. Winner keeps Draw alongside both teams. Team/player targets need recorded statistics; missing data stays unavailable. For a player, load the selected team's verified roster before running the scan. **Over 0.5** means one or more. These new reports export separately and remain experimental research, with no verified posted offer. See [the market guide](SOCCER_MARKETS.md).

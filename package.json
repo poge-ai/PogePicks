@@ -1,7 +1,7 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.14.4",
-  "description": "PogePicks: recent-form player forecasts, soccer predictive goals research and clear sport navigation.",
+  "version": "1.15.0",
+  "description": "PogePicks: NFL market recovery and source-backed soccer goals, results, shots and player research.",
   "type": "module",
   "scripts": {
     "start": "node server.js",

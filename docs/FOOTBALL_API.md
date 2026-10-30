@@ -1,4 +1,4 @@
-# NFL Football · v1.14.4
+# NFL Football · v1.15.0
 
 PogePicks now exposes an NFL data service and a dedicated football Generator inside the existing local server. It normalizes attributed provider data; it does not independently collect stadium statistics or certify live scores. NFL means American football, with all 32 franchises.
 
@@ -22,6 +22,16 @@ Supported markets:
 | `player_pass_tds` | `pass_tds` |
 
 The model supports full-game player statistics including overtime. Team moneylines, game totals and spreads remain available in Line shopping; this NFL Generator evaluates the five player markets above. It does not add college football or touchdown-scorer contracts.
+
+## Empty scans and recovery
+
+A scan with zero assessed lines has not rejected players through the model. The report now distinguishes no returned market, old/unknown quote timestamps, roster-identity failures and unavailable history. Quote counts show returned, fresh, sent-to-assessment, old and unknown-time records per market. Fresh quotes can still fail later fee, settlement and statistical checks.
+
+**All 5 NFL player markets** is the default live choice. It requests the five supported markets together in one provider HTTP request, then assesses only returned exact contracts. A selected individual market never silently changes. Provider credits depend on requested markets, regions/sources and the plan; one HTTP call is not necessarily one credit. The eight-player / eighty-contract scan bound applies across the combined markets.
+
+**Refresh this scan** explicitly bypasses report and price caches. A new retrieval cannot make the provider's original timestamp newer. **Assess returned lines for research** explicitly allows old/unknown-time contracts to reach the history/model stage; their prices remain expired and cannot qualify. It is useful for reading actual statistics at a returned line, not finding an executable offer. With zero assessments, empty table filters are hidden. Manual line research remains available without any odds lookup.
+
+The local live API additionally accepts `market: "all"`, `refresh: true` and `researchStale: true`. These boolean controls never weaken identity, source, fee, settlement or qualification checks.
 
 ## Shared algorithm, football parameters
 

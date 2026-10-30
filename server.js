@@ -1,3 +1,4 @@
+import {createSoccerMarketService} from './lib/soccer-market-service.mjs';
 import {createSoccerApi} from './lib/soccer-api.mjs';
 import {createSoccerService} from './lib/soccer-service.mjs';
 import {routeSoccerApi} from './lib/soccer-http.mjs';
@@ -110,15 +111,16 @@ async function providerFetch(url, cacheKey, ttlMs, force=false) {
   return value;
 }
 
-async function fetchEventPrices({sport,eventId,market,books='us'},force=false){
+async function fetchEventPrices({sport,eventId,market,books='us',refresh=false},force=false){
+ const requested=market.split(',');if(requested.length>5||new Set(requested).size!==requested.length||requested.some(m=>!MARKETS[sport]?.has(m)))throw Object.assign(Error('Unsupported price markets.'),{status:400});
  const selection=resolveBookSelection(books);
  const selector=selection.mode==='bookmakers'?`bookmakers=${encodeURIComponent(selection.value)}`:`regions=${encodeURIComponent(selection.value)}`;
- const value=await providerFetch(`/v4/sports/${sport}/events/${encodeURIComponent(eventId)}/odds?markets=${encodeURIComponent(market)}&${selector}`,`odds-${sport}-${eventId}-${market}-${selection.id}`,30_000,force);
+ const value=await providerFetch(`/v4/sports/${sport}/events/${encodeURIComponent(eventId)}/odds?markets=${encodeURIComponent(market)}&${selector}`,`odds-${sport}-${eventId}-${market}-${selection.id}`,30_000,force||refresh);
  const league={basketball_nba:'NBA',americanfootball_nfl:'NFL',baseball_mlb:'MLB',icehockey_nhl:'NHL'}[sport];
- const normalized=normalizeMarketPayload(value.data,{sport:league,eventId,market});
+ const parts=requested.map(m=>normalizeMarketPayload(value.data,{sport:league,eventId,market:m})),normalized={...parts[0],outcomes:parts.flatMap(p=>p.outcomes),rejected:parts.reduce((n,p)=>n+p.rejected,0)};
  if(selection.mode==='bookmakers'){const count=normalized.outcomes.length;normalized.outcomes=normalized.outcomes.filter(q=>selection.keys.includes(q.bookmakerKey));normalized.rejected+=count-normalized.outcomes.length;}
  let historyWarning=null;
- try{await marketHistory.append(sport,eventId,market,normalized.outcomes,value.fetchedAt);}catch{historyWarning='Prices loaded, but this observation could not be saved to local history.';}
+ try{for(const m of requested)await marketHistory.append(sport,eventId,m,normalized.outcomes.filter(q=>q.market===m),value.fetchedAt);}catch{historyWarning='Prices loaded, but this observation could not be saved to local history.';}
  const context={sport,eventId,market,books:selection.id,startsAt:normalized.event.startsAt,outcomes:normalized.outcomes.map(q=>({...q,eventLabel:`${normalized.event.awayTeam} @ ${normalized.event.homeTeam}`,startsAt:normalized.event.startsAt,observedAt:value.fetchedAt,sourceKind:'live'}))};
  oddsContexts.set(contextId(context),context);if(oddsContexts.size>100)oddsContexts.delete(oddsContexts.keys().next().value);
  return {...normalized,outcomes:context.outcomes,market,selection:selection.label,selectionId:selection.id,sourceCount:new Set(normalized.outcomes.map(q=>q.bookmakerKey)).size,remaining:value.remaining,fetchedAt:value.fetchedAt,historyWarning};
@@ -178,7 +180,8 @@ async function loadPlayerLogs({sport,id,name,team,refresh=false}){
   return task;
 }
 const nbaApi=createNbaApi({playerLogs:loadPlayerLogs,store:createNbaStore()});
-const soccerApi=createSoccerApi({store:createSportsStore({namespace:'soccer-api-v2',keyPattern:/^(directory:[a-z]{3}\.1|schedule:[a-z]{3}\.1:[1-7]|history:[a-z]{3}\.1:\d{1,20})$/})});
+const soccerApi=createSoccerApi({store:createSportsStore({namespace:'soccer-api-v3',keyPattern:/^(directory:[a-z]{3}\.1|schedule:[a-z]{3}\.1:[1-7]|(?:history|roster):[a-z]{3}\.1:\d{1,20}|player:[a-z]{3}\.1:\d{1,20}:\d{1,20})$/})});
+const soccerMarketService=createSoccerMarketService({api:soccerApi});
 const soccerService=createSoccerService({api:soccerApi,providerFetch,hasOddsKey:()=>isConfigured(KEY),checkOdds:()=>diagnostic(),getSettings:()=>toolsStore.read()});
 const footballApi=createFootballApi({playerLogs:loadPlayerLogs,store:createSportsStore({namespace:'football-api-v2',keyPattern:/^(roster:[A-Z]{2,3}|player:[A-Z]{2,3}:\d{1,20}|team:[A-Z]{2,3}:[235]|schedule:(?:[1-9]|1[0-4]))$/})});
 const footballGenerator=createGeneratorService({league:'NFL',nbaApi:footballApi,getPrices:context=>fetchEventPrices(context,false),getSettings:()=>toolsStore.read(),hasOddsKey:()=>isConfigured(KEY)});
@@ -349,7 +352,7 @@ async function handleGenerator(req,res,service=generatorService){
   const result=await service.scan(JSON.parse(raw));return json(res,200,result);
  }catch(error){
   if(error instanceof SyntaxError)return json(res,400,{error:'Invalid generator JSON.'});
-  const known=['INVALID_GENERATOR_REQUEST','GENERATOR_BUSY','GENERATOR_SETTINGS_UNAVAILABLE','SOURCE_PROFILE_CONFLICT','ODDS_KEY_REQUIRED','EVENT_UNAVAILABLE','EVENT_UNVERIFIED','PLAYER_NOT_FOUND','INVALID_REQUEST','SOURCE_UNAVAILABLE','INVALID_SOURCE_DATA','OFFER_UNAVAILABLE'].includes(error.code);
+  const known=['INVALID_GENERATOR_REQUEST','GENERATOR_BUSY','GENERATOR_SETTINGS_UNAVAILABLE','SOURCE_PROFILE_CONFLICT','ODDS_KEY_REQUIRED','EVENT_UNAVAILABLE','EVENT_UNVERIFIED','PLAYER_NOT_FOUND','INVALID_REQUEST','SOURCE_UNAVAILABLE','INVALID_SOURCE_DATA','OFFER_UNAVAILABLE','NOT_FOUND'].includes(error.code);
   const message=known?error.message:[401,403].includes(error.status)?'The odds provider rejected the configured key. Test the connection in Line shopping.':error.status===429?'A provider quota was reached. Check the connection and usage before retrying.':'Verified sports research could not be loaded. Check source availability in Settings and try again.';
   return json(res,known?error.status||400:502,{error:message,code:known?error.code:'GENERATOR_SOURCE_UNAVAILABLE'});
  }
@@ -359,6 +362,7 @@ http.createServer(async (req, res) => {
   // Reject malicious Host values to reduce local-server DNS rebinding exposure.
   const host = String(req.headers.host || '').split(':')[0].toLowerCase();
   if (host && !['localhost','127.0.0.1'].includes(host)) return json(res, 403, {error:'This server is only available locally.'});
+  if (req.method === 'POST' && req.url === '/api/soccer-market-research') return handleGenerator(req,res,soccerMarketService);
   if (req.method === 'POST' && req.url === '/api/soccer-research') return handleGenerator(req,res,soccerService);
   if (req.method === 'POST' && req.url === '/api/football-generator') return handleGenerator(req,res,footballGenerator);
   if (req.method === 'POST' && req.url === '/api/nba-generator') return handleGenerator(req,res);
