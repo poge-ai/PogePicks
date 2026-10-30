@@ -32,3 +32,5 @@ test('the same match from different provider IDs and date precisions cannot doub
 });
 
 test('malformed saved proxy and predictive details cannot break research cards',()=>{const report={...soccerResearch(input),id:'example'};assert.deepEqual(parseSoccerSaved(JSON.stringify([{...report,validation:{tested:2,brier:'bad',benchmarkBrier:0}}])),[]);for(const predictive of [{kind:'Gamma',mean:'bad',rateVariance:0},{kind:'Gamma',mean:null,rateVariance:0},{kind:'Gamma',mean:1,rateVariance:null},{kind:'Gamma',mean:1,rateVariance:-1}])assert.deepEqual(parseSoccerSaved(JSON.stringify([{...report,predictive}])),[]);});
+
+test('saved period coverage must have bounded, internally consistent club counts',()=>{const report={...soccerResearch(input),id:'coverage-example'};assert.equal(parseSoccerSaved(JSON.stringify([report])).length,1);for(const periodCoverage of ['bad',{window:20},{window:20,home:{recorded:21,total:20},away:{recorded:20,total:20}},{window:20,home:{recorded:12,total:10},away:{recorded:20,total:20}}])assert.equal(parseSoccerSaved(JSON.stringify([{...report,periodCoverage}])).length,0);});

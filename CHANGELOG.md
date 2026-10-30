@@ -1,3 +1,12 @@
+## v1.17.0 — Soccer coverage and player scan choices (October 30, 2026)
+
+- Player generators accept explicit roster IDs and American payout bounds before scanning. Quotes, candidates and shortlists respect the choices; invalid bounds/IDs fail without silently widening the scan.
+- NFL no-quote recovery explains prediction-exchange coverage and keeps scan settings open. Explicit US sportsbook recovery turns off profile site restrictions only for the scan, retaining saved fees/rules and requiring an explicit scan submission.
+- Unpriced manual target research runs actual roster/history checks with no odds connection. No price, break-even requirement or return is invented, and an unpriced line never becomes a qualified betting offer.
+- Soccer adds explicit club aliases, historical-opponent identity joins, partial-season archive gap recovery and bounded shared match-summary hydration for recorded HT/team statistics. Conflicting finals are excluded and missing fields stay unavailable.
+- Soccer's declared recent twenty-fixture coverage window now matches its overall fit window; latest-five, minimum period/venue and conflict screens remain. Named-club coverage, FT/HT and availability filters, and explicit history refresh improve navigation.
+- Verification: 335 automated tests and browser checks passed. Added server/model regressions for scan selection, profile recovery, unpriced NFL, club/date joins, actual summary fields, request coalescing and recent-score gaps. Browser checks cover the screenshot's empty NFL exchange workflow, selected NBA players/odds, exports and 320–1440px layouts. Live provider coverage and predictive accuracy remain unverified in this cloud.
+
 ## v1.16.0 — Broader data and sport generators (October 30, 2026)
 
 - Player picks now includes separate NBA, MLB and NHL generators under one sport picker. NFL and soccer retain their workspaces, with explicit source and quote-age recovery.

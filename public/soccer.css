@@ -9,3 +9,9 @@
 
 .soccer-market-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 18px}.soccer-market-tabs button{min-height:44px;border:1px solid var(--border);border-radius:9px;background:var(--panel);color:var(--text);font:inherit;padding:10px 8px}.soccer-market-tabs [aria-pressed=true]{border-color:#e9b347;background:#e9b34719;color:#e9b347}.soccer-result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}.soccer-result-grid>div{display:grid;gap:8px;padding:14px;border:1px solid var(--border);border-radius:10px;overflow-wrap:anywhere}.soccer-result-grid strong,.soccer-target-chance{font-size:1.8rem;color:#24c5ac}.soccer-extra-settings{padding:22px;margin-bottom:18px}.soccer-extra-settings h3{margin:0 0 18px}.generator-recovery{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.generator-recovery button{white-space:normal}
 @media(max-width:550px){.soccer-market-tabs{gap:6px}.soccer-market-tabs button{font-size:.8rem;padding-inline:4px}.soccer-result-grid{grid-template-columns:1fr}.soccer-result-grid>div{grid-template-columns:minmax(0,1fr) auto;align-items:center}.soccer-extra-settings{padding:16px}}
+
+.soccer-result-filters{display:flex;flex-wrap:wrap;gap:1rem;align-items:end;margin-block:1rem}
+.soccer-result-filters label{flex:1 1 200px;min-width:0}
+.soccer-result-filters select{width:100%}
+.soccer-result-filters p{flex-basis:100%;margin:0}
+.soccer-coverage-warning{color:var(--muted);padding:.75rem;border-left:3px solid var(--soccer-gold,#f5bc48);font-size:.9rem;line-height:1.5}

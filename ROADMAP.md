@@ -1,4 +1,12 @@
-# PogePicks roadmap — Sports data and generators v1.16.0
+# PogePicks roadmap — Coverage and scan choices v1.17.0
+
+## Completed in v1.17.0
+
+- Explicit pre-scan roster selection and offered-odds ranges across franchise generators; selected contracts and actual prices remain scoped through assessment/ranking.
+- NFL source-coverage recovery, per-scan site-filter override and unpriced roster/threshold research. No source substitution, fabricated odds or automatic price scan.
+- Canonical soccer club joins, partially missing schedule recovery, relegated-opponent identities and bounded shared summary backfills for actually recorded half-time/team statistics.
+- Model-window coverage counts, local period/availability filters and explicit soccer history refresh. No lower sample threshold or inferred first-half score.
+- Next: verify provider availability under the user's actual feed, expand licensed first-half/player data where sources lack coverage, and evaluate frozen prospective forecasts before any accuracy claim.
 
 ## Completed in v1.16.0
 

@@ -1,14 +1,16 @@
-# PogePicks v1.16.0 — Broader sports data and generators
+# PogePicks v1.17.0 — Soccer coverage and player scan choices
 
-**Player picks** now has an NBA / MLB / NHL sport picker with separate live/manual generators and saved in-page results. NFL and soccer retain their existing workspaces. Phone navigation stays compact: Home / Picks / NFL / Soccer / Prices / More.
+Choose **Player picks → NBA → Choose players & odds range** to load the two rosters, select up to eight players and set optional minimum/maximum American odds. The next scan applies these choices before assessing history and ranking lines. Leave players/ranges blank for the existing broad scan. Available offers stay at their actual posted thresholds and prices. You can still research your own exact line and odds under **Manual line research**.
 
-The APIs retain more recorded opportunity data: NBA attempts/minutes; NFL attempts, completions, carries, targets and air-yard context; MLB plate appearances, pitch counts, exact outs and starts; NHL ice time and shots faced. Fields appear only when actually supplied. MLB/NHL now have audited versioned APIs, canonical identities, history, form, schedules, source diagnostics and OpenAPI guides. See [sports data and generator details](docs/SPORTS_DATA.md).
+**NFL source recovery:** prediction exchanges can return team markets without any player props. An empty scan now keeps settings open and offers **Choose US player-prop sources**. This selects US sportsbooks, all five player markets and an explicit per-scan override of profile site restrictions. Saved fees and settlement checks still apply. Review the settings and submit the scan; changing choices does not request prices. Your saved Book profile is unchanged.
 
-Generators check recent stat coverage and use role-appropriate batting/pitching/skater/goalie samples. Conflicting games are excluded. When sound statistical research exists but no price qualifies, a clearly labeled research list ranks it without promoting it to an eligible offer. Existing fee, source, settlement and quote-age checks remain.
+**Research without a posted price:** choose **Manual line research → Research this target without a price**. Load a player, choose a statistic, target and side, then evaluate recorded history. This needs no odds connection, invents no price and never qualifies as a priced pick. Optional stats-provider charges may still apply. The same controls are available in NBA, NFL, MLB and NHL research.
 
-Soccer player history expands to twenty verified appearances, preferring exact-ID game logs and using shared box-score fallback. Regulation-only player research excludes extra-time fixtures. Team-shot research now compares production with the opponent's conceded counts. Missing statistics stay unavailable. See [soccer market details](docs/SOCCER_MARKETS.md).
+**More usable soccer history:** canonical club joins include Espanol/Espanyol and other explicit aliases. Exact club/date/final-score matches fill recorded half-time scores; attributed archives can also fill gaps within a partially loaded season. Verified historical opponents remain resolvable after relegation. Missing recent scores/team shots are requested from at most twenty shared ESPN summaries per team, with exact fixture/final-score checks and three simultaneous summary requests. Missing records remain unavailable.
 
-The NFL all-market scan, current-price retry, expired-line research and detailed coverage explanations remain included. No npm dependencies or frontend build are required. Existing keys and Research Tools stay available. Estimates remain experimental; implementation tests do not establish calibrated future accuracy or betting profitability.
+Soccer now shows period coverage for each named club in the actual twenty-fixture recent coverage window. Filter **Full-time / Half-time** or **Estimates with enough data**, and use **Refresh selected match history** to recheck public sources. These controls make usable full-time research easier to find when first-half records are absent. They do not lower sample/venue/recent-game requirements or claim that every match has enough evidence. See [the soccer guide](docs/SOCCER.md).
+
+All NBA/NFL/MLB/NHL generators, soccer markets, saved keys, readable phone layouts and Research Tools remain included. Public providers remain attributed. No npm dependencies or frontend build are required. Forecasts are experimental and uncalibrated; tests do not establish live coverage, future accuracy or profitability. See [sports data details](docs/SPORTS_DATA.md).
 
 **NFL Football:** open the new navigation section. Load a verified game to compare passing yards, rushing yards, receiving yards, receptions or passing touchdowns. Or choose **Manual line research** to evaluate your own line and price with actual roster history. The shared threshold algorithm uses football-specific 8/16-game evidence windows, chronological replay, fee assumptions and explicit reasons when nothing qualifies. The main NFL analyzer now shares the same API. See [the football guide](docs/FOOTBALL_API.md).
 
@@ -45,14 +47,14 @@ Open **Research tools** in the sidebar or mobile menu:
 
 Research Tools data saves privately across release folders. Export/preview/restore backups exclude API keys and browser-local board/combo data. Restoring pauses monitoring and retains current request usage. Paper orders are simulations; no real bets are placed. See [the Research Tools guide](docs/RESEARCH_TOOLS.md) for workflows, storage limits and release-by-release changes.
 
-The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.16.0 and v1.15.0.
+The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.17.0 and v1.16.0.
 
 ## Open this version on Windows
 
 1. Close the previous PogePicks server terminal.
 2. Download this branch using GitHub’s **Code → Download ZIP**, then extract the ZIP to a new folder.
 3. Double-click **start-windows.bat**. Install [Node.js LTS](https://nodejs.org/) first if prompted.
-4. Confirm **v1.16.0** in the dashboard. Leave the terminal open while using the app.
+4. Confirm **v1.17.0** in the dashboard. Leave the terminal open while using the app.
 
 On Mac/Linux run `sh start-mac-linux.sh`, or run `npm start` from the project folder and open `http://127.0.0.1:3000`. Node 18+ is required; current LTS is recommended. If an old dashboard appears, close its server and press Ctrl+Shift+R in the new tab.
 

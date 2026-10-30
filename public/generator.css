@@ -31,3 +31,10 @@
 
 .generator-step>label{display:grid;gap:8px;margin-block:14px;font-size:.875rem;color:var(--muted)}.generator-step .generator-form-grid{align-items:start}.generator-live-form{align-items:start}.generator-diagnostics{margin:16px 0;padding:16px;border:1px solid var(--border);border-radius:10px;background:var(--side);color:var(--muted);font-size:.85rem;line-height:1.8}.generator-diagnostics:empty{display:none}.generator-diagnostics h3{font-size:1rem;color:var(--text);margin-bottom:8px}.generator-diagnostics p+p{margin-top:8px}.generator-output .projections-table .projection-player>div{margin-left:84px;min-width:0}.generator-output .projections-table .projection-player strong{overflow-wrap:anywhere}
 @media(max-width:600px){.generator-output .projections-table .projection-player>div{margin-left:96px}.generator-diagnostics{padding:13px}.generator-step>label{font-size:1rem}}
+
+.generator-player-settings{margin-top:1rem;padding:1rem;border:1px solid var(--border);border-radius:12px}
+.generator-player-settings summary{cursor:pointer;font-weight:650}
+.generator-player-settings select[multiple]{min-height:9rem;width:100%;margin-block:.5rem;padding:.5rem}
+.generator-player-settings label{display:block;margin-top:.75rem}
+.generator-player-settings .generator-form-grid label{min-width:0}
+.generator-controls .tools-check input{width:auto;min-width:1.1rem;min-height:1.1rem;flex:none}

@@ -1,4 +1,6 @@
-# Sports data and generators · v1.16.0
+# Sports data and generators · v1.17.0
+
+Player scans now support explicit roster IDs, offered-odds ranges, per-scan profile-site overrides and unpriced target research. Soccer adds exact alias/gap joins and bounded verified summary backfills with declared recent coverage. See [NBA_GENERATOR.md](NBA_GENERATOR.md), [FOOTBALL_API.md](FOOTBALL_API.md) and [SOCCER.md](SOCCER.md).
 
 Open **Player picks** and choose NBA, MLB or NHL in the sport picker. NFL retains its own workspace; Soccer retains Goals, Winner, Team shots and Players. Phone navigation remains six tabs: Home, Picks, NFL, Soccer, Prices, More. Each player generator keeps separate inputs/results and uses the same accessible layout, local filters, ranking controls and exports.
 
