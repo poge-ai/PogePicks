@@ -1,0 +1,27 @@
+# Review Render's displayed instance/disk costs before creating this service.
+services:
+  - type: web
+    name: pogepicks-private
+    runtime: node
+    plan: starter
+    buildCommand: node --version
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: false
+    disk:
+      name: pogepicks-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: POGEPICKS_HOSTED
+        value: "1"
+      - key: POGEPICKS_USERNAME
+        value: owner
+      - key: POGEPICKS_PASSWORD
+        sync: false
+      - key: POGEPICKS_CONFIG_DIR
+        value: /var/data/pogepicks/config
+      - key: POGEPICKS_HISTORY_DIR
+        value: /var/data/pogepicks/history

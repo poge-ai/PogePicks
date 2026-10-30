@@ -1,3 +1,4 @@
+import {createSiteAccess} from './lib/site-access.mjs';
 import {createCountLeagueApi,countLeagueOpenApi} from './lib/count-league-api.mjs';
 import {createSoccerMarketService} from './lib/soccer-market-service.mjs';
 import {createSoccerApi} from './lib/soccer-api.mjs';
@@ -45,6 +46,7 @@ for(const [name,value] of Object.entries(userConfig.legacy))
   if(!['ODDS_API_KEY','REALTIME_SPORTS_API_KEY'].includes(name)&&!process.env[name])process.env[name]=value;
 
 const PORT = Number(process.env.PORT || 3000);
+const siteAccess=createSiteAccess({port:PORT});
 const marketHistory=createMarketHistory();
 const toolsStore=createWorkbenchStore();
 const oddsContexts=new Map();
@@ -280,15 +282,7 @@ async function saveKeyFile(value,envName='ODDS_API_KEY') {
   else{REALTIME_KEY=value;realtimeLastSuccess=null;realtimeLastError=null;realtimeCooldownUntil=0;realtimeAuth={verified:false,code:'NOT_TESTED',message:'Key saved. Test connection to verify.'};realtimeAuthExpiry=0;playerLogRequests.clear();}
 }
 async function handleConfig(req, res,provider='odds') {
-  const origin = req.headers.origin;
-  if (origin) {
-    let allowed = false;
-    try {
-      const uri = new URL(origin);
-      allowed = ['localhost', '127.0.0.1'].includes(uri.hostname) && uri.port === String(PORT) && uri.protocol === 'http:';
-    } catch { /* invalid origin */ }
-    if (!allowed) return json(res, 403, {error:'Only the local PogePicks website can change its API key.'});
-  }
+  if(!siteAccess.originAllowed(req.headers.origin))return json(res,403,{error:'Only the configured PogePicks website can change its API key.'});
   if (!String(req.headers['content-type'] || '').startsWith('application/json')) return json(res, 415, {error:'Expected a JSON request.'});
   let raw = '';
   try {
@@ -326,8 +320,7 @@ async function handleConfig(req, res,provider='odds') {
   }
 }
 async function handleTools(req,res){
- const origin=req.headers.origin;
- if(origin){try{const u=new URL(origin);if(u.protocol!=='http:'||!['localhost','127.0.0.1'].includes(u.hostname)||u.port!==String(PORT))return json(res,403,{error:'Only the local PogePicks site can change research tools.'});}catch{return json(res,403,{error:'Invalid local origin.'});}}
+ if(!siteAccess.originAllowed(req.headers.origin))return json(res,403,{error:'Only the configured PogePicks website can change research tools.'});
  if(!String(req.headers['content-type']||'').startsWith('application/json'))return json(res,415,{error:'Expected JSON.'});
  let raw='';
  try{
@@ -350,8 +343,7 @@ async function handleTools(req,res){
 }
 
 async function handleGenerator(req,res,service=generatorService){
- const origin=req.headers.origin;
- if(origin){try{const u=new URL(origin);if(u.protocol!=='http:'||!['localhost','127.0.0.1'].includes(u.hostname)||u.port!==String(PORT))return json(res,403,{error:'Only the local PogePicks site can run generator scans.'});}catch{return json(res,403,{error:'Invalid local origin.'});}}
+ if(!siteAccess.originAllowed(req.headers.origin))return json(res,403,{error:'Only the configured PogePicks website can run generator scans.'});
  if(!String(req.headers['content-type']||'').startsWith('application/json'))return json(res,415,{error:'Expected a JSON generator request.'});
  let raw='';try{for await(const chunk of req){raw+=chunk.toString('utf8');if(Buffer.byteLength(raw)>16000)return json(res,413,{error:'Generator request exceeds 16 KB.'});}
   const result=await service.scan(JSON.parse(raw));return json(res,200,result);
@@ -364,9 +356,12 @@ async function handleGenerator(req,res,service=generatorService){
 }
 
 http.createServer(async (req, res) => {
-  // Reject malicious Host values to reduce local-server DNS rebinding exposure.
-  const host = String(req.headers.host || '').split(':')[0].toLowerCase();
-  if (host && !['localhost','127.0.0.1'].includes(host)) return json(res, 403, {error:'This server is only available locally.'});
+  // Minimal liveness only: no provider calls, configuration or user information.
+  if(req.method==='GET'&&req.url==='/healthz')return json(res,200,{status:'ok'});
+  if(!siteAccess.hostAllowed(req.headers.host))return json(res,403,{error:'Use the configured PogePicks website address.'});
+  const denied=siteAccess.authorize(req);
+  if(denied){for(const [name,value] of Object.entries(denied.headers))res.setHeader(name,value);return json(res,denied.status,{error:denied.message});}
+  if(siteAccess.hosted){res.setHeader('Vary','Authorization');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','same-origin');}
   if (req.method === 'POST' && req.url === '/api/soccer-market-research') return handleGenerator(req,res,soccerMarketService);
   if (req.method === 'POST' && req.url === '/api/soccer-research') return handleGenerator(req,res,soccerService);
   if (req.method === 'POST' && req.url === '/api/football-generator') return handleGenerator(req,res,footballGenerator);
@@ -385,10 +380,10 @@ http.createServer(async (req, res) => {
   if (!resolved.startsWith(PUBLIC + path.sep)) return json(res, 403, { error: 'Forbidden' });
   try {
     const content = await fs.readFile(resolved);
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(resolved)] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(resolved)] || 'application/octet-stream', 'Cache-Control': siteAccess.hosted?'private, no-store':'no-cache', 'X-Content-Type-Options': 'nosniff' });
     res.end(content);
   } catch { json(res, 404, { error: 'Not found' }); }
-}).listen(PORT, '127.0.0.1', () => console.log(`PogePicks v${VERSION} running at http://localhost:${PORT}\nOdds API key: ${isConfigured(KEY) ? 'configured (use the dashboard to verify)' : 'not configured (demo mode)'}`)).on('error', error => {
+}).listen(PORT, siteAccess.bindAddress, () => console.log(`PogePicks v${VERSION} running at ${siteAccess.origin||'http://localhost:'+PORT}${siteAccess.hosted?' (private password access)':''}\nOdds API key: ${isConfigured(KEY) ? 'configured (use the dashboard to verify)' : 'not configured (demo mode)'}`)).on('error', error => {
   console.error(`Could not start PogePicks: ${error.code === 'EADDRINUSE' ? `port ${PORT} is already in use. Close the older PogePicks server or change PORT in .env.` : error.message}`);
   process.exitCode = 1;
 });

@@ -1,4 +1,9 @@
-# PogePicks v1.17.0 — Soccer coverage and player scan choices
+# PogePicks v1.17.1 — Private hosting for iPhone
+
+**Use PogePicks privately on your iPhone:** this update includes password-protected hosted mode and a [Render setup tutorial](docs/PRIVATE_HOSTING.md). The included `render.yaml` configures a paid Node web service and persistent data disk; review Render's costs before creating it. Choose your own website password, deploy through your own account, then open its HTTPS link in Safari and add it to the Home Screen. No live deployment or hosting charge has been created here.
+
+Desktop startup continues to use localhost. Hosted pages, assets and APIs require the owner login, with exact public-origin checks for writes. The hosted server has separate storage, so enter your sports API key there once. Keys, Research Tools and sports/quote history persist on the configured disk; browser-only saved research stays on that device. See the guide for updates, password changes and limits.
+
 
 Choose **Player picks → NBA → Choose players & odds range** to load the two rosters, select up to eight players and set optional minimum/maximum American odds. The next scan applies these choices before assessing history and ranking lines. Leave players/ranges blank for the existing broad scan. Available offers stay at their actual posted thresholds and prices. You can still research your own exact line and odds under **Manual line research**.
 
@@ -47,14 +52,14 @@ Open **Research tools** in the sidebar or mobile menu:
 
 Research Tools data saves privately across release folders. Export/preview/restore backups exclude API keys and browser-local board/combo data. Restoring pauses monitoring and retains current request usage. Paper orders are simulations; no real bets are placed. See [the Research Tools guide](docs/RESEARCH_TOOLS.md) for workflows, storage limits and release-by-release changes.
 
-The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.17.0 and v1.16.0.
+The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.17.1 and v1.17.0.
 
 ## Open this version on Windows
 
 1. Close the previous PogePicks server terminal.
 2. Download this branch using GitHub’s **Code → Download ZIP**, then extract the ZIP to a new folder.
 3. Double-click **start-windows.bat**. Install [Node.js LTS](https://nodejs.org/) first if prompted.
-4. Confirm **v1.17.0** in the dashboard. Leave the terminal open while using the app.
+4. Confirm **v1.17.1** in the dashboard. Leave the terminal open while using the app.
 
 On Mac/Linux run `sh start-mac-linux.sh`, or run `npm start` from the project folder and open `http://127.0.0.1:3000`. Node 18+ is required; current LTS is recommended. If an old dashboard appears, close its server and press Ctrl+Shift+R in the new tab.
 
