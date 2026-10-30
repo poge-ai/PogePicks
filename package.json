@@ -1,7 +1,7 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.15.0",
-  "description": "PogePicks: NFL market recovery and source-backed soccer goals, results, shots and player research.",
+  "version": "1.16.0",
+  "description": "PogePicks: audited sports data, opportunity context and NBA/NFL/MLB/NHL/soccer research generators.",
   "type": "module",
   "scripts": {
     "start": "node server.js",

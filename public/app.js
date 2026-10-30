@@ -1,3 +1,4 @@
+import {prepareGeneratorSections} from './generator-sections.mjs';
 import {initSoccer} from './soccer-view.mjs';
 import {initGameRefresh} from './live-refresh.mjs';
 import {teamAnalysisData,TEAM_SCORE_STAT} from './team-analysis.mjs';
@@ -823,7 +824,10 @@ configureEvents();
 if(!TEAMS[state.sport].some(t=>t.code===state.teamCode))state.teamCode=TEAMS[state.sport][0].code;
 updateMarketOptions(storedPreferences?.market||'');
 updateSelections(storedPreferences?.entity||null,storedPreferences?.stat||null,!storedPreferences);
+prepareGeneratorSections();
 const generatorView=initGenerator();
+const baseballView=initGenerator({league:'MLB',prefix:'baseball'});
+const hockeyView=initGenerator({league:'NHL',prefix:'hockey'});
 const footballView=initGenerator({league:'NFL',prefix:'football'});
 const soccerView=initSoccer();
 initReading();
@@ -837,6 +841,6 @@ renderDataCenter();
 if(state.mode==='player')loadRoster();else{preferenceWritesEnabled=true;savePreferences();}
 fetchSchedule();checkStatus();
 const workspaces=initWorkspace();
-initGameRefresh({getPage:()=>workspaces.active,refreshGames:async()=>workspaces.active==='soccer'?soccerView.refreshGames({background:true}):workspaces.active==='football'?footballView.refreshGames({background:true}):workspaces.active==='generator'?generatorView.refreshGames({background:true}):(await Promise.all([fetchSchedule(false,{background:true}),state.connected?fetchEvents(false,{background:true}):true])).every(r=>r!==false),refreshScores:()=>workspaces.active==='teams'?teamResearchView.refresh():state.mode==='team'&&state.dataMode==='live'&&!$('refresh-player-logs').disabled?loadLiveLogs(true):Promise.resolve()});
+initGameRefresh({getPage:()=>workspaces.active,refreshGames:async()=>workspaces.active==='soccer'?soccerView.refreshGames({background:true}):workspaces.active==='football'?footballView.refreshGames({background:true}):workspaces.active==='generator'?generatorView.refreshGames({background:true}):workspaces.active==='baseball'?baseballView.refreshGames({background:true}):workspaces.active==='hockey'?hockeyView.refreshGames({background:true}):(await Promise.all([fetchSchedule(false,{background:true}),state.connected?fetchEvents(false,{background:true}):true])).every(r=>r!==false),refreshScores:()=>workspaces.active==='teams'?teamResearchView.refresh():state.mode==='team'&&state.dataMode==='live'&&!$('refresh-player-logs').disabled?loadLiveLogs(true):Promise.resolve()});
 
 setInterval(()=>{if(latestOdds&&!document.hidden&&workspaces.active==='odds')renderOddsView();},60_000);

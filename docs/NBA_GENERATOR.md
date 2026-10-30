@@ -1,4 +1,6 @@
-# NBA Pick Generator · v1.14.4
+# NBA Pick Generator · v1.16.0
+
+The v1.16.0 update adds recorded opportunity context, recent completeness checks, broader sport APIs and clearly labeled statistical leaders. See [SPORTS_DATA.md](SPORTS_DATA.md) for profiles, routes and limits.
 
 This workspace researches individual NBA points, rebounds, assists and threes lines. It compares exact offered thresholds and prices with verified roster history, displays an experimental statistical estimate and can return an empty shortlist. It always reports `calibrated: false`. It is not an independently validated forecast model or profitable betting strategy.
 

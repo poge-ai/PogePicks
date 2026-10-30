@@ -1,4 +1,6 @@
-# Soccer goals and markets · v1.15.0
+# Soccer goals and markets · v1.16.0
+
+The v1.16.0 update adds recorded opportunity context, recent completeness checks, broader sport APIs and clearly labeled statistical leaders. See [SPORTS_DATA.md](SPORTS_DATA.md) for profiles, routes and limits.
 
 This workspace researches match goals using recorded results. Its amber/teal cards take inspiration from the supplied mobile reference, with PogePicks branding and independently implemented calculations. It does not reproduce the reference site's proprietary model or its confidence scores.
 
@@ -79,7 +81,7 @@ Use an actual fixture ID returned by the schedule. Research JSON accepts `league
 
 Directories cache for 30 minutes, schedules for one minute and histories for five minutes. A seven-day source load reads ten UTC scoreboard dates in batches of four to cover boundary dates, then filters to the exact forward window. Visible soccer game checks can repeat this load each minute; pause them with the shared update control. Team histories request two seasons. Identical pending resource loads share results; requests have four active resource slots and a 24-resource queue cap, cooldown and failure backoff.
 
-Validated private snapshots live in the account configuration folder under `soccer-api-v3`, separate from credentials. History can fall back to an age-bounded snapshot (up to seven days) when a valid competition directory is available, retaining original timestamps and an offline label. Failed directories/schedules are not certified through an offline fallback. Each store is capped at 128 files / 64 MB, with 4 MB per file. Saved cards are browser snapshots and separate from these server caches.
+Validated private snapshots live in the account configuration folder under `soccer-api-v4`, separate from credentials. History can fall back to an age-bounded snapshot (up to seven days) when a valid competition directory is available, retaining original timestamps and an offline label. Failed directories/schedules are not certified through an offline fallback. Each store is capped at 128 files / 64 MB, with 4 MB per file. Saved cards are browser snapshots and separate from these server caches.
 
 Fixture-backed automated checks cover probability math, missing HT, score conflicts, extra time, identities, outages, explicit source requests, expiry, storage, reload races and mobile layouts. This cloud's network policy prevents live provider validation; real-world coverage, prediction accuracy and calibration remain unverified.
 

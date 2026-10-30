@@ -74,7 +74,7 @@ test('current release server serves valid ES modules, team history and safe in-a
     assert.ok((await fs.readdir(path.join(root,'private-config','nba-api'))).some(file=>/^[a-f0-9]{64}\.json$/.test(file)));
     for(const name of ['nba-api-view.mjs','nba-api.css'])assert.equal((await fetch(base+'/'+name)).status,200);
     assert.equal(logs.rows.some(r=>r.stat==='points'&&r.value===26),true);
-    for(const league of ['NFL','MLB','NHL']) {const r=await fetch(base+`/api/player-logs?sport=${league}&id=123456&name=Example%20Athlete&team=CHI`);assert.equal(r.status,200);const data=await r.json();assert.equal(data.sport,league);assert.ok(data.rows.length>0);}
+    for(const league of ['NFL','MLB','NHL']) {const r=await fetch(base+`/api/player-logs?sport=${league}&id=123456&name=Example%20Athlete&team=${league==='MLB'?'CHC':'CHI'}`);assert.equal(r.status,200);const data=await r.json();assert.equal(data.sport,league);assert.ok(data.rows.length>0);}
     assert.equal((await fetch(base+'/api/player-logs?sport=NBA&id=abc&name=Example')).status,400);
     assert.equal((await fetch(base+'/api/roster?sport=NBA&team=FAKE')).status,400);
     assert.equal((await fetch(base+'/api/roster?sport=NHL&team=CHI')).status,200);

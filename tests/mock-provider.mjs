@@ -56,13 +56,14 @@ globalThis.fetch=async(url,options={})=>{
   const y=Number(target.searchParams.get('season')||'2027');
   const nflExtended=sport==='NFL'&&target.pathname.includes('/athletes/654321/');
   const extended=sport==='NBA'&&target.pathname.includes('/athletes/654321/');
-  const dates=nflExtended?Array.from({length:y===2026?8:18},(_,i)=>new Date(Date.UTC(2026,y===2026?9:0,(y===2026?27:6)-i*7)).toISOString().slice(0,10)):extended?(y===2027?['2026-10-27','2026-10-25']:Array.from({length:58},(_,i)=>new Date(Date.UTC(2026,3,14-i)).toISOString().slice(0,10))):y===2027?['2026-10-25','2026-10-23']:['2026-04-11','2026-04-09'];
-  const events={};dates.forEach((d,i)=>{events[String(y*100+i)]={eventId:String(y*100+i),gameDate:d,opponent:{abbreviation:sport==='NFL'?(i?'GB':'DET'):(i?'BOS':'NYK')},atVs:i?'@':'vs',gameResult:'W'};});
+  const countExtended=['MLB','NHL'].includes(sport)&&target.pathname.includes('/athletes/654321/');
+  const dates=countExtended?Array.from({length:50},(_,i)=>new Date(Date.now()-((sport==='MLB'?y===2026:y===2027)?i+1:400+i)*86400000).toISOString().slice(0,10)):nflExtended?Array.from({length:y===2026?8:18},(_,i)=>new Date(Date.UTC(2026,y===2026?9:0,(y===2026?27:6)-i*7)).toISOString().slice(0,10)):extended?(y===2027?['2026-10-27','2026-10-25']:Array.from({length:58},(_,i)=>new Date(Date.UTC(2026,3,14-i)).toISOString().slice(0,10))):y===2027?['2026-10-25','2026-10-23']:['2026-04-11','2026-04-09'];
+  const events={};dates.forEach((d,i)=>{events[String(y*100+i)]={eventId:String(y*100+i),gameDate:d,opponent:{abbreviation:sport==='NFL'?(i?'GB':'DET'):sport==='MLB'?(i?'CHW':'NYM'):sport==='NHL'?(i?'BOS':'NYR'):(i?'BOS':'NYK')},atVs:i?'@':'vs',gameResult:'W'};});
   const categories={
    NBA:[{displayName:'general',labels:['MIN','FG','3PT','REB','AST','BLK','STL','TO','PTS'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['30','8-15','3-8',String(extended?7:7+i),'6','1','1','2',String(extended?31:26+i)]}))}],
    NFL:[{displayName:'passing',labels:['YDS','TD','CMP/ATT'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:[String(nflExtended?310:240+i),'2','22-30']}))},{displayName:'rushing',labels:['YDS'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['24']}))}],
-   MLB:[{displayName:'batting',labels:['H','TB','RBI'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['2','3','1']}))},{displayName:'pitching',labels:['SO','H'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['9','4']}))}],
-   NHL:[{displayName:'skating',labels:['G','A','SOG','PTS'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['1','2','4','3']}))},{displayName:'goaltending',labels:['SV'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['29']}))}]
+   MLB:[{displayName:'batting',labels:['H','TB','RBI','PA','AB'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['2','3','1','4','4']}))},{displayName:'pitching',labels:['SO','H','IP'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['9','4','6.1']}))}],
+   NHL:[{displayName:'skating',labels:['G','A','SOG','PTS','TOI'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['1','2','4','3','21:30']}))},{displayName:'goaltending',labels:['SV'],events:dates.map((d,i)=>({eventId:String(y*100+i),stats:['29']}))}]
   };
   return Response.json({events,seasonTypes:[{id:'2',categories:categories[sport]}]});
  }
@@ -93,7 +94,7 @@ globalThis.fetch=async(url,options={})=>{
    // Return the current season only; prior season is a genuine empty fixture.
    return Response.json({team:{id:isOpponent?'99':own.id},season:{year:season},events:season===current?events:[]});
   }
-  if(parts.endsWith('/roster'))return Response.json({athletes:[{items:['basketball/nba','football/nfl'].includes(league)&&parts.includes('/teams/99/')?[{id:'777777',displayName:'Opponent Guard',position:{abbreviation:'PG'}}]:[{id:'123456',displayName:'Example Athlete',position:{abbreviation:'PG'}},{id:'654321',displayName:'Second Athlete',position:{abbreviation:'SG'}}]}]});
+  if(parts.endsWith('/roster'))return Response.json({athletes:[{items:parts.includes('/teams/99/')?[{id:'777777',displayName:'Opponent Guard',position:{abbreviation:'PG'}}]:[{id:'123456',displayName:'Example Athlete',position:{abbreviation:'PG'}},{id:'654321',displayName:'Second Athlete',position:{abbreviation:'SG'}}]}]});
   return new Response('{}',{status:404});
  }
  if(target.hostname!=='api.the-odds-api.com')throw Error('Unexpected external destination');
@@ -110,6 +111,7 @@ globalThis.fetch=async(url,options={})=>{
  const oddsMatch=target.pathname.match(/^\/v4\/sports\/([^/]+)\/events\/([^/]+)\/odds$/);
  if(oddsMatch&&leagueInfo[oddsMatch[1]]){
   const [home,away]=leagueInfo[oddsMatch[1]],market=target.searchParams.get('markets'),key=oddsMatch[1]+':'+market;
+  if(['baseball_mlb','icehockey_nhl'].includes(oddsMatch[1])){const lines=oddsMatch[1]==='baseball_mlb'?{batter_hits:.5,batter_total_bases:1.5,batter_rbis:.5,pitcher_strikeouts:5.5,pitcher_outs:17.5}:{player_shots_on_goal:2.5,player_goals:.5,player_assists:.5,player_points:1.5,player_total_saves:26.5};if(market.split(',').every(m=>Object.hasOwn(lines,m)))return Response.json({id:oddsMatch[2],sport_key:oddsMatch[1],home_team:home,away_team:away,commence_time:gameStart(),bookmakers:[{key:'book1',title:'Example Book',markets:market.split(',').map(m=>({key:m,last_update:new Date().toISOString(),outcomes:['Over','Under'].map(name=>({name,description:'Second Athlete',point:lines[m],price:-110}))}))}]},{headers:h});}
   if(oddsMatch[1]==='americanfootball_nfl'&&market.includes(',')){const markets=market.split(','),stamp=new Date().toISOString(),old=new Date(Date.now()-31*60000).toISOString();return Response.json({id:oddsMatch[2],sport_key:oddsMatch[1],home_team:home,away_team:away,commence_time:gameStart(),bookmakers:[{key:'book1',title:'Example Book',markets:markets.filter(m=>['player_pass_yds','player_pass_tds'].includes(m)).map(m=>({key:m,last_update:m==='player_pass_tds'?old:stamp,outcomes:[{name:'Over',description:'Second Athlete',point:m==='player_pass_tds'?1.5:239.5,price:-110},{name:'Under',description:'Second Athlete',point:m==='player_pass_tds'?1.5:239.5,price:-110}]}))}]},{headers:h});}
   if(oddsMatch[1]==='americanfootball_nfl'&&market==='player_pass_tds')return Response.json({id:oddsMatch[2],sport_key:oddsMatch[1],home_team:home,away_team:away,commence_time:gameStart(),bookmakers:[{key:'book1',title:'Example Book',markets:[{key:market,last_update:new Date(Date.now()-31*60000).toISOString(),outcomes:[{name:'Over',description:'Second Athlete',point:1.5,price:-110},{name:'Under',description:'Second Athlete',point:1.5,price:-110}]}]}]},{headers:h});
   const count=(quoteCalls.get(key)||0)+1;quoteCalls.set(key,count);
