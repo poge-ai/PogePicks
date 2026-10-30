@@ -70,3 +70,5 @@ Appearance, saved board cards, soccer snapshots and combos remain local to that 
 Use the same variables plus an explicit `POGEPICKS_PUBLIC_ORIGIN=https://YOUR-ACTUAL-HOSTNAME`, persistent writable storage and `npm start`. Set `PORT` as required by the provider. Hosted mode listens on `0.0.0.0`; the default desktop mode stays on `127.0.0.1`. A trusted HTTPS reverse proxy must terminate TLS and keep the backend port private. Forward the original public Host header. Arbitrary forwarded-host/IP headers do not grant access.
 
 This release includes local HTTP/proxy-contract tests and the existing browser regression checks. No live Render deployment, provider region compatibility or iPhone password prompt has been certified from this workspace.
+
+For v1.18.0, deploy branch `codex/pogepicks-v1.18.0-daily-results-data` or `main` after merging it. If Render still tracks the older setup branch, change its deployment branch before using Manual Deploy. Keep the existing disk, password and private directory settings.

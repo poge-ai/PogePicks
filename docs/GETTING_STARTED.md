@@ -81,3 +81,9 @@ In Soccer → Signals, choose **Winner**, **Team shots** or **Players**. Winner 
 Open **Player picks** (phone: **Picks**), then select **MLB** or **NHL**. Each sport keeps its own scan settings/results. Load games, choose a market/source, supply your fee assumptions and request one scan. Manual research uses a verified roster with your supplied price. MLB supports batter hits/bases/RBIs and pitcher strikeouts/outs; NHL supports shots/goals/assists/points and goalie saves. A future starting role is not verified.
 
 Open **Recorded opportunity & stat coverage** in a result for actual volume, recent missingness and appearance context. If no price qualifies, statistical leaders can still be inspected, clearly labeled with failed price checks. Read [SPORTS_DATA.md](SPORTS_DATA.md) for exact modeling scopes and limits.
+
+## Review today's finished soccer games
+
+Open Soccer → Matches and choose **Match status → Finished**. Completed games stay visible through your device's local day. Expand **Recorded match results** for available FT/HT scores and source statistics. Use **All statuses** to return to upcoming fixtures. New scans are only available before kickoff. Earlier loaded/saved pregame goal research can show a historical target result once the matching final score is recorded; it is not a new forecast or verified sportsbook settlement.
+
+Generator evidence now includes recorded team/opponent scoring context and additional shooting/usage data when supplied. These records describe history and role changes; they do not verify future lineups or guarantee a successful pick.

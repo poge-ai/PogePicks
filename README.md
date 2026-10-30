@@ -1,4 +1,13 @@
-# PogePicks v1.17.1 — Private hosting for iPhone
+# PogePicks v1.18.0 — Today’s soccer results and richer research
+
+**Soccer keeps today's finished matches.** Choose **Matches → Match status → Finished**, or leave **All statuses** selected to see recorded results alongside upcoming games. Dates follow your device's local day. Cards show actual final/HT scores and supplied match statistics; in-progress scores are labeled as provider observations. New scans and price requests remain limited to upcoming games.
+
+Already-loaded pregame goal reports remain reviewable after kickoff. A matching final result can show the historical target hit/miss/push; past research leaves current shortlists and is not a newly generated pick. Save a snapshot if you want to keep it after reloading the page. See [daily results and data details](docs/DAILY_RESULTS_DATA.md).
+
+**More useful data across all sports:** recovered NBA shooting composites, NFL carries/targets and preserved category context, MLB total bases from complete recorded hit components, NHL workload fields, and additional soccer possession/passing/stat coverage. Partial native histories can recover through a complete comparable ESPN history, using one source rather than stitching duplicate games.
+
+NBA/NFL/MLB/NHL generators now show recorded team scoring and opponent context from at most two additional team-history resources. Available volume fields support explicit role-change review. These are descriptive records and qualification checks, not invented probability adjustments or a claim of measured forecasting accuracy.
+
 
 **Use PogePicks privately on your iPhone:** this update includes password-protected hosted mode and a [Render setup tutorial](docs/PRIVATE_HOSTING.md). The included `render.yaml` configures a paid Node web service and persistent data disk; review Render's costs before creating it. Choose your own website password, deploy through your own account, then open its HTTPS link in Safari and add it to the Home Screen. No live deployment or hosting charge has been created here.
 
@@ -52,14 +61,14 @@ Open **Research tools** in the sidebar or mobile menu:
 
 Research Tools data saves privately across release folders. Export/preview/restore backups exclude API keys and browser-local board/combo data. Restoring pauses monitoring and retains current request usage. Paper orders are simulations; no real bets are placed. See [the Research Tools guide](docs/RESEARCH_TOOLS.md) for workflows, storage limits and release-by-release changes.
 
-The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.17.1 and v1.17.0.
+The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.18.0 and v1.17.1.
 
 ## Open this version on Windows
 
 1. Close the previous PogePicks server terminal.
 2. Download this branch using GitHub’s **Code → Download ZIP**, then extract the ZIP to a new folder.
 3. Double-click **start-windows.bat**. Install [Node.js LTS](https://nodejs.org/) first if prompted.
-4. Confirm **v1.17.1** in the dashboard. Leave the terminal open while using the app.
+4. Confirm **v1.18.0** in the dashboard. Leave the terminal open while using the app.
 
 On Mac/Linux run `sh start-mac-linux.sh`, or run `npm start` from the project folder and open `http://127.0.0.1:3000`. Node 18+ is required; current LTS is recommended. If an old dashboard appears, close its server and press Ctrl+Shift+R in the new tab.
 

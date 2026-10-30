@@ -1,4 +1,11 @@
-# PogePicks roadmap — Private hosting setup v1.17.1
+# PogePicks roadmap — Daily results and richer evidence v1.18.0
+
+## Completed in v1.18.0
+
+- Local-day soccer match history with finished/in-progress statuses, recorded scores and past pregame-report review. Historical outcomes never become new qualified picks.
+- Broader NBA/NFL/MLB/NHL recorded composites and workload context, cross-category preservation, bounded team-scoring context and whole-source partial-history recovery.
+- Soccer possession/passing/stat evidence, explicit day-list API options and separate upcoming-only research selectors. No guessed scores, player availability or probability adjustments.
+- Next: verify live provider coverage, persist immutable pregame forecasts separately from result observations, and measure prospective calibration by sport/market before claiming improved accuracy.
 
 ## Completed in v1.17.1
 

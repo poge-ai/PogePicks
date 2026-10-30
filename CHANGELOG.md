@@ -1,3 +1,13 @@
+## v1.18.0 — Daily soccer results and richer evidence (October 30, 2026)
+
+- Soccer retains today's observed finished/in-progress matches in the viewer's local day, with final/HT scores, status filters and recorded match details. Cached day bounds reapply at local midnight; started matches never enter new pregame scans or price selectors.
+- Already-loaded pregame goal reports survive score/status updates and can show fixed-target historical outcomes against exact recorded finals. They leave active shortlists; mismatched fixtures, missing regulation scores and reports generated after kickoff cannot produce retrospective pick claims.
+- Added `includeToday`/`timeZone` soccer schedule options while preserving the future-only default, separate caches and no offline schedule certification.
+- Recovered NBA `3PT` shooting composites/volume, NFL `CAR`/`TAR` and completions, complete-hit-breakdown MLB total bases, NHL workload/special-team fields, and additional recorded soccer possession/passing/stat context.
+- Fixed per-category NFL opportunity loss. Conflicting metrics are excluded instead of overwritten. Partial native player histories may use one complete comparable ESPN source, with exported coverage comparisons and no cross-provider game stitching.
+- Player generators add at most two public team-history context resources. Recorded workload changes extend role review; descriptive team scores and volume do not modify the forecast formula. Missing data and existing statistical/price checks remain explicit.
+- Verification: 362 automated checks passed; source/model/day-boundary cases and browser checks cover past-match retention, pregame snapshot review, past-game scan exclusion, extended context and 320–1440px layouts. Live coverage and prospective forecast accuracy remain unverified.
+
 ## v1.17.1 — Private hosting setup (October 30, 2026)
 
 - Added opt-in hosted mode with an owner username/password, bounded failed-login attempts and authentication before every app page, static asset, API and mutation. Default desktop mode remains loopback-only.

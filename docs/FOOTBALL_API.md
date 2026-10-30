@@ -1,8 +1,10 @@
-# NFL Football · v1.17.0
+# NFL Football · v1.18.0
 
 Empty exchange scans now explain missing player-prop coverage and offer explicit sportsbook source recovery or unpriced target research. Specific player and offered-odds selection works before scanning. See [SPORTS_DATA.md](SPORTS_DATA.md) for the shared data services.
 
 PogePicks now exposes an NFL data service and a dedicated football Generator inside the existing local server. It normalizes attributed provider data; it does not independently collect stadium statistics or certify live scores. NFL means American football, with all 32 franchises.
+
+The v1.18.0 parser preserves actual carries/targets from every game-log category rather than only the first category, and recognizes additional recorded NFL workload labels. Source recovery and bounded team context are documented in [DAILY_RESULTS_DATA.md](DAILY_RESULTS_DATA.md).
 
 ## Use football research
 

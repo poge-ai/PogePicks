@@ -183,7 +183,7 @@ async function loadPlayerLogs({sport,id,name,team,refresh=false}){
   return task;
 }
 const nbaApi=createNbaApi({playerLogs:loadPlayerLogs,store:createNbaStore()});
-const soccerApi=createSoccerApi({store:createSportsStore({namespace:'soccer-api-v5',keyPattern:/^(directory:[a-z]{3}\.1|schedule:[a-z]{3}\.1:[1-7]|(?:history|roster):[a-z]{3}\.1:\d{1,20}|player:[a-z]{3}\.1:\d{1,20}:\d{1,20})$/})});
+const soccerApi=createSoccerApi({store:createSportsStore({namespace:'soccer-api-v6',keyPattern:/^(directory:[a-z]{3}\.1|schedule:[a-z]{3}\.1:[1-7]:(?:future|today:[A-Za-z0-9_+/:-]{1,100})|(?:history|roster):[a-z]{3}\.1:\d{1,20}|player:[a-z]{3}\.1:\d{1,20}:\d{1,20})$/})});
 const soccerMarketService=createSoccerMarketService({api:soccerApi});
 const soccerService=createSoccerService({api:soccerApi,providerFetch,hasOddsKey:()=>isConfigured(KEY),checkOdds:()=>diagnostic(),getSettings:()=>toolsStore.read()});
 const footballApi=createFootballApi({playerLogs:loadPlayerLogs,store:createSportsStore({namespace:'football-api-v2',keyPattern:/^(roster:[A-Z]{2,3}|player:[A-Z]{2,3}:\d{1,20}|team:[A-Z]{2,3}:[235]|schedule:(?:[1-9]|1[0-4]))$/})});
