@@ -1,6 +1,6 @@
-# NFL Football · v1.16.0
+# NFL Football · v1.17.0
 
-The v1.16.0 update adds recorded opportunity context, recent completeness checks, broader sport APIs and clearly labeled statistical leaders. See [SPORTS_DATA.md](SPORTS_DATA.md) for profiles, routes and limits.
+Empty exchange scans now explain missing player-prop coverage and offer explicit sportsbook source recovery or unpriced target research. Specific player and offered-odds selection works before scanning. See [SPORTS_DATA.md](SPORTS_DATA.md) for the shared data services.
 
 PogePicks now exposes an NFL data service and a dedicated football Generator inside the existing local server. It normalizes attributed provider data; it does not independently collect stadium statistics or certify live scores. NFL means American football, with all 32 franchises.
 
@@ -33,7 +33,15 @@ A scan with zero assessed lines has not rejected players through the model. The 
 
 **Refresh this scan** explicitly bypasses report and price caches. A new retrieval cannot make the provider's original timestamp newer. **Assess returned lines for research** explicitly allows old/unknown-time contracts to reach the history/model stage; their prices remain expired and cannot qualify. It is useful for reading actual statistics at a returned line, not finding an executable offer. With zero assessments, empty table filters are hidden. Manual line research remains available without any odds lookup.
 
-The local live API additionally accepts `market: "all"`, `refresh: true` and `researchStale: true`. These boolean controls never weaken identity, source, fee, settlement or qualification checks.
+The local live API additionally accepts `market: "all"`, `refresh: true` and `researchStale: true`. These boolean controls retain identity, selected-source, fee, settlement and qualification checks.
+
+## Recover from exchange-only player coverage
+
+Polymarket/Polymarket US may return no player props even when team markets are posted. A zero-line report keeps setup open. **Choose US player-prop sources** selects US sportsbooks and all five player markets, unchecks **Apply active profile’s site restrictions**, and clears the old report. Saved fee assumptions and settlement checks remain in force; the saved profile is unchanged. Review then submit the scan explicitly. Availability still depends on the provider's posted contracts.
+
+**Research a player without feed prices** opens the current roster in manual research with **Research this target without a price** enabled. Choose the athlete, line and side. It runs the verified history/model without an odds key or price call and clearly shows unpriced historical research. It never invents a sportsbook price or produces a qualified priced pick. Turn the checkbox off to evaluate your own actual odds/fee scenario instead.
+
+The optional player/odds choices and API `players`, `minOdds`, `maxOdds`, `useProfile` and `mode: "history"` behave as described in [the generator guide](NBA_GENERATOR.md#choose-players-and-odds-before-scanning).
 
 ## Shared algorithm, football parameters
 

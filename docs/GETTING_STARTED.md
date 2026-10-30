@@ -30,6 +30,14 @@ If the app says the site is excluded by your Book profile, open **Research tools
 
 Provider requests can consume credits. The app runs a scan only when requested. **Manual line research** uses your supplied price with actual player history; it does not verify a posted offer. See [NBA_GENERATOR.md](NBA_GENERATOR.md) for assumptions and calculations.
 
+## Choose players/odds and recover an empty NFL scan
+
+Open **Choose players & odds range**, load the two rosters, select up to eight athletes, and set an optional American-odds range before generating. Leaving these choices blank scans any matched players at any returned price. These scan choices affect the actual shortlist; table filters afterward only change the view.
+
+An empty NFL result from Polymarket does not mean the football model rejected every player: those sources may have no posted player props. Choose **Choose US player-prop sources**, review the visible source/profile choices, then submit. Switching sources itself does not request prices. For statistics without any posted odds, choose **Research a player without feed prices**, select a real roster player, target and side, then evaluate. Unpriced research cannot establish betting value.
+
+Soccer cards distinguish FT and HT coverage for each named club. Use **Show period → Full-time only** and **Data coverage → Estimates with enough data**, or explicitly refresh the selected match's history. Missing first-half scores remain missing and do not prevent full-time analysis.
+
 ## On your phone
 
 Use the bottom tabs for **Home / Picks / NFL / Soccer / Prices / More**. **More** opens player analysis, saved research, tools, help and settings even when you have scrolled down. Tap More again or press Escape to close it. Home offers a link back to your last research workspace. Book profiles and saved research use cards on narrow screens. Long game charts scroll sideways so their labels stay readable. **Settings & connections → Text size** saves Comfortable/Large for this browser.

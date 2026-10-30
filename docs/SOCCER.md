@@ -1,6 +1,6 @@
-# Soccer goals and markets · v1.16.0
+# Soccer goals and markets · v1.17.0
 
-The v1.16.0 update adds recorded opportunity context, recent completeness checks, broader sport APIs and clearly labeled statistical leaders. See [SPORTS_DATA.md](SPORTS_DATA.md) for profiles, routes and limits.
+Club aliases, partially missing seasons and historical opponent identities now join correctly. Recent missing recorded HT/team statistics use verified shared match summaries. Named-club coverage and local FT/HT/availability filters explain remaining limits. See [SPORTS_DATA.md](SPORTS_DATA.md) for the shared data services.
 
 This workspace researches match goals using recorded results. Its amber/teal cards take inspiration from the supplied mobile reference, with PogePicks branding and independently implemented calculations. It does not reproduce the reference site's proprietary model or its confidence scores.
 
@@ -15,7 +15,7 @@ The Signals view now has compact **Goals / Winner / Team shots / Players** contr
 5. **Save research** stores a dated snapshot in this browser, up to 30 cards. **Saved** allows review/removal. These records are not refreshed offers and do not sync between devices. **Export soccer evidence** downloads the loaded assessment as JSON without credentials.
 6. **Teams** shows only clubs whose records were loaded. Choose a club and **Load team archive** to inspect actual FT/HT scores. Presets compare HT 0.5, HT 1.5 and FT 2.5. The table reports observed Over rates, games and mean goals for/against, not a proprietary balanced score.
 
-FT means regulation 90 minutes plus stoppage, excluding extra time and shootouts. HT means the first half plus stoppage. Half-time estimates require recorded first-period scores; full-time goals never stand in for missing half-time evidence. Quarter-goal settlement, Asian totals, live-match forecasting and player props are outside this release.
+FT means regulation 90 minutes plus stoppage, excluding extra time and shootouts. HT means the first half plus stoppage. Half-time estimates require recorded first-period scores; full-time goals never stand in for missing half-time evidence. Quarter-goal settlement, Asian totals and live-match forecasting are outside this release. Recorded player targets are available through the Players submarket.
 
 ## Competition coverage
 
@@ -30,6 +30,16 @@ FT means regulation 90 minutes plus stoppage, excluding extra time and shootouts
 | Brazil · Serie A | `bra.1` |
 
 Public ESPN directories, scoreboards and team schedules are unofficial, attributed sources and need no additional key. Their competition/season/half-time coverage can vary or fail. The app does not claim every club or fixture has usable history. Other competitions are excluded from a selected league's fit when their source identity identifies them. New presets are not a promise of live feed validation.
+
+## Coverage recovery and filters
+
+Archive joins include explicit club aliases such as Espanol/Espanyol. Verified historical fixture opponents extend the current directory for relegated-club matches. Archives may fill missing matches inside an otherwise loaded season, retaining day-only precision and source times. Exact club/date/final-score agreement is required for backfilling fields; ambiguous nearby dates are not duplicated and conflicting scores are excluded.
+
+The API requests at most twenty recent missing-data ESPN match summaries per team. These share a three-request concurrency bound and a five-minute cache across clubs/player research. Header event ID, home/away IDs, date, final status and regulation scores must match before recorded half-time/team statistics are merged. Missing fields remain missing; no HT score is calculated from an FT score. Summary outages do not invalidate otherwise verified FT scores; their missing period/stat coverage remains visible.
+
+Goal cards show each named club's actual period-score counts. **Show period** and **Data coverage** filter the loaded report locally, making complete FT research available when HT data is insufficient. **Refresh selected match history** requests a new public-history scan subject to existing cache cooldowns; it makes no sportsbook-price request. Inspecting a ranked signal resets result filters so its card is always reachable. Failed minimum history, venue, latest-five or source checks remain reasons for abstention.
+
+The team-history API includes `coverage` with recent available/FT/HT counts, summary requests, recorded HT additions and unavailable requests. Goal exports include `periodCoverage` per club, the declared `parameters.coverageWindow: 20`, and both source coverage records. The underlying goals formula and minimum sample/replay rules remain experimental.
 
 ## Goal model
 
@@ -47,7 +57,7 @@ Each fitted rate also has a Gamma approximation with variance `shape / exposure�
 
 These are modeled rates, not official provider xG. Gamma rate approximations, independent rate components and representative historical samples are assumptions; the model has no verified injuries, lineups, weather, red cards or in-play adjustments.
 
-An estimate needs at least ten recorded period results and three matching-venue games for each club, plus at least 80% period-score coverage. At least four of each club's latest five appearances must have the selected period's actual score. Conflicting shared match records and provider IDs mapped to incompatible fixtures are excluded. Missing data, offline/partial sources or a club without an appearance in 21 days block evidence qualification. A model estimate can be displayed while its reasons still prevent qualification.
+An estimate needs at least ten recorded period results and three matching-venue games for each club, plus at least 80% period-score coverage for each club’s latest twenty fixtures. The displayed combined coverage deduplicates shared fixtures. At least four of each club's latest five appearances must have the selected period's actual score. Conflicting shared match records and provider IDs mapped to incompatible fixtures are excluded. Missing data, offline/partial sources or a club without an appearance in 21 days block evidence qualification. A model estimate can be displayed while its reasons still prevent qualification.
 
 Chronological team-total proxy replay holds out up to twelve matches per club, fitting only earlier calendar dates with at least ten period records and three venue records. Shared fixtures count once. At least six decided proxy outcomes are required; Brier must be at most 0.250 and no more than 0.020 worse than the fixed-rate Poisson proxy baseline. This tests a historical team-total approximation at today's selected line, not the full opponent-adjusted fixture forecast, historical prices or betting profitability. Exact predictions and training cutoffs are exported.
 

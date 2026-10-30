@@ -1,6 +1,6 @@
-# NBA Pick Generator · v1.16.0
+# NBA Pick Generator · v1.17.0
 
-The v1.16.0 update adds recorded opportunity context, recent completeness checks, broader sport APIs and clearly labeled statistical leaders. See [SPORTS_DATA.md](SPORTS_DATA.md) for profiles, routes and limits.
+Choose specific roster players and an offered-odds range before a live scan. Unpriced target research and explicit profile source overrides are available; saved fees and settlement checks remain. See [SPORTS_DATA.md](SPORTS_DATA.md) for the shared data services.
 
 This workspace researches individual NBA points, rebounds, assists and threes lines. It compares exact offered thresholds and prices with verified roster history, displays an experimental statistical estimate and can return an empty shortlist. It always reports `calibrated: false`. It is not an independently validated forecast model or profitable betting strategy.
 
@@ -11,13 +11,21 @@ The same threshold engine now powers the separate NFL Football workspace with ex
 1. Open **NBA Pick Generator** in the sidebar/mobile menu.
 2. In **Scan NBA market**, select **Load verified NBA games** using your existing Odds API connection. Choose a day within the next seven days or leave all days selected, then choose a matchup. Date headings and tipoff times use your device’s time zone; verified games without a posted price-feed event are visible but disabled. Refreshing retains the selected matchup when it still exists in that day. In step 2, choose a market and an individual Price source, such as Polymarket or Polymarket US, or choose several sites. This choice syncs with Line shopping and saves in this browser.
 3. Supply fee assumptions. Saved Book profile fees take priority; the optional fallback applies only to books without a saved fee. Blank means unknown. Entering `0` explicitly creates a zero-fee scenario; the app does not certify actual exchange billing or account fees.
-4. Select **Find NBA research candidates**. The request loads one market's prices and history for at most eight exactly matched roster players. Up to ten exact contracts per player / 80 total are assessed. Requests can consume provider credits; configured optional stats providers have separate billing/request limits.
+4. Select **Find NBA research candidates**. The request loads the chosen market prices and history for at most eight exactly matched roster players. Up to ten exact contracts per player / 80 total are assessed. Requests can consume provider credits; configured optional stats providers have separate billing/request limits.
 5. Choose **Best supported chance** (default) or **Best net value**, then inspect each result's historical L5/L10/L20 counts, experimental win scenario, component-rate range, break-even requirement, source timestamps, testing and offered book prices. Changing the priority reorders loaded research locally. The shortlist contains at most one selection per player for that event.
 6. Use **All assessed lines → Inspect** to examine other thresholds and reasons for abstention. **Export research evidence** downloads JSON containing observations, model parameters, replay results, quotes and source references, without API keys.
 
 **Manual line research** uses a current roster athlete and actual completed-game history with your supplied line, side, American odds, fee and optional opponent. It assumes full-game statistics including overtime. No sportsbook price or scheduled event is verified in this mode, and it does not contact the odds provider. Public history needs no additional key; an optional configured player-data provider can still incur its own requests. Manual scenarios remain explicitly labeled and do not establish an executable offer.
 
 No scan starts automatically. Identical simultaneous requests share one scan; matching recent results can be reused for up to 60 seconds. The price-request count is an upper bound because the server can also reuse its existing price cache. At most one distinct scan runs at a time. A rerun is required after prices expire, an event starts, or inputs change. The browser ages results without fetching more odds.
+
+## Choose players and odds before scanning
+
+Expand **Choose players & odds range (optional)**, then **Load players for this matchup**. This requests only the two public rosters. Select up to eight players; an empty selection keeps the existing first-eight matched-player bound. Set optional **Minimum odds / Maximum odds** in American format. Payout ordering is -150, -110, +100, +200; -100 and +100 are equivalent. The server filters the actual offered prices and contracts before loading selected-player histories and constructing the shortlist. A book's quote outside the range cannot become the selected price. The report/export retains `selection` and exclusion counts. Missing matches produce a scan-choice explanation instead of broadening the request.
+
+API live requests additionally accept `players: ["espn:ACTUAL_ID"]`, `minOdds`, `maxOdds` and `useProfile` (boolean, default true). IDs must come from the two verified rosters. `useProfile: false` explicitly ignores only the profile's site restrictions; saved fee assumptions and settlement preferences still apply. The recovery button selects this override visibly without editing the saved profile. No selection change requests prices until the form is submitted.
+
+Under **Manual line research**, check **Research this target without a price** to evaluate history without entering odds/fees. API `mode: "history"` uses the normal team/player/market/line/side/basis fields, with no price or commission. `shortlist` stays empty, price/value fields stay null, and sufficiently supported statistics can appear as unpriced research. It does not verify a scheduled appearance, executable offer or betting edge.
 
 ## Filter All assessed lines
 
