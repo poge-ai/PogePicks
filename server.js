@@ -178,9 +178,9 @@ async function loadPlayerLogs({sport,id,name,team,refresh=false}){
   return task;
 }
 const nbaApi=createNbaApi({playerLogs:loadPlayerLogs,store:createNbaStore()});
-const soccerApi=createSoccerApi({store:createSportsStore({namespace:'soccer-api',keyPattern:/^(directory:[a-z]{3}\.1|schedule:[a-z]{3}\.1:[1-7]|history:[a-z]{3}\.1:\d{1,20})$/})});
+const soccerApi=createSoccerApi({store:createSportsStore({namespace:'soccer-api-v2',keyPattern:/^(directory:[a-z]{3}\.1|schedule:[a-z]{3}\.1:[1-7]|history:[a-z]{3}\.1:\d{1,20})$/})});
 const soccerService=createSoccerService({api:soccerApi,providerFetch,hasOddsKey:()=>isConfigured(KEY),checkOdds:()=>diagnostic(),getSettings:()=>toolsStore.read()});
-const footballApi=createFootballApi({playerLogs:loadPlayerLogs,store:createSportsStore({namespace:'football-api',keyPattern:/^(roster:[A-Z]{2,3}|player:[A-Z]{2,3}:\d{1,20}|team:[A-Z]{2,3}:[235]|schedule:(?:[1-9]|1[0-4]))$/})});
+const footballApi=createFootballApi({playerLogs:loadPlayerLogs,store:createSportsStore({namespace:'football-api-v2',keyPattern:/^(roster:[A-Z]{2,3}|player:[A-Z]{2,3}:\d{1,20}|team:[A-Z]{2,3}:[235]|schedule:(?:[1-9]|1[0-4]))$/})});
 const footballGenerator=createGeneratorService({league:'NFL',nbaApi:footballApi,getPrices:context=>fetchEventPrices(context,false),getSettings:()=>toolsStore.read(),hasOddsKey:()=>isConfigured(KEY)});
 const generatorService=createGeneratorService({nbaApi,getPrices:context=>fetchEventPrices(context,false),getSettings:()=>toolsStore.read(),hasOddsKey:()=>isConfigured(KEY)});
 const leagueLegacy=(result,field='nbaApi')=>({...result.data,[field]:{apiVersion:result.apiVersion,...result.meta},warning:[result.data.warning,result.meta.warning].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' ')});

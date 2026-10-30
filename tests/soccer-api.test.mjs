@@ -29,3 +29,20 @@ test('invalid soccer model prices, periods, offers and injected histories fail b
  for(const extra of [{price:'-110'},{price:0},{commission:-1},{commission:'0'},{period:''},{period:'FT',line:2.25},{line:2.5},{side:'both'},{offerId:0},{homeGames:[]}])await assert.rejects(service.scan({...valid,...extra}),e=>e.code==='INVALID_REQUEST');
  assert.equal(loads,0);
 });
+function enrichedApi({offlineNative=false,conflict=false}={}){
+ return createSoccerApi({fetchImpl:async(input,options)=>{
+  const u=new URL(String(input));
+  if(u.hostname==='raw.githubusercontent.com'&&u.pathname.includes('/openfootball/')){const year=Number(u.pathname.match(/\/(202\d)(?:-\d\d)?\//)?.[1]),value=await fixtureFetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/359/schedule?season=${year}`).then(r=>r.json());return Response.json({matches:value.events.map(e=>{const c=e.competitions[0].competitors;return {date:e.date.slice(0,10),team1:c.find(x=>x.homeAway==='home').team.displayName,team2:c.find(x=>x.homeAway==='away').team.displayName,score:{ft:[conflict?2:1,0],ht:[0,0]}};})});}
+  if(u.hostname==='www.football-data.co.uk')return new Response('fixture source outage',{status:503});
+  const response=await fixtureFetch(input,options);if(u.pathname.includes('/soccer/')&&u.pathname.endsWith('/schedule')){if(offlineNative)return new Response('fixture native outage',{status:503});const body=await response.json();for(const e of body.events)for(const c of e.competitions[0].competitors)delete c.linescores;return Response.json(body);}return response;
+ }});
+}
+test('soccer API backfills actual zero HT scores from a matching archive and reports unavailable secondary coverage',async()=>{
+ const r=await enrichedApi().teamGames('eng.1','359');assert.equal(r.data.games.length,48);assert.equal(r.data.integrity.halfTimesAdded,48);assert.deepEqual(r.data.games[0].halfTime,{home:0,away:0});assert.match(r.data.games[0].halfTimeSource.source,/openfootball/);assert.equal(r.meta.partial,false);assert.equal(r.data.sourceDetails.filter(s=>s.available).length,2);assert.equal(r.data.sourceDetails.filter(s=>!s.available).length,2);
+});
+test('soccer API does not publish conflicting source scores as usable historical evidence',async()=>{
+ const r=await enrichedApi({conflict:true}).teamGames('eng.1','359');assert.equal(r.data.integrity.conflictingMatches,48);assert.equal(r.data.games.length,0);assert.equal(r.meta.partial,true);
+});
+test('soccer API fallback records retain day precision and attributed source times without inventing kickoff',async()=>{
+ const r=await enrichedApi({offlineNative:true}).teamGames('eng.1','359');assert.equal(r.data.games.length,48);assert.equal(r.data.games[0].datePrecision,'day');assert.match(r.data.games[0].id,/^archive:/);assert.match(r.data.source,/fallback/);assert.ok(Number.isFinite(Date.parse(r.data.games[0].sourceFetchedAt)));assert.deepEqual(r.data.games[0].halfTime,{home:0,away:0});
+});

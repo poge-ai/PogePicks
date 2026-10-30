@@ -33,8 +33,16 @@ function soccerFixture(target){
  }
  return null;
 }
+function nflverseFixture(target){
+ if(target.hostname==='github.com'&&target.pathname.endsWith('/players/players.csv'))return new Response('gsis_id,espn_id,display_name\n00-0000001,123456,Example Athlete\n00-0000002,654321,Second Athlete\n');
+ const file=target.pathname.match(/stats_player_week_(2025|2026)\.csv$/),years=file?[Number(file[1])]:[2026,2025],records=years.flatMap(year=>Array.from({length:year===2026?8:18},(_,i)=>({year,week:(year===2026?8:18)-i,date:new Date(Date.UTC(2026,year===2026?9:0,(year===2026?27:6)-i*7)).toISOString().slice(0,10),id:`${year}_${(year===2026?8:18)-i}_GB_CHI`})));
+ if(target.hostname==='github.com'&&file)return new Response('player_id,player_display_name,season,week,season_type,game_id,team,opponent_team,passing_yards,passing_tds,rushing_yards,receptions,receiving_yards,attempts,carries,targets\n'+records.flatMap(g=>['00-0000001','00-0000002'].map((id,i)=>`${id},${i?'Second':'Example'} Athlete,${g.year},${g.week},REG,${g.id},CHI,GB,${i?310:245},2,24,0,0,30,4,0`)).join('\n'));
+ if(target.hostname==='raw.githubusercontent.com'&&target.pathname==='/nflverse/nfldata/master/data/games.csv')return new Response('season,week,game_type,game_id,gameday,home_team,away_team,home_score,away_score\n'+records.map(g=>`${g.year},${g.week},REG,${g.id},${g.date},CHI,GB,24,21`).join('\n'));
+ return null;
+}
 globalThis.fetch=async(url,options={})=>{
  const target=new URL(String(url));
+ const nfl=nflverseFixture(target);if(nfl)return nfl;
  if(target.hostname==='site.api.espn.com'&&target.pathname.includes('/soccer/'))return soccerFixture(target)||Response.json({}, {status:404});
  if(target.hostname==='www.realtimesportsapi.com'){
    const authorized=options.headers?.Authorization==='Bearer rtsp_live.abc+231==';

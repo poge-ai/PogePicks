@@ -1,6 +1,11 @@
 /** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
-export const VERSION='1.14.0';
+export const VERSION='1.14.1';
 export const RELEASES=[
+ {version:'1.14.1',changes:[
+  'NFL controls, labels, tables and phone cards now share the NBA layout styles. No-pick reports explain missing fees, history, pricing and validation checks while keeping assessed lines available to inspect.',
+  'Replaced the legacy NFL stats file with current season nflverse weekly files, verified ESPN-to-GSIS IDs and final schedules. Prior-team games remain attached to the same player; recorded attempts/carries/targets expose role changes.',
+  'Soccer adds openfootball and Football-Data result checks and recorded half-time backfill. Exact clubs/date/FT must agree; conflicts are excluded, shared games are counted once and older source coverage stays visible. FotMob is linked for manual research; its data is not connected.'
+ ]},
  {version:'1.14.0',changes:[
   'NFL Football adds a shared data API for 32 teams, audited player history, final scores and matchups, plus a dedicated passing/rushing/receiving/receptions/TD Generator with 8/16-game evidence windows and exact-price checks.',
   'Soccer Over/Under adds seven competition presets, upcoming matches, FT and recorded HT goals models, evidence-aligned signals, saved browser snapshots and team archives in an amber/teal mobile workspace inspired by the supplied reference.',

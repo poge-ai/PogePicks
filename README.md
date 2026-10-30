@@ -1,6 +1,12 @@
-# PogePicks v1.14.0 — Football & Soccer
+# PogePicks v1.14.1 — NFL repairs & stronger source checks
 
-A local sports research dashboard with attributed data APIs, NBA and NFL line research, and a new **Soccer Over/Under** workspace. No npm dependencies or frontend build are required. Source statistics remain supplied by the named providers; this release creates our own consistent API layer and research models.
+This update fixes the NFL Generator's layout and an outdated NFL statistics URL. Current season files now use verified player IDs, actual final game dates and recorded attempts/carries/targets. If no line qualifies, **Why no qualified picks?** explains what failed and keeps all assessed lines available. No thresholds were lowered simply to produce picks.
+
+Soccer now checks additional attributed result sources and fills missing half-time scores only when exact club identities, date and full-time scores agree. Conflicts are excluded. Each source's observed coverage remains visible; an old archive does not become current evidence merely because it was downloaded today.
+
+The new NFL stat loader was verified against live nflverse files on October 30, 2026. The openfootball snapshot was also inspected and was behind the current date. This cloud cannot reach ESPN, FotMob or Football-Data.co.uk; their live coverage is not certified here. FotMob is available as an external research link, with no FotMob data used in the model. See [data sources and verification](docs/DATA_SOURCES.md).
+
+No npm dependencies or frontend build are required. The app remains a local sports research dashboard; model estimates remain experimental.
 
 **NFL Football:** open the new navigation section. Load a verified game to compare passing yards, rushing yards, receiving yards, receptions or passing touchdowns. Or choose **Manual line research** to evaluate your own line and price with actual roster history. The shared threshold algorithm uses football-specific 8/16-game evidence windows, chronological replay, fee assumptions and explicit reasons when nothing qualifies. The main NFL analyzer now shares the same API. See [the football guide](docs/FOOTBALL_API.md).
 
@@ -37,14 +43,14 @@ Open **Research tools** in the sidebar or mobile menu:
 
 Research Tools data saves privately across release folders. Export/preview/restore backups exclude API keys and browser-local board/combo data. Restoring pauses monitoring and retains current request usage. Paper orders are simulations; no real bets are placed. See [the Research Tools guide](docs/RESEARCH_TOOLS.md) for workflows, storage limits and release-by-release changes.
 
-The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.14.0 and v1.13.0.
+The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.14.1 and v1.14.0.
 
 ## Open this version on Windows
 
 1. Close the previous PogePicks server terminal.
 2. Download this branch using GitHub’s **Code → Download ZIP**, then extract the ZIP to a new folder.
 3. Double-click **start-windows.bat**. Install [Node.js LTS](https://nodejs.org/) first if prompted.
-4. Confirm **v1.14.0** in the dashboard. Leave the terminal open while using the app.
+4. Confirm **v1.14.1** in the dashboard. Leave the terminal open while using the app.
 
 On Mac/Linux run `sh start-mac-linux.sh`, or run `npm start` from the project folder and open `http://127.0.0.1:3000`. Node 18+ is required; current LTS is recommended. If an old dashboard appears, close its server and press Ctrl+Shift+R in the new tab.
 

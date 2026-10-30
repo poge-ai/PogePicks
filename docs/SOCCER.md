@@ -1,4 +1,4 @@
-# Soccer Over/Under · v1.14.0
+# Soccer Over/Under · v1.14.1
 
 This workspace researches match goals using recorded results. Its amber/teal cards take inspiration from the supplied mobile reference, with PogePicks branding and independently implemented calculations. It does not reproduce the reference site's proprietary model or its confidence scores.
 
@@ -41,7 +41,7 @@ match goals ~ Poisson(λ home + λ away)
 
 Summing this distribution below/above the exact line gives Under/Over probability, retaining an exact-goal push for whole-number lines. These are modeled rates, not official provider xG. Independent team goals, stable scoring rates and representative historical samples are assumptions; the model has no verified injuries, lineups, weather, red cards or in-play adjustments.
 
-An estimate needs at least ten recorded period results and three matching-venue games for each club, plus at least 80% period-score coverage. Conflicting shared match records prevent an estimate. Missing data, offline/partial sources or a club without an appearance in 45 days block evidence qualification. A model estimate can be displayed while its reasons still prevent qualification.
+An estimate needs at least ten recorded period results and three matching-venue games for each club, plus at least 80% period-score coverage. Conflicting shared match records prevent an estimate. Missing data, offline/partial sources or a club without an appearance in 21 days block evidence qualification. A model estimate can be displayed while its reasons still prevent qualification.
 
 **Evidence aligned** means the model side probability is at least 60%, both clubs' recent 20-record rates support the side at least 50%, and the deduplicated current-season and recent-five-per-team rates also support it at least 50%. Shared meetings count once in the combined season/recent sample. These screens are engineering choices, not calibrated confidence percentages or independent confirmations.
 
@@ -73,6 +73,18 @@ Use an actual fixture ID returned by the schedule. Research JSON accepts `league
 
 Directories cache for 30 minutes, schedules for one minute and histories for five minutes. A seven-day source load reads ten UTC scoreboard dates in batches of four to cover boundary dates, then filters to the exact forward window. Visible soccer game checks can repeat this load each minute; pause them with the shared update control. Team histories request two seasons. Identical pending resource loads share results; requests have four active resource slots and a 24-resource queue cap, cooldown and failure backoff.
 
-Validated private snapshots live in the account configuration folder under `soccer-api`, separate from credentials. History can fall back to an age-bounded snapshot (up to seven days) when a valid competition directory is available, retaining original timestamps and an offline label. Failed directories/schedules are not certified through an offline fallback. Each store is capped at 128 files / 64 MB, with 4 MB per file. Saved cards are browser snapshots and separate from these server caches.
+Validated private snapshots live in the account configuration folder under `soccer-api-v2`, separate from credentials. History can fall back to an age-bounded snapshot (up to seven days) when a valid competition directory is available, retaining original timestamps and an offline label. Failed directories/schedules are not certified through an offline fallback. Each store is capped at 128 files / 64 MB, with 4 MB per file. Saved cards are browser snapshots and separate from these server caches.
 
 Fixture-backed automated checks cover probability math, missing HT, score conflicts, extra time, identities, outages, explicit source requests, expiry, storage, reload races and mobile layouts. This cloud's network policy prevents live provider validation; real-world coverage, prediction accuracy and calibration remain unverified.
+
+## v1.14.1 cross-source result coverage
+
+ESPN remains the directory and verified upcoming-fixture source. Completed history additionally reads two seasons from openfootball's CC0 JSON datasets and, for the five European presets, Football-Data.co.uk's published result CSVs. These are goal-result sources, not xG, lineup or injury providers. Archive requests share an hour-long cache per competition/season/source; failures back off for one minute. Two clubs requesting the same files share the downloads. Source downloads are fixed URLs, capped at 4 MB with a 10-second timeout.
+
+For a match already in ESPN history, a secondary record must match unambiguous canonical clubs, the same calendar date and the regulation FT score before a missing HT score is filled. Native or secondary FT/HT disagreement excludes that match and marks the API response partial. Duplicate provider IDs for the same match cannot inflate season, recent or model samples. Supplemental outages do not erase valid ESPN evidence; their unavailable state remains visible.
+
+For a season without native records, known club IDs can be mapped to recorded archive results. These records have `archive:` IDs, `datePrecision: "day"`, the actual source date and source attribution. Their ISO midnight is only a day-index representation, not a claimed kickoff. Team archives display **kickoff not supplied**; these records never become verified future fixtures. If no usable team records can be mapped, coverage stays incomplete.
+
+Source details include retrieval time and the latest recorded date (`dataThrough`). The openfootball files inspected on October 30, 2026 ended on September 20; this is useful historical backfill, not verified current coverage. An appearance older than 21 days blocks evidence qualification even if the file was downloaded moments ago. The Football-Data.co.uk parser is tested against its published result-column format and fixtures; current live access could not be checked under this cloud's network policy.
+
+**FotMob:** a link is provided for the user's own additional research. No FotMob content, xG or lineup data is loaded into these estimates. worldfootballR documents removal of its FotMob integration following a terms change, and the current cloud policy does not permit live FotMob access. Direct access would need a permitted, supported integration rather than an assumed public feed. See [DATA_SOURCES.md](DATA_SOURCES.md) for references and verification scope.
