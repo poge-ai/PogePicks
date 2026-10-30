@@ -4,6 +4,7 @@ export const GAME_MARKETS={h2h:'Team moneyline',totals:'Game total · Over/Under
 export const MARKET_CATALOG=Object.fromEntries(Object.entries(PROP_MARKETS).map(([sport,props])=>[sport,{...GAME_MARKETS,
   totals:`Game total ${({NBA:'points',NFL:'points',MLB:'runs',NHL:'goals'})[sport]} · Over/Under`,
   spreads:({NBA:'Point spread',NFL:'Point spread',MLB:'Run line',NHL:'Puck line'})[sport],...props,...sport==='MLB'?{pitcher_outs:'Pitcher outs'}:{}}]));
+MARKET_CATALOG.SOCCER={h2h:'Soccer result · 3-way',totals:'Full-time goals · Over/Under'};
 export const norm=value=>String(value??'').trim().replace(/\s+/g,' ').toLocaleLowerCase('en-US');
 export const validPrice=value=>typeof value==='number'&&Number.isFinite(value)&&Math.abs(value)>=100&&Math.abs(value)<=100000;
 export const marketLabel=(sport,key)=>MARKET_CATALOG[sport]?.[key]||key;
@@ -13,9 +14,9 @@ export function quoteContract(q,{includeLine=true}={}){
 export function selectionLabel(q){return q.side==='win'?'To win':q.side==='spread'?`${q.point>0?'+':''}${q.point}`:`${q.side==='over'?'Over':'Under'} ${q.point}`;}
 const finiteLine=value=>typeof value==='number'&&Number.isFinite(value)&&Math.abs(value)<10000;
 
-export function normalizeMarketPayload(payload,{sport,eventId,market}={}){
+export function normalizeMarketPayload(payload,{sport,sportKey=null,eventId,market}={}){
   if(!MARKET_CATALOG[sport]?.[market])throw Error('Unsupported league or market mapping.');
-  if(payload?.id!==eventId||payload.sport_key&&payload.sport_key!==({NBA:'basketball_nba',NFL:'americanfootball_nfl',MLB:'baseball_mlb',NHL:'icehockey_nhl'}[sport]))throw Error('Odds response identity does not match the selected event.');
+  if(payload?.id!==eventId||payload.sport_key&&payload.sport_key!==(sportKey||({NBA:'basketball_nba',NFL:'americanfootball_nfl',MLB:'baseball_mlb',NHL:'icehockey_nhl'}[sport])))throw Error('Odds response identity does not match the selected event.');
   const home=String(payload.home_team||'').trim(),away=String(payload.away_team||'').trim();
   if(!home||!away||norm(home)===norm(away)||!Array.isArray(payload.bookmakers))throw Error('Odds provider returned an invalid event or bookmaker list.');
   const event={id:eventId,homeTeam:home,awayTeam:away,startsAt:payload.commence_time||null};

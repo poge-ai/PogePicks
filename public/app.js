@@ -1,3 +1,4 @@
+import {initSoccer} from './soccer-view.mjs';
 import {initGameRefresh} from './live-refresh.mjs';
 import {teamAnalysisData,TEAM_SCORE_STAT} from './team-analysis.mjs';
 import {initGamePicker,renderWeekSchedule} from './game-picker.mjs';
@@ -147,8 +148,8 @@ async function loadRoster(force=false){
  try{
   const result=await request(`/api/roster?sport=${encodeURIComponent(sport)}&team=${encodeURIComponent(code)}${force?'&refresh=1':''}`);
   if(token!==rosterToken||state.sport!==sport||state.teamCode!==code)return;
-  state.rosters.set(key,result.players||[]);rosterTimes.set(key,Date.parse(result.updatedAt||result.nbaApi?.fetchedAt)||Date.now());
-  text('roster-status',`${result.players.length} players · ${teamFor(sport,code).name}${result.nbaApi?' · PogePicks NBA API':''} · Source: ESPN (unofficial)${result.cached?' · cached':''}${result.stale?' · OFFLINE ROSTER':''}`);
+  state.rosters.set(key,result.players||[]);rosterTimes.set(key,Date.parse(result.updatedAt||result.nbaApi?.fetchedAt||result.footballApi?.fetchedAt)||Date.now());
+  text('roster-status',`${result.players.length} players · ${teamFor(sport,code).name}${result.nbaApi?' · PogePicks NBA API':result.footballApi?' · PogePicks NFL API':''} · Source: ESPN (unofficial)${result.cached?' · cached':''}${result.stale?' · OFFLINE ROSTER':''}`);
   state.rosterError='';
  }catch(err){
   if(token!==rosterToken||state.sport!==sport||state.teamCode!==code)return;
@@ -203,7 +204,7 @@ async function loadLiveLogs(refresh=false){
   state.rows=data.rows;state.liveMeta=data;state.dataMode='live';state.isDemo=false;
   const preferred=state.stat;
   updateSelections(player.name,preferred,'changed');
-  text('live-logs-status',`✓ ${data.games} completed games${data.nbaApi?' · PogePicks NBA API':''} · ${data.source} · latest completed game ${data.health?.latestGame||'unknown'} · downloaded ${data.retrievedAt?new Date(data.retrievedAt).toLocaleString():'unknown'}${data.cached?' · cached':''}${data.stale?' · OFFLINE CACHE':''}${data.freshness?.warning?' · ⚠ '+data.freshness.warning:''}${data.warning?' · '+data.warning:''}${data.games<5?' · Only '+data.games+' games available; do not overinterpret the sample.':''}`);
+  text('live-logs-status',`✓ ${data.games} completed games${data.nbaApi?' · PogePicks NBA API':data.footballApi?' · PogePicks NFL API':''} · ${data.source} · latest completed game ${data.health?.latestGame||'unknown'} · downloaded ${data.retrievedAt?new Date(data.retrievedAt).toLocaleString():'unknown'}${data.cached?' · cached':''}${data.stale?' · OFFLINE CACHE':''}${data.freshness?.warning?' · ⚠ '+data.freshness.warning:''}${data.warning?' · '+data.warning:''}${data.games<5?' · Only '+data.games+' games available; do not overinterpret the sample.':''}`);
   renderDataCenter();void refreshRealtimeKeyStatus();return true;
  }catch(e){
   if(token!==liveLogsToken)return;
@@ -823,6 +824,8 @@ if(!TEAMS[state.sport].some(t=>t.code===state.teamCode))state.teamCode=TEAMS[sta
 updateMarketOptions(storedPreferences?.market||'');
 updateSelections(storedPreferences?.entity||null,storedPreferences?.stat||null,!storedPreferences);
 const generatorView=initGenerator();
+const footballView=initGenerator({league:'NFL',prefix:'football'});
+const soccerView=initSoccer();
 initReading();
 initNbaApiView();
 initAppearance();
@@ -834,6 +837,6 @@ renderDataCenter();
 if(state.mode==='player')loadRoster();else{preferenceWritesEnabled=true;savePreferences();}
 fetchSchedule();checkStatus();
 const workspaces=initWorkspace();
-initGameRefresh({getPage:()=>workspaces.active,refreshGames:async()=>workspaces.active==='generator'?generatorView.refreshGames({background:true}):(await Promise.all([fetchSchedule(false,{background:true}),state.connected?fetchEvents(false,{background:true}):true])).every(r=>r!==false),refreshScores:()=>workspaces.active==='teams'?teamResearchView.refresh():state.mode==='team'&&state.dataMode==='live'&&!$('refresh-player-logs').disabled?loadLiveLogs(true):Promise.resolve()});
+initGameRefresh({getPage:()=>workspaces.active,refreshGames:async()=>workspaces.active==='soccer'?soccerView.refreshGames({background:true}):workspaces.active==='football'?footballView.refreshGames({background:true}):workspaces.active==='generator'?generatorView.refreshGames({background:true}):(await Promise.all([fetchSchedule(false,{background:true}),state.connected?fetchEvents(false,{background:true}):true])).every(r=>r!==false),refreshScores:()=>workspaces.active==='teams'?teamResearchView.refresh():state.mode==='team'&&state.dataMode==='live'&&!$('refresh-player-logs').disabled?loadLiveLogs(true):Promise.resolve()});
 
 setInterval(()=>{if(latestOdds&&!document.hidden&&workspaces.active==='odds')renderOddsView();},60_000);

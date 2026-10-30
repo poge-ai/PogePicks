@@ -1,6 +1,8 @@
-/** Experimental stationary NBA threshold model. Never labels its output calibrated. */
+/** Experimental stationary NBA/NFL threshold model. Never labels its output calibrated. */
 import {decimalOdds} from './combo.mjs';
 export const GENERATOR_MODEL='nba-threshold-beta-v2';
+export const FOOTBALL_STATS={player_pass_yds:'pass_yds',player_rush_yds:'rush_yds',player_reception_yds:'rec_yds',player_receptions:'receptions',player_pass_tds:'pass_tds'};
+export const MODEL_PROFILES={NBA:{sport:'NBA',model:'nba-threshold-beta-v2',stats:['points','rebounds','assists','threes'],historyDays:730,maxHistory:200,window:40,recentWindow:20,minDecided:30,minRobust:15,replayTraining:20,minTests:10,maxAge:14},NFL:{sport:'NFL',model:'nfl-threshold-beta-v1',stats:Object.values(FOOTBALL_STATS),historyDays:1095,maxHistory:80,window:16,recentWindow:8,minDecided:12,minRobust:6,replayTraining:8,minTests:6,maxAge:35}};
 export const GENERATOR_STATS={player_points:'points',player_rebounds:'rebounds',player_assists:'assists',player_threes:'threes'};
 const factorial=[0];
 function logFactorial(n){for(let i=factorial.length;i<=n;i++)factorial[i]=factorial[i-1]+Math.log(i);return factorial[n];}
@@ -12,23 +14,23 @@ export function betaCdf(x,a,b){
 }
 export function betaQuantile(p,a,b){if(p<=0)return 0;if(p>=1)return 1;let low=0,high=1;for(let i=0;i<55;i++){const middle=(low+high)/2;if(betaCdf(middle,a,b)<p)low=middle;else high=middle;}return (low+high)/2;}
 function counts(rows,line,side){let wins=0,losses=0,pushes=0;for(const r of rows){if(r.value===line)pushes++;else if(side==='over'?r.value>line:r.value<line)wins++;else losses++;}const decided=wins+losses;return {games:rows.length,wins,losses,pushes,decided,hitRate:decided?wins/decided:null,average:rows.length?rows.reduce((s,r)=>s+r.value,0)/rows.length:null};}
-function sample(records,{stat,asOf}){
- const cutoff=new Date(asOf).toISOString().slice(0,10),start=new Date(Date.parse(asOf)-730*86400000).toISOString().slice(0,10),unique=new Map(),conflicts=new Set();let rejected=0;
+function sample(records,{stat,asOf,profile}){
+ const cutoff=new Date(asOf).toISOString().slice(0,10),start=new Date(Date.parse(asOf)-profile.historyDays*86400000).toISOString().slice(0,10),unique=new Map(),conflicts=new Set();let rejected=0;
  for(const r of records){const value=r?.stats?.[stat],date=r?.date;
-  if(typeof r?.id!=='string'||!r.id||typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date+'T00:00:00Z'))||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date||date>=cutoff||date<start||!Number.isInteger(value)||value<0||value>999){rejected++;continue;}
+  if(typeof r?.id!=='string'||!r.id||typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date+'T00:00:00Z'))||new Date(date+'T00:00:00Z').toISOString().slice(0,10)!==date||date>=cutoff||date<start||!Number.isInteger(value)||value<(profile.sport==='NFL'&&stat.endsWith('_yds')?-100:0)||value>999){rejected++;continue;}
   const item={...r,value},old=unique.get(r.id);if(old&&(old.date!==date||old.value!==value))conflicts.add(r.id);unique.set(r.id,item);
  }
  for(const id of conflicts)unique.delete(id);
- return {rows:[...unique.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).slice(-200),rejected,conflicts:conflicts.size};
+ return {rows:[...unique.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).slice(-profile.maxHistory),rejected,conflicts:conflicts.size};
 }
-export function evaluateNbaLine(records,{stat,line,side='over',asOf=new Date().toISOString(),opponentId=null,home=null}={}){
- if(!Array.isArray(records)||records.length>20000)throw Error('Invalid NBA history.');
- if(!Object.values(GENERATOR_STATS).includes(stat)||!Number.isFinite(line)||line<0||line>999||!['over','under'].includes(side)||!Number.isFinite(Date.parse(asOf)))throw Error('Invalid NBA model input.');
- const {rows,rejected,conflicts}=sample(records,{stat,asOf}),training=rows.slice(-40),n=counts(training,line,side),a=n.wins+2,b=n.losses+2;
+export function evaluateThresholdLine(records,{stat,line,side='over',asOf=new Date().toISOString(),opponentId=null,home=null}={},profile=MODEL_PROFILES.NBA){
+ if(!Array.isArray(records)||records.length>20000)throw Error(`Invalid ${profile.sport} history.`);
+ if(!profile.stats.includes(stat)||!Number.isFinite(line)||line<0||line>999||!['over','under'].includes(side)||!Number.isFinite(Date.parse(asOf)))throw Error(`Invalid ${profile.sport} model input.`);
+ const {rows,rejected,conflicts}=sample(records,{stat,asOf,profile}),training=rows.slice(-profile.window),n=counts(training,line,side),a=n.wins+2,b=n.losses+2;
  const probability=n.decided?a/(a+b):null,interval=n.decided?{low:betaQuantile(.025,a,b),high:betaQuantile(.975,a,b)}:null;
  const pushProbability=Number.isInteger(line)&&training.length?(n.pushes+1)/(training.length+5):0;
  const predictions=[];
- for(const current of rows){const prior=rows.filter(r=>r.date<current.date).slice(-40),history=counts(prior,line,side);if(history.decided<20||current.value===line)continue;
+ for(const current of rows){const prior=rows.filter(r=>r.date<current.date).slice(-profile.window),history=counts(prior,line,side);if(history.decided<profile.replayTraining||current.value===line)continue;
   const expanding=counts(rows.filter(r=>r.date<current.date),line,side),benchmark=(expanding.wins+2)/(expanding.decided+4),p=(history.wins+2)/(history.decided+4),actual=(side==='over'?current.value>line:current.value<line)?1:0;predictions.push({date:current.date,predicted:p,benchmark,actual,trainingGames:prior.length,trainedThrough:prior.at(-1).date});
  }
  const tested=predictions.length,brier=tested?predictions.reduce((s,p)=>s+(p.predicted-p.actual)**2,0)/tested:null,logLoss=tested?predictions.reduce((s,p)=>s-(p.actual*Math.log(p.predicted)+(1-p.actual)*Math.log1p(-p.predicted)),0)/tested:null;
@@ -36,18 +38,18 @@ export function evaluateNbaLine(records,{stat,line,side='over',asOf=new Date().t
  const recentReplay=replayScore(predictions.slice(-20)),folds=[];
  for(let i=Math.max(0,predictions.length-30);i<predictions.length;i+=10){const items=predictions.slice(i,i+10);folds.push({...replayScore(items),from:items[0].date,through:items.at(-1).date});}
  const benchmarkBrier=replayScore(predictions).benchmarkBrier;
- const horizons=[20,40].map(window=>{const n=counts(rows.slice(-window),line,side),a=n.wins+2,b=n.losses+2;return {window,...n,a,b,probability:n.decided?a/(a+b):null,interval:n.decided?{low:betaQuantile(.025,a,b),high:betaQuantile(.975,a,b)}:null};});
- const robustness={horizons,ready:horizons.every(h=>h.decided>=15),lowerProbability:horizons.every(h=>h.decided>=15)?Math.min(...horizons.map(h=>h.interval.low)):null,estimateSpread:horizons.every(h=>h.probability!==null)?Math.abs(horizons[0].probability-horizons[1].probability):null};
+ const horizons=[profile.recentWindow,profile.window].map(window=>{const n=counts(rows.slice(-window),line,side),a=n.wins+2,b=n.losses+2;return {window,...n,a,b,probability:n.decided?a/(a+b):null,interval:n.decided?{low:betaQuantile(.025,a,b),high:betaQuantile(.975,a,b)}:null};});
+ const robustness={horizons,ready:horizons.every(h=>h.decided>=profile.minRobust),lowerProbability:horizons.every(h=>h.decided>=profile.minRobust)?Math.min(...horizons.map(h=>h.interval.low)):null,estimateSpread:horizons.every(h=>h.probability!==null)?Math.abs(horizons[0].probability-horizons[1].probability):null};
  const calibrationBins=[[0,1/3],[1/3,2/3],[2/3,1]].map(([low,high],i)=>{const values=predictions.filter(p=>p.predicted>=low&&(p.predicted<high||i===2&&p.predicted===1));return {low,high,count:values.length,predicted:values.length?values.reduce((s,p)=>s+p.predicted,0)/values.length:null,observed:values.length?values.reduce((s,p)=>s+p.actual,0)/values.length:null};});
  const recentMinutes=training.slice(-5).map(r=>r.minutes).filter(Number.isFinite),priorMinutes=training.slice(-20,-5).map(r=>r.minutes).filter(Number.isFinite),mean=values=>values.reduce((s,n)=>s+n,0)/values.length;
  const minutesChange=recentMinutes.length>=3&&priorMinutes.length>=5&&mean(priorMinutes)>0?mean(recentMinutes)/mean(priorMinutes)-1:null;
  const ageDays=rows.length?(Date.parse(asOf)-Date.parse(rows.at(-1).date+'T00:00:00Z'))/86400000:null;
- const reasons=[];if(n.decided<30)reasons.push('Needs at least 30 decided games in the latest 40 stat records.');if(tested<10)reasons.push('Needs at least 10 chronological test outcomes after the initial 20-game training sample.');if(ageDays===null||ageDays>14)reasons.push('No recorded appearance in the last 14 days.');if(brier!==null&&brier>.25)reasons.push('Historical probability errors exceed the neutral 50% benchmark.');if(minutesChange!==null&&Math.abs(minutesChange)>.25)reasons.push('Recent recorded minutes changed by more than 25%; role needs review.');if(conflicts)reasons.push('Conflicting game records require review.');if(recentReplay.tested>=10&&(recentReplay.brier>.25||recentReplay.brier>recentReplay.benchmarkBrier+.02))reasons.push('Recent chronological replay underperforms the neutral or expanding-history baseline.');if(robustness.estimateSpread!==null&&robustness.estimateSpread>.15)reasons.push('The recent 20-game and 40-game estimates differ by more than 15 percentage points.');
- return {model:GENERATOR_MODEL,calibrated:false,parameters:{trainingWindow:40,minTrainingForReplay:20,priorWins:2,priorLosses:2,maxHistoryGames:200,historyDays:730,robustnessWindows:[20,40],minRobustDecided:15,recentReplayWindow:20,baselineTolerance:.02,maxWindowDifference:.15},probability,interval,pushProbability,training:n,availableGames:rows.length,latestGame:rows.at(-1)?.date||null,rejectedRecords:rejected,conflictingGames:conflicts,
+ const reasons=[];if(n.decided<profile.minDecided)reasons.push(`Needs at least ${profile.minDecided} decided games in the latest ${profile.window} stat records.`);if(tested<profile.minTests)reasons.push(`Needs at least ${profile.minTests} chronological test outcomes after the initial ${profile.replayTraining}-game training sample.`);if(ageDays===null||ageDays>profile.maxAge)reasons.push(`No recorded appearance in the last ${profile.maxAge} days.`);if(brier!==null&&brier>.25)reasons.push('Historical probability errors exceed the neutral 50% benchmark.');if(minutesChange!==null&&Math.abs(minutesChange)>.25)reasons.push('Recent recorded minutes changed by more than 25%; role needs review.');if(conflicts)reasons.push('Conflicting game records require review.');if(recentReplay.tested>=profile.minTests&&(recentReplay.brier>.25||recentReplay.brier>recentReplay.benchmarkBrier+.02))reasons.push('Recent chronological replay underperforms the neutral or expanding-history baseline.');if(robustness.estimateSpread!==null&&robustness.estimateSpread>.15)reasons.push(`The recent ${profile.recentWindow}-game and ${profile.window}-game estimates differ by more than 15 percentage points.`);
+ return {model:profile.model,league:profile.sport,calibrated:false,parameters:{trainingWindow:profile.window,minTrainingForReplay:profile.replayTraining,priorWins:2,priorLosses:2,maxHistoryGames:profile.maxHistory,historyDays:profile.historyDays,robustnessWindows:[profile.recentWindow,profile.window],minRobustDecided:profile.minRobust,recentReplayWindow:20,baselineTolerance:.02,maxWindowDifference:.15},probability,interval,pushProbability,training:n,availableGames:rows.length,latestGame:rows.at(-1)?.date||null,rejectedRecords:rejected,conflictingGames:conflicts,
   windows:{l5:counts(rows.slice(-5),line,side),l10:counts(rows.slice(-10),line,side),l20:counts(rows.slice(-20),line,side)},
   matchup:{opponentId,headToHead:counts(rows.filter(r=>opponentId&&r.opponentId===opponentId).slice(-20),line,side),location:counts(rows.filter(r=>typeof home==='boolean'&&r.home===home).slice(-20),line,side),minutesChange},
   robustness,validation:{tested,brier,benchmarkBrier,recent:recentReplay,folds,logLoss,calibrationBins,predictions,kind:'Chronological replay of today’s fixed line; no historical betting prices or profit validation.'},
-  evidenceReady:reasons.length===0,reasons,chart:training.slice(-20),evidence:rows.map(r=>({id:r.id,date:r.date,value:r.value,opponentId:r.opponentId||null,home:r.home??null,minutes:r.minutes??null})),assumptions:['Stationary per-game hit rate over the latest 40 available stat records; 20/40-game robustness checks are screening rules, not validated accuracy guarantees.','No verified injury, lineup, pace or next-game minutes adjustment.','Model-rate uncertainty does not cover all changes in next-game conditions.']};
+  evidenceReady:reasons.length===0,reasons,chart:training.slice(-20),evidence:rows.map(r=>({id:r.id,date:r.date,value:r.value,opponentId:r.opponentId||null,home:r.home??null,minutes:r.minutes??null})),assumptions:[`Stationary per-game rate over ${profile.window} available records; ${profile.recentWindow}/${profile.window}-game checks are engineering screens, not validation of accuracy.`,profile.sport==='NFL'?'No verified injuries, depth chart, snap share or next-game opportunity adjustment.':'No verified injury, lineup, pace or next-game minutes adjustment.','Model-rate uncertainty does not cover all changes in next-game conditions.']};
 }
 export function lineValue(model,price,commission=null){
  const decimal=decimalOdds(price);if(decimal===null)throw Error('Invalid American odds.');
@@ -61,3 +63,6 @@ export function lineValue(model,price,commission=null){
   posteriorSupport:known&&model.robustness?.ready?Math.min(...model.robustness.horizons.map(h=>1-betaCdf(breakEven,h.a,h.b))):null};
 }
 export function researchShortlist(candidates,limit=3){const used=new Set();return candidates.filter(c=>c.eligible).sort((a,b)=>(b.value.robustConservativeReturn??b.value.conservativeReturn)-(a.value.robustConservativeReturn??a.value.conservativeReturn)||b.value.expectedReturn-a.value.expectedReturn||a.id.localeCompare(b.id)).filter(c=>{const key=c.eventId+':'+c.player.id;if(used.has(key))return false;used.add(key);return true;}).slice(0,limit);}
+
+export const evaluateNbaLine=(records,options)=>evaluateThresholdLine(records,options,MODEL_PROFILES.NBA);
+export const evaluateFootballLine=(records,options)=>evaluateThresholdLine(records,options,MODEL_PROFILES.NFL);
