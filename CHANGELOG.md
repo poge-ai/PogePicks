@@ -1,3 +1,13 @@
+## v1.15.0 — NFL recovery and soccer markets (October 30, 2026)
+
+- NFL scans now distinguish absent markets, old/unknown quote times, identity failures and assessed lines. Explicit all-five-market requests and fresh-price retries retain exact sources and original quote times.
+- Old returned lines can be assessed only through an explicit research action; expired prices remain excluded from the shortlist. Empty scans hide irrelevant table filters.
+- Soccer adds compact Goals, Winner, Team shots and Players controls. Three-way match results retain Draw; recorded shots, player appearances and minutes power separate experimental target estimates.
+- Soccer source coverage remains explicit. No missing shot/minute is inferred from goals, and new market estimates are research rather than verified executable picks.
+- Player summary loads coalesce with a three-request limit; history loads avoid nested-cache deadlock. Roster/game IDs, final status, dates, regulation period, numeric stats and actual minutes are checked.
+- UI hides goal-only ranking controls in other soccer markets and irrelevant NBA combo shortcuts in NFL/soccer. Existing six-tab phone navigation is retained.
+- Verification: 307 automated tests plus fixture-backed browser workflows, exports, failure recovery and layouts at 320/390/768/1440 px. Live user credentials and current upstream coverage were not tested in this restricted cloud.
+
 ## v1.14.4 — Clearer picks and navigation (October 30, 2026)
 
 - Choose Best supported chance or Best net value in player research. Ranking loaded results is local and does not request prices. Win, push, loss and fee-adjusted value remain distinct.

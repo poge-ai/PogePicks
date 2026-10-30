@@ -1,4 +1,13 @@
-# PogePicks roadmap — Model and navigation refinements v1.14.4
+# PogePicks roadmap — NFL recovery and soccer markets v1.15.0
+
+## Completed in v1.15.0
+
+- NFL stage-specific coverage outcomes, quote-age diagnosis, explicit five-market price lookup, cache-bypassing refresh and optional expired-line history research. Old offers never qualify; empty filters stay hidden.
+- Three-way regulation soccer result estimates including Draw, with a separate model and explicit absence of result-model prospective validation.
+- Recorded team shots/target counts from exact-match source statistics and Football-Data CSV fields; verified roster/player box-score adapters with actual minutes and a twelve-fixture bound.
+- Separate 8/12-game experimental target estimates, causal fixed-target replay, manual-price scenarios and attributed exports. No xG-derived shots, fabricated player stats or executable-pick claim.
+- Compact market controls inside the existing soccer workspace, responsive forms and source/error states. New advanced reports export directly; browser Saved cards still contain goal-model snapshots.
+- Next: verify live provider response shapes/coverage with permitted access, add supported licensed player data if needed, freeze prospective forecasts and evaluate each new market separately before promoting qualified offers. See [SOCCER_MARKETS.md](docs/SOCCER_MARKETS.md).
 
 ## Completed across v1.14.2–v1.14.4
 
