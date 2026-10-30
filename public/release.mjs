@@ -1,6 +1,8 @@
 /** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
-export const VERSION='1.14.2';
+export const VERSION='1.14.3';
 export const RELEASES=[
+ {version:"1.14.3",changes:["Soccer goal estimates integrate Gamma rate uncertainty through a moment-matched Gamma-Poisson distribution instead of treating fitted rates as exact. FT/HT stay separate.", "Added prior-only team-total proxy replay, recent period-score coverage checks and provider-ID conflict detection. The proxy does not validate the full opponent-adjusted fixture forecast.", "Soccer reports expose predictive parameters, replay evidence and separate qualified-price shortlists from unpriced historical signals; one selection per fixture."]},
+
  {version:"1.14.2",changes:["NBA/NFL threshold forecasts now blend recent and longer joint win/loss/push scenarios. Prior-only replay uses the identical forecasting formula; component intervals and evidence remain exported.", "Chance and net-value ordering are separate. Chance prioritizes the weaker component’s supported win rate after allowing for pushes; only fully qualified lines can enter a shortlist.", "Added coherent all-push handling and duplicate opponent/venue conflict checks. These remain experimental models, without prospective accuracy or profitability claims."]},
 
  {version:'1.14.1',changes:[

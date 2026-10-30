@@ -1,3 +1,10 @@
+## v1.14.3 — Soccer predictive checks (October 30, 2026)
+
+- Soccer goal estimates integrate Gamma rate uncertainty through a moment-matched Gamma-Poisson distribution instead of treating fitted rates as exact. FT/HT stay separate.
+- Added prior-only team-total proxy replay, recent period-score coverage checks and provider-ID conflict detection. The proxy does not validate the full opponent-adjusted fixture forecast.
+- Soccer reports expose predictive parameters, replay evidence and separate qualified-price shortlists from unpriced historical signals; one selection per fixture.
+- Validation at this milestone: 288 automated tests. Source coverage and prospective forecast accuracy remain separate, unverified claims.
+
 ## v1.14.2 — Recent-form player models (October 30, 2026)
 
 - NBA/NFL threshold forecasts now blend recent and longer joint win/loss/push scenarios. Prior-only replay uses the identical forecasting formula; component intervals and evidence remain exported.
