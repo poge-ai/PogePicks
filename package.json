@@ -1,7 +1,7 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.14.0",
-  "description": "PogePicks: NBA and NFL line research, attributed sports APIs and soccer FT/HT goals models.",
+  "version": "1.14.1",
+  "description": "PogePicks: aligned NFL research, current player-ID-verified NFL stats and cross-checked soccer FT/HT history.",
   "type": "module",
   "scripts": {
     "start": "node server.js",

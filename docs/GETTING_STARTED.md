@@ -51,3 +51,7 @@ On phones use **More → NFL Football** or **More → Soccer Over/Under**.
 For NFL, choose **Scan NFL market → Load verified NFL games**, select a passing/rushing/receiving/receptions/TD market and price source, supply fee assumptions and request a scan. **Manual line research** works with supplied prices and roster history. Read [the football guide](FOOTBALL_API.md) for the 8/16-game model and API.
 
 For soccer, choose a competition, then **Analyze match**. The **Signals** view separates FT (90 minutes plus stoppage) and HT (first half), with recorded-score coverage and current-season/recent rates. Open the model settings to select an exact goal line, enter a manual price or explicitly request matched full-time prices. **Saved** keeps dated local cards; **Teams** displays recorded scores and club averages. Read [the soccer guide](SOCCER.md). Missing HT scores remain missing, and all forecasts remain experimental.
+
+### When the NFL scan has no picks
+
+Read **Why no qualified picks?** before changing your inputs. A blank fee means unknown, not zero; supply your actual fee or an explicit scenario. Check source coverage if no lines were returned, and inspect **All assessed lines** for history, role-change, uncertainty or settlement reasons. The update repairs current NFL statistics and alignment without guaranteeing that every scan will qualify a pick. [Data sources and verification](DATA_SOURCES.md) explains the new NFL and soccer records and the FotMob research link.

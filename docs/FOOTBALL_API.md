@@ -1,4 +1,4 @@
-# NFL Football · v1.14.0
+# NFL Football · v1.14.1
 
 PogePicks now exposes an NFL data service and a dedicated football Generator inside the existing local server. It normalizes attributed provider data; it does not independently collect stadium statistics or certify live scores. NFL means American football, with all 32 franchises.
 
@@ -25,7 +25,7 @@ The model supports full-game player statistics including overtime. Team moneylin
 
 ## Shared algorithm, football parameters
 
-`nfl-threshold-beta-v1` reuses the [NBA model's](NBA_GENERATOR.md) Beta(2,2) threshold probabilities, push-refund scenarios, fee-adjusted exact-contract comparisons and chronological replay. NFL has fewer games, so its explicit profile differs:
+`nfl-threshold-beta-v2` reuses the [NBA model's](NBA_GENERATOR.md) Beta(2,2) threshold probabilities, push-refund scenarios, fee-adjusted exact-contract comparisons and chronological replay. NFL has fewer games, so its explicit profile differs:
 
 | Parameter | NFL | NBA |
 | --- | --- | --- |
@@ -61,6 +61,16 @@ Use the same localhost address as the app, normally `http://localhost:3000`. Ver
 
 `POST /api/football-generator` accepts the same bounded JSON shape as `/api/nba-generator`, with an NFL market and NFL team/event identity. Roster IDs are verified server-side; clients cannot supply invented history. JSON requests are limited to 16 KB and the existing localhost Host/Origin restrictions apply.
 
-The main NFL roster/player/team-score routes share this service. Rosters cache for 30 minutes, completed histories for five minutes and nearby schedules for one minute. Private snapshots live under `football-api` in the same account configuration folder as credentials, with their own bounded storage. Valid age-bounded history can be shown during outages with its original source time; failed schedules never become offline verified fixtures. Statistics remain attributed to ESPN, nflverse or the explicitly configured player-data source.
+The main NFL roster/player/team-score routes share this service. Rosters cache for 30 minutes, completed histories for five minutes and nearby schedules for one minute. Private snapshots live under `football-api-v2` in the same account configuration folder as credentials, with their own bounded storage. Valid age-bounded history can be shown during outages with its original source time; failed schedules never become offline verified fixtures. Statistics remain attributed to ESPN, nflverse or the explicitly configured player-data source.
 
 Automated provider-shaped fixtures cover identities, signed yards, ties, replay, bounded requests, prices, exports and mobile layouts. Live upstream availability and prospective forecast calibration remain unverified.
+
+## v1.14.1 source and layout repairs
+
+The old combined `player_stats/player_stats.csv` release was still reachable but had an older publication date. The loader now follows nflreadr's current season-specific `stats_player/stats_player_week_YEAR.csv` files for the current and prior NFL seasons. It joins `players/players.csv` ESPN IDs to a unique GSIS ID before selecting any statistics, then joins each row to an actual final regular-season schedule with both scores present. Names alone do not select production history. Previous-team records retain the same player ID and their actual game team. The legacy cache is separated from the new source cache.
+
+Verified source links and test scope are in [DATA_SOURCES.md](DATA_SOURCES.md). A current sample player returned 21 completed games from 2025/2026 during the live check. This demonstrates feed/identity/date integration; it does not establish next-game accuracy.
+
+Game records include actual passing attempts, carries and receiving targets where nflverse records them. The model compares three recent observations with at least five earlier observations. A change above 50% in either direction, emergence from a zero baseline, or a fall to zero, blocks qualification for role review. The threshold probability itself remains unchanged; opportunity is a separate evidence check, not an estimated injury/lineup adjustment. Other sources can lack these fields; missing role context stays labeled.
+
+NFL and NBA now share the same scan grid, text spacing, warnings, filters and responsive projection styles. **Why no qualified picks?** shows scan counts and the main failed checks. Blank commission is still unknown; enter an actual fee or an explicit zero-fee scenario rather than treating a missing fee as zero. Lines that fail remain available under **All assessed lines** and **Lines to review**. Strict settlement and uncertainty checks can still correctly return an empty shortlist.

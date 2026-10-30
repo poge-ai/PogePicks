@@ -1,4 +1,11 @@
-# PogePicks roadmap — Football & Soccer v1.14.0
+# PogePicks roadmap — NFL repairs & source checks v1.14.1
+
+## Completed in v1.14.1
+
+- Shared NFL/NBA generator layout rules, aligned scan steps and responsive controls. No-pick diagnostics distinguish missing history, fees, price/uncertainty, terms and replay failures; assessed lines stay visible.
+- Current season nflverse weekly files, ESPN-to-GSIS player IDs, completed schedule joins, traded-player history and recorded opportunity evidence. Large observed role changes block stationary qualification rather than inventing a predictive adjustment.
+- Soccer FT/HT backfill and cross-checks from openfootball and Football-Data.co.uk, with exact club/date/score agreement, explicit day-only archives, duplicate prevention, conflict exclusions and source coverage dates. The recent-appearance requirement is now 21 days.
+- FotMob remains manual external research. Direct provider access, licensed xG/lineups and prospective model calibration remain future work; this update does not claim measured accuracy improvements.
 
 ## Completed in v1.14.0
 

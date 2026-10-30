@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {getAutoPlayerLogs,parseMlbLogs,parseNhlLogs,parseNflverse,parseNbaStats,resetAutoLogCache,seasons} from '../lib/auto-provider-logs.mjs';
+import {getAutoPlayerLogs,parseMlbLogs,parseNhlLogs,parseNflverse,parseNbaStats,nflverseIdentity,resetAutoLogCache,seasons} from '../lib/auto-provider-logs.mjs';
 const NOW=new Date('2026-10-27T13:00:00Z');
 const json = v => Response.json(v);
 const dates = (count,start='2026-06') => Array.from({length:count},(_,i)=>`${start}-${String(i+1).padStart(2,'0')}`);
@@ -25,7 +25,7 @@ test('NBA Stats response maps the correct box score fields and ignores future ga
 });
 test('nflverse joins weekly statistics with actual fixture dates, not invented week dates',()=>{
  const stats='season,week,season_type,player_display_name,recent_team,opponent_team,passing_yards,passing_tds,rushing_yards,receiving_yards,receptions\n2026,7,REG,Sam Example,CHI,MIN,250,2,10,,\n2026,8,REG,Sam Example,CHI,NYG,300,3,20,,\n';
- const sched='season,week,away_team,home_team,gameday,game_id\n2026,7,MIN,CHI,2026-10-18,2026_07_MIN_CHI\n';
+ const sched='season,week,away_team,home_team,gameday,game_id,home_score,away_score\n2026,7,MIN,CHI,2026-10-18,2026_07_MIN_CHI,24,21\n';
  const rows=parseNflverse(stats,sched,{name:'Sam Example',id:'123',team:'CHI',now:NOW});
  assert.equal(rows.find(x=>x.stat==='pass_yds').value,250);
  assert.equal(rows.filter(x=>x.date==='2026-10-18').length,3);
@@ -78,6 +78,16 @@ test('season windows use actual season calendars',()=>{
 });
 test('NFL release requests coalesce and an explicit refresh bypasses the shared bundle cache',async()=>{
  resetAutoLogCache();let calls=0,yards=250;
- const fetchImpl=async url=>{calls++;await new Promise(r=>setImmediate(r));return new Response(String(url).includes('player_stats')?`season,week,season_type,player_display_name,recent_team,opponent_team,passing_yards\n2026,7,REG,Sam Example,CHI,MIN,${yards}\n`:'season,week,away_team,home_team,gameday,game_id\n2026,7,MIN,CHI,2026-10-18,2026_07_MIN_CHI\n');};
- try{const input={sport:'NFL',name:'Sam Example',team:'CHI',now:NOW,fetchImpl};const results=await Promise.all(['1','2'].map(id=>getAutoPlayerLogs({...input,id})));assert.equal(calls,2);assert.equal(results[0].rows[0].value,250);yards=300;const fresh=await getAutoPlayerLogs({...input,id:'1',refresh:true});assert.equal(calls,4);assert.equal(fresh.rows[0].value,300);assert.ok(Number.isFinite(Date.parse(fresh.retrievedAt)));}finally{resetAutoLogCache();}
+ const fetchImpl=async url=>{calls++;await new Promise(r=>setImmediate(r));const u=String(url);
+  if(u.endsWith('/players.csv'))return new Response('gsis_id,espn_id,display_name\n00-0000001,1,Sam Example\n00-0000002,2,Sam Example\n');
+  if(u.includes('stats_player_week_')){const year=u.includes('2026')?2026:2025;return new Response('player_id,season,week,season_type,player_display_name,team,opponent_team,passing_yards,attempts\n'+['00-0000001','00-0000002'].map(g=>`${g},${year},7,REG,Sam Example,CHI,MIN,${yards},30`).join('\n'));}
+  return new Response('season,week,game_type,away_team,home_team,gameday,game_id,home_score,away_score\n2026,7,REG,MIN,CHI,2026-10-18,2026_07_MIN_CHI,24,21\n2025,7,REG,MIN,CHI,2025-10-18,2025_07_MIN_CHI,24,21\n');
+ };
+ try{const input={sport:'NFL',name:'Sam Example',team:'CHI',now:NOW,fetchImpl};const results=await Promise.all(['1','2'].map(id=>getAutoPlayerLogs({...input,id})));assert.equal(calls,4);assert.equal(results[0].rows[0].value,250);assert.equal(results[0].providerIds.nflverse,'00-0000001');yards=300;const fresh=await getAutoPlayerLogs({...input,id:'1',refresh:true});assert.equal(calls,8);assert.equal(fresh.rows[0].value,300);assert.ok(Number.isFinite(Date.parse(fresh.retrievedAt)));}finally{resetAutoLogCache();}
+});
+
+test('NFL player matching uses ESPN-to-GSIS IDs, retains previous-team history and rejects non-final schedules',()=>{
+ const players=[{espn_id:'10',gsis_id:'00-0000001'},{espn_id:'11',gsis_id:'00-0000002'}];assert.equal(nflverseIdentity(players,'10'),'00-0000001');assert.throws(()=>nflverseIdentity([...players,{espn_id:'10',gsis_id:'00-0000003'}],'10'));
+ const stats=[{player_id:'00-0000001',player_display_name:'Same Name',season_type:'REG',season:'2026',week:'7',team:'GB',opponent_team:'MIN',passing_yards:'-2',attempts:'15'},{player_id:'00-0000002',player_display_name:'Same Name',season_type:'REG',season:'2026',week:'7',team:'GB',opponent_team:'MIN',passing_yards:'999'},{player_id:'00-0000001',player_display_name:'Same Name',season_type:'REG',season:'2026',week:'8',team:'CHI',opponent_team:'MIN',passing_yards:'500'}],games=[{season:'2026',week:'7',game_type:'REG',home_team:'GB',away_team:'MIN',gameday:'2026-10-18',game_id:'2026_07_MIN_GB',home_score:'21',away_score:'17'},{season:'2026',week:'8',game_type:'REG',home_team:'CHI',away_team:'MIN',gameday:'2026-10-26',game_id:'2026_08_MIN_CHI',home_score:'',away_score:''}];
+ const rows=parseNflverse(stats,games,{name:'Same Name',id:'10',team:'CHI',gsisId:'00-0000001',now:NOW});assert.equal(rows.length,1);assert.equal(rows[0].value,-2);assert.equal(rows[0].gameTeam,'GB');assert.equal(rows[0].team,'CHI');assert.equal(rows[0].opportunity.attempts,15);assert.equal(rows[0].final,true);
 });

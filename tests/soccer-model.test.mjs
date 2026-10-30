@@ -26,3 +26,7 @@ test('soccer source distinguishes regulation/half-time scores and excludes penal
 test('saved soccer snapshots validate their shape, cap storage and do not accept broken data',()=>{
  const report={...soccerResearch(input),id:'example'};assert.equal(parseSoccerSaved(JSON.stringify([report])).length,1);assert.deepEqual(parseSoccerSaved('{bad'),[]);assert.deepEqual(parseSoccerSaved(JSON.stringify([{id:'x',event:{home:{name:'a'},away:{name:'b'}}}])),[]);assert.equal(parseSoccerSaved(JSON.stringify(Array(35).fill(report))).length,30);
 });
+
+test('the same match from different provider IDs and date precisions cannot double-count evidence',()=>{
+ const archive=games.map(g=>({...g,id:'archive:'+g.id,date:g.startsAt.slice(0,10),startsAt:g.startsAt.slice(0,10)+'T00:00:00.000Z',datePrecision:'day'})),r=soccerResearch({...input,homeGames:games,awayGames:archive});assert.equal(r.evidence.length,30);assert.equal(r.season.games,30);assert.equal(r.recent.games,5);assert.equal(r.evidenceReady,true);const bad=structuredClone(archive);bad[0].fullTime={home:5,away:5};const conflict=soccerResearch({...input,homeGames:games,awayGames:bad});assert.equal(conflict.evidence.length,29);assert.equal(conflict.probability,null);assert.match(conflict.reasons.join(' '),/Conflicting/);
+});
