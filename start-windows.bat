@@ -1,5 +1,5 @@
 @echo off
-title PogePicks v1.17.0 - Website Server
+title PogePicks v1.17.1 - Website Server
 cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 (

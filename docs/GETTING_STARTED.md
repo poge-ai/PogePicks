@@ -38,6 +38,10 @@ An empty NFL result from Polymarket does not mean the football model rejected ev
 
 Soccer cards distinguish FT and HT coverage for each named club. Use **Show period → Full-time only** and **Data coverage → Estimates with enough data**, or explicitly refresh the selected match's history. Missing first-half scores remain missing and do not prevent full-time analysis.
 
+## Private online access
+
+To use PogePicks on your iPhone while your computer is off, follow [Private hosting](PRIVATE_HOSTING.md). The v1.17.1 update includes a Render blueprint, website password protection and persistent data directories. Deploy it through your own hosting account after reviewing the instance/disk cost. The hosted site has separate API-key storage; enter keys once there. Downloading a ZIP to the phone does not run the Node server.
+
 ## On your phone
 
 Use the bottom tabs for **Home / Picks / NFL / Soccer / Prices / More**. **More** opens player analysis, saved research, tools, help and settings even when you have scrolled down. Tap More again or press Escape to close it. Home offers a link back to your last research workspace. Book profiles and saved research use cards on narrow screens. Long game charts scroll sideways so their labels stay readable. **Settings & connections → Text size** saves Comfortable/Large for this browser.

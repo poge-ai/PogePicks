@@ -1,0 +1,29 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';import path from 'node:path';import os from 'node:os';import net from 'node:net';import http from 'node:http';import {spawn} from 'node:child_process';import {once} from 'node:events';import {fileURLToPath} from 'node:url';
+import {VERSION} from '../public/release.mjs';
+const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),password='hosted-server-fixture-password-123456',origin='https://picks.example.test';
+const basic=pass=>'Basic '+Buffer.from('owner:'+pass).toString('base64'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function freePort(){const server=net.createServer();server.listen(0,'127.0.0.1');await once(server,'listening');const port=server.address().port;await new Promise(r=>server.close(r));return port;}
+test('hosted server protects all app routes, accepts same-origin writes and retains private data across restarts',async()=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'pogepicks-hosted-'));let child,port,output='';
+ const send=(route,{method='GET',body,auth=password,headers={}}={})=>new Promise((resolve,reject)=>{const data=body===undefined?undefined:JSON.stringify(body),req=http.request({hostname:'127.0.0.1',port,path:route,method,headers:{Host:'picks.example.test',...auth!==null?{Authorization:basic(auth)}:{},...data?{'Content-Type':'application/json','Content-Length':Buffer.byteLength(data)}:{},...headers}},res=>{let text='';res.setEncoding('utf8');res.on('data',chunk=>text+=chunk);res.on('end',()=>resolve({status:res.statusCode,headers:res.headers,text,json:()=>JSON.parse(text)}));});req.on('error',reject);req.end(data);});
+ async function stop(){if(child&&child.exitCode===null){const done=once(child,'exit');child.kill();await done;}}
+ async function start(pass=password){port=await freePort();child=spawn(process.execPath,['--import','./mock-provider.mjs','server.js'],{cwd:root,env:{...process.env,PORT:String(port),ODDS_API_KEY:'',REALTIME_SPORTS_API_KEY:'',POGEPICKS_HOSTED:'1',POGEPICKS_PUBLIC_ORIGIN:origin,POGEPICKS_USERNAME:'owner',POGEPICKS_PASSWORD:pass,POGEPICKS_CONFIG_DIR:path.join(root,'private'),POGEPICKS_HISTORY_DIR:path.join(root,'history')},stdio:['ignore','pipe','pipe']});child.stdout.on('data',chunk=>output+=chunk);child.stderr.on('data',chunk=>output+=chunk);for(let i=0;i<80;i++){try{if((await send('/healthz',{auth:null})).status===200)return;}catch{}await sleep(50);}throw Error('Hosted fixture did not start: '+output);}
+ try{
+  for(const file of ['package.json','server.js','public','lib'])await fs.cp(path.join(repo,file),path.join(root,file),{recursive:true});await fs.cp(path.join(repo,'tests/mock-provider.mjs'),path.join(root,'mock-provider.mjs'));await start();
+  const health=await send('/healthz',{auth:null,headers:{Host:'internal-health-probe'}});assert.deepEqual(health.json(),{status:'ok'});
+  for(const route of ['/','/index.html','/app.js','/api/status','/api/diagnostics','/api/tools','/api/v1/nba/teams','/api/v1/soccer/leagues','/healthz?data=1']){const r=await send(route,{auth:null});assert.equal(r.status,401,route);assert.match(r.headers['www-authenticate'],/^Basic/);assert.equal(r.text.includes(password),false);}
+  for(const route of ['/api/configure','/api/realtime-configure','/api/tools','/api/nba-generator','/api/football-generator','/api/mlb-generator','/api/nhl-generator','/api/soccer-research','/api/soccer-market-research'])assert.equal((await send(route,{method:'POST',body:{},auth:null})).status,401,route);
+  assert.equal((await send('/',{auth:'wrong-password'})).status,401);assert.equal((await send('/',{headers:{Host:'evil.test','X-Forwarded-Host':'picks.example.test'}})).status,403);
+  const page=await send('/');assert.equal(page.status,200);assert.match(page.text,new RegExp(VERSION.replaceAll('.','\\.')));assert.equal(page.headers['cache-control'],'private, no-store');assert.equal(page.headers.vary,'Authorization');assert.equal((await send('/app.js')).status,200);assert.equal((await send('/api/status')).json().configured,false);
+  const opts={method:'POST',headers:{Origin:origin}};
+  for(const route of ['/api/configure','/api/realtime-configure','/api/tools','/api/nba-generator'])assert.equal((await send(route,{...opts,body:{},headers:{Origin:'https://other.test'}})).status,403,route);
+  const manual={mode:'history',team:'CHI',playerId:'espn:654321',market:'player_points',line:24.5,side:'over',basis:'full_game_including_overtime'},research=await send('/api/nba-generator',{...opts,body:manual});assert.equal(research.status,200);assert.equal(research.json().candidates.length,1);
+  const saved=await send('/api/configure',{...opts,body:{key:'test_1234567890123456'}});assert.equal(saved.status,200);assert.equal(saved.json().verified,true);
+  const tools=await send('/api/tools',{...opts,body:{type:'profile.save',payload:{id:'hosted',name:'Hosted books',books:['draftkings'],fees:{draftkings:0}}}});assert.equal(tools.status,200);
+  assert.equal((await fs.stat(path.join(root,'private','credentials.json'))).mode&0o777,0o600);
+  assert.equal((await send('/private/credentials.json')).status,404);assert.equal((await send('/../.env')).status,404);
+  await stop();const rotated='rotated-hosted-fixture-password-12345';await start(rotated);assert.equal((await send('/api/status')).status,401);const status=await send('/api/status',{auth:rotated});assert.equal(status.status,200);assert.equal(status.json().configured,true);const state=(await send('/api/tools',{auth:rotated})).json();assert.ok(state.state.profiles.some(p=>p.name==='Hosted books'));
+  assert.equal(output.includes(password),false);assert.equal(output.includes(rotated),false);assert.equal(output.includes('test_1234567890123456'),false);
+ }finally{await stop();await fs.rm(root,{recursive:true,force:true});}
+});

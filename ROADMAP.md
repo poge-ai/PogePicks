@@ -1,4 +1,10 @@
-# PogePicks roadmap — Coverage and scan choices v1.17.0
+# PogePicks roadmap — Private hosting setup v1.17.1
+
+## Completed in v1.17.1
+
+- Opt-in password-protected hosted mode, exact HTTPS origin checks, bounded failed-login attempts and password rotation. Local desktop behavior remains available.
+- Reviewable Render blueprint with persistent storage and manual deployments, plus step-by-step iPhone setup instructions. No service has been provisioned.
+- Next: validate an owner-approved live deployment and actual iPhone Safari sign-in/provider coverage. Browser-local research still needs export when moving between devices.
 
 ## Completed in v1.17.0
 

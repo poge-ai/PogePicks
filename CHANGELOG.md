@@ -1,3 +1,11 @@
+## v1.17.1 — Private hosting setup (October 30, 2026)
+
+- Added opt-in hosted mode with an owner username/password, bounded failed-login attempts and authentication before every app page, static asset, API and mutation. Default desktop mode remains loopback-only.
+- Hosted writes require the exact configured HTTPS origin; forwarded Host/IP headers do not grant access. Missing passwords, origin or explicit private storage settings prevent hosted startup. Passwords are not returned in status or logged.
+- Added a Render blueprint with Node 24, `npm start`, a 1 GB persistent private disk, manual deployments and a minimal public `/healthz` response. Instance/disk charges are chosen and confirmed in the user's own account; no deployment or billing action was performed here.
+- Added an iPhone/Render tutorial covering private GitHub connection, branch selection, password setup, HTTPS, first-time API key entry, Home Screen shortcuts, backups and updates.
+- Verification: 343 automated tests and browser checks passed. Tests cover hosted Host/Origin/auth rejection, private assets/APIs, provider-shaped scans, saved key/settings persistence across restarts, rotated passwords and the existing desktop/browser workflows. Live Render deployment and iPhone sign-in remain unverified.
+
 ## v1.17.0 — Soccer coverage and player scan choices (October 30, 2026)
 
 - Player generators accept explicit roster IDs and American payout bounds before scanning. Quotes, candidates and shortlists respect the choices; invalid bounds/IDs fail without silently widening the scan.
