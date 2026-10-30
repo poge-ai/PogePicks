@@ -76,3 +76,5 @@ test('a missing provider event has a friendly unavailable-event error rather tha
 });
 
 test('ranking request choices are explicit and invalid objectives fail before fetching',()=>{assert.throws(()=>generatorRequest({market:'player_points',eventId:'fixtureevent12345',ranking:'guaranteed'}));assert.equal(generatorRequest({market:'player_points',eventId:'fixtureevent12345'}).ranking,'chance');assert.equal(generatorRequest({market:'player_points',eventId:'fixtureevent12345',ranking:'value'}).ranking,'value');});
+
+test('sound statistical research stays ranked when the offered price has unknown fees',async()=>{const r=await fixture().service.scan({...request,fallbackCommission:null});assert.equal(r.shortlist.length,0);assert.equal(r.leaders.length,1);assert.equal(r.leaders[0].dataReady,true);assert.equal(r.leaders[0].eligible,false);assert.equal(r.leaders[0].researchOnly,true);assert.ok(r.leaders[0].reasons.some(v=>/commission/.test(v)));});

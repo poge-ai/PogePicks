@@ -1,4 +1,4 @@
-# Soccer markets · v1.15.0
+# Soccer markets · v1.16.0
 
 Open **Soccer → Signals**, then choose **Goals**, **Winner**, **Team shots** or **Players**. Competition/day controls remain shared. Only the selected market's form is shown. Existing goal snapshots remain in Saved; new market reports have their own JSON export and are not automatically saved there.
 
@@ -16,9 +16,11 @@ Choose Team shots, a fixture/team, statistic, exact target and direction. **Over
 
 The API retains recorded `totalShots`/`shotsOnTarget` when a completed regulation schedule supplies them. Football-Data CSV `HS`, `AS`, `HST`, `AST` fields can supply further counts only after canonical clubs, calendar date and FT scores agree. Blank/invalid values remain missing, real zero is retained, and conflicting statistics are excluded. Shots are never inferred from goals or modeled xG. Coverage varies; the US/Brazil presets have no Football-Data CSV adapter.
 
+Team-shot forecasts now combine own production and opponent conceded counts equally when both have sufficient records. If opponent coverage is unavailable, the own-team estimate stays labeled and fails the combined evidence screen. Own-team replay remains a proxy; it does not validate the combined matchup forecast. See [SPORTS_DATA.md](SPORTS_DATA.md).
+
 ## Player targets
 
-Choose Players, a fixture/team and **Load verified roster**. Select an actual roster player, shots, shots on target, goals or assists, then a target and direction. The scan checks at most twelve recent verifiable team fixtures. Only matching completed regulation box scores with the exact game/team/player identities and actual positive recorded minutes can become appearances. Unused substitutes are not zero-stat appearances. Transfers outside the selected team are not backfilled.
+Choose Players, a fixture/team and **Load verified roster**. Select an actual roster player, shots, shots on target, goals or assists, then a target and direction. The scan checks at most twenty recent verifiable team fixtures. It first tries two season-specific player game logs, with exact athlete/game and historical team/opponent identities with recorded minutes, then uses shared summaries only for missing appearances. Only matching completed regulation box scores with the exact game/team/player identities and actual positive recorded minutes can become appearances. Unused substitutes are not zero-stat appearances. Transfers outside the selected team are not backfilled.
 
 Supported source shapes are keyed player box-score columns and named stats attached to roster entries. An unsupported shape, missing minutes or unavailable box score remains unavailable. Raw fixture tests check adapter behavior; current live ESPN player-stat coverage was not certified in this cloud. FotMob remains external research, not an integrated source. A permitted, supported statistics provider may be needed where public records are insufficient.
 
@@ -28,7 +30,7 @@ Player estimates condition on a recorded appearance with observed minutes. They 
 
 Selected-stat records come from the latest twenty dated observations/appearances, before the scan day. Equal-weight 8/12-record components use Beta(2,2) decided-outcome rates and integer-line push scenarios. Joint win/loss/push probabilities are blended; pushes never count as wins. At least six valid records are needed to publish an estimate, and ten plus at least 80% stat coverage are needed for the evidence screen. Recent appearance, conflict, playing-time and causal-replay checks also apply. Missing values never become zero.
 
-Replay trains only on earlier calendar dates, starting with six records. It holds today's fixed target unchanged, requires four decided test outcomes and Brier at most 0.250 for the evidence screen. These are engineering choices, not validated accuracy guarantees or historical-price profit tests. This model is a recorded-stat baseline; it is not an opponent-adjusted shot model. All new market reports return `calibrated: false` and `eligible: false`, even when evidence checks pass or a supplied price shows a positive scenario return.
+Replay trains only on earlier calendar dates, starting with six records. It holds today's fixed target unchanged, requires four decided test outcomes and Brier at most 0.250 for the evidence screen. These are engineering choices, not validated accuracy guarantees or historical-price profit tests. Player targets remain a recorded-appearance baseline. Team shots combine own and opponent conceded history; tactical, venue and lineup effects are not fitted. All new market reports return `calibrated: false` and `eligible: false`, even when evidence checks pass or a supplied price shows a positive scenario return.
 
 ## API and resource limits
 
@@ -38,4 +40,4 @@ Replay trains only on earlier calendar dates, starting with six records. It hold
 
 Research JSON accepts `league`, `eventId` and `market` (`result`, `team-shots`, `player`). Targets additionally require fixture `teamId`, `stat`, whole/half `line` from 0–40 and `side`. Players require a verified `playerId`. Optional numeric `price`/`commission` apply only to targets; result requests reject those fields. Clients cannot inject historical records or provider URLs. Local Origin/Host and 16 KB body guards remain enforced.
 
-New soccer snapshots use private namespace `soccer-api-v3`; saved keys are unchanged. Roster/player/summary caches last five minutes. Shared summaries coalesce across player requests, with three concurrent fetches, a bounded queue and up to 48 cached responses. History loads finish before player-cache loads begin, preventing nested-cache starvation. Source retrieval times, failures and evidence are exported. No paid price request or automatic scan is started by changing markets.
+New soccer snapshots use private namespace `soccer-api-v4`; saved keys are unchanged. Roster/player/summary caches last five minutes. Shared summaries coalesce across player requests, with three concurrent fetches, a bounded queue and up to 48 cached responses. History loads finish before player-cache loads begin, preventing nested-cache starvation. Source retrieval times, failures and evidence are exported. No paid price request or automatic scan is started by changing markets.

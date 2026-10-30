@@ -1,3 +1,14 @@
+## v1.16.0 — Broader data and sport generators (October 30, 2026)
+
+- Player picks now includes separate NBA, MLB and NHL generators under one sport picker. NFL and soccer retain their workspaces, with explicit source and quote-age recovery.
+- APIs retain recorded opportunity data and expose recent coverage/context. MLB/NHL add audited versioned services; native MLB team IDs and exact pitcher outs are normalized.
+- Generators use role-appropriate samples, recent missing-stat checks and clearly labeled statistical leaders when no price qualifies. Conflicting game records are excluded.
+- Soccer player history expands to twenty verified appearances with game-log and box-score fallback. Team-shot research adds opponent conceded counts, without inventing missing data or claiming calibrated accuracy.
+- NBA attempt fields, NFL volume/air-yard context, MLB plate appearances/pitches/outs and NHL ice time/shots faced are optional real observations. No missing field becomes zero or a fabricated adjustment.
+- Fixed native MLB opponent-ID mapping, baseball innings-to-outs conversion, broad league validation, same-game conflict handling and regulation-only soccer player joins.
+- Added independent sport state, shared responsive forms, current-source exports and API/OpenAPI discovery. No scheduled price scan is added.
+- Verification: 321 automated tests plus fixture-backed browser checks for all generators, source failures, exports, identity/sample rules and phone layouts. Live upstream coverage and predictive accuracy are unverified in this cloud.
+
 ## v1.15.0 — NFL recovery and soccer markets (October 30, 2026)
 
 - NFL scans now distinguish absent markets, old/unknown quote times, identity failures and assessed lines. Explicit all-five-market requests and fresh-price retries retain exact sources and original quote times.

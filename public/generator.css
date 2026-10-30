@@ -10,11 +10,11 @@
 .generator-form-grid label { display: grid; gap: 9px; font-size: .875rem; color: var(--muted); min-width: 0; }
 .generator-page input,.generator-page select { min-width: 0; width: 100%; background: var(--side); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font: inherit; }
 .generator-wide { grid-column: 1/-1; }.generator-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-:is(#generator-status,#football-status) { padding: 14px 18px; border-left: 3px solid var(--mint); background: var(--panel); font-size: .9rem; line-height: 1.8; overflow-wrap: anywhere; }
-:is(#generator-status,#football-status).generator-error { border-color: #ec9b9b; color: #f1b5b5; }
-:is(#generator-summary,#football-summary) { font-size: 1.35rem; }:is(#generator-scope,#football-scope) { color: var(--muted); font-size: .875rem; margin-top: 9px; line-height: 1.8; }
-:is(#generator-warnings,#football-warnings) { margin: 15px 0; padding-left: 20px; color: var(--muted); font-size: .875rem; line-height: 1.8; }
-:is(#generator-cards,#football-cards) { display: grid; gap: 20px; }.generator-card { background: var(--panel); border: 1px solid var(--border); border-radius: 13px; }
+:is(#generator-status,#football-status,#baseball-status,#hockey-status) { padding: 14px 18px; border-left: 3px solid var(--mint); background: var(--panel); font-size: .9rem; line-height: 1.8; overflow-wrap: anywhere; }
+:is(#generator-status,#football-status,#baseball-status,#hockey-status).generator-error { border-color: #ec9b9b; color: #f1b5b5; }
+:is(#generator-summary,#football-summary,#baseball-summary,#hockey-summary) { font-size: 1.35rem; }:is(#generator-scope,#football-scope,#baseball-scope,#hockey-scope) { color: var(--muted); font-size: .875rem; margin-top: 9px; line-height: 1.8; }
+:is(#generator-warnings,#football-warnings,#baseball-warnings,#hockey-warnings) { margin: 15px 0; padding-left: 20px; color: var(--muted); font-size: .875rem; line-height: 1.8; }
+:is(#generator-cards,#football-cards,#baseball-cards,#hockey-cards) { display: grid; gap: 20px; }.generator-card { background: var(--panel); border: 1px solid var(--border); border-radius: 13px; }
 .generator-card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }.generator-card-top h3 { font-size: 1.15rem; }
 .generator-badge { font-size: .75rem; color: var(--mint); border: 1px solid var(--border); padding: 5px 9px; border-radius: 6px; }.generator-expired { color: #f1cc86; }
 .generator-needs-review { color: #f1cc86; }
@@ -24,7 +24,7 @@
 .generator-reasons { padding-left: 19px; font-size: .875rem; color: var(--muted); line-height: 1.85; margin: 12px 0; }
 .generator-card details { margin-top: 19px; font-size: .875rem; line-height: 1.8; }.generator-card summary { cursor: pointer; color: var(--mint); }.generator-card details p { margin: 14px 0; }.generator-card details ul { padding-left: 20px; }
 .generator-source { color: var(--muted); font-size: .8rem; }.generator-chart { margin-top: 15px; min-width: 0; }
-:is(#generator-other,#football-other) { overflow-x: auto; margin-top: 20px; }:is(#generator-inspector,#football-inspector) { margin-top: 20px; }
+:is(#generator-other,#football-other,#baseball-other,#hockey-other) { overflow-x: auto; margin-top: 20px; }:is(#generator-inspector,#football-inspector,#baseball-inspector,#hockey-inspector) { margin-top: 20px; }
 .generator-empty-note { color: var(--muted); font-size: .875rem; line-height: 1.8; }
 @media(max-width:1000px){.generator-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }}
 @media(max-width:600px){.generator-controls,.generator-card,.generator-output { padding: 20px 16px; }.generator-form-grid { grid-template-columns: minmax(0,1fr); }.generator-metrics { gap: 8px; }.generator-metrics > div { padding: 12px; }.generator-modes button { flex: 1; font-size: .85rem; padding: 10px; }.generator-notice { padding: 16px; }}

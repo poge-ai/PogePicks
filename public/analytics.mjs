@@ -28,8 +28,8 @@ export const PROP_MARKETS = {
     player_rebounds_assists:'Rebounds + Assists',player_points_rebounds_assists:'Points + Rebounds + Assists',
     player_blocks:'Blocks',player_steals:'Steals',player_blocks_steals:'Blocks + Steals',player_turnovers:'Turnovers'},
   NFL: {player_pass_yds: 'Passing yards', player_rush_yds: 'Rushing yards', player_reception_yds: 'Receiving yards', player_receptions: 'Receptions', player_pass_tds: 'Passing TDs'},
-  MLB: {batter_hits: 'Batter hits', batter_total_bases: 'Total bases', pitcher_strikeouts: 'Pitcher strikeouts', batter_rbis: 'Batter RBIs'},
-  NHL: {player_shots_on_goal: 'Shots on goal', player_goals: 'Goals', player_assists: 'Assists', player_total_saves: 'Saves'}
+  MLB: {batter_hits: 'Batter hits', batter_total_bases: 'Total bases', pitcher_strikeouts: 'Pitcher strikeouts', batter_rbis: 'Batter RBIs',pitcher_outs:'Pitcher outs'},
+  NHL: {player_points:'Points',player_shots_on_goal: 'Shots on goal', player_goals: 'Goals', player_assists: 'Assists', player_total_saves: 'Saves'}
 };
 export const MARKET_TO_STAT = {
   player_points: 'points', player_rebounds: 'rebounds', player_assists: 'assists',
@@ -39,9 +39,10 @@ export const MARKET_TO_STAT = {
   player_steals:'steals',player_blocks_steals:'blocks_steals',player_turnovers:'turnovers',player_pass_yds: 'pass_yds', player_rush_yds: 'rush_yds',
   player_reception_yds: 'rec_yds', player_receptions: 'receptions', player_pass_tds: 'pass_tds',
   batter_hits: 'hits', batter_total_bases: 'total_bases', pitcher_strikeouts: 'strikeouts',
-  batter_rbis: 'rbis', player_shots_on_goal: 'shots_on_goal', player_goals: 'goals', player_total_saves: 'saves'
+  pitcher_outs:'pitcher_outs',batter_rbis: 'rbis', player_shots_on_goal: 'shots_on_goal', player_goals: 'goals', player_total_saves: 'saves'
 };
 export const DEFAULT_LINES = {
+  pitcher_outs:17.5,
   points:24.5, rebounds:7.5, assists:5.5, threes:2.5,
   points_rebounds:31.5,points_assists:29.5,rebounds_assists:12.5,points_rebounds_assists:36.5,
   blocks:0.5,steals:1.5,blocks_steals:2.5,turnovers:2.5,pass_yds:239.5,

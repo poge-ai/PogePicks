@@ -1,4 +1,12 @@
-# PogePicks roadmap — NFL recovery and soccer markets v1.15.0
+# PogePicks roadmap — Sports data and generators v1.16.0
+
+## Completed in v1.16.0
+
+- Versioned MLB/NHL data services and role-aware generators join NBA/NFL/soccer research. One Player picks sport picker keeps navigation compact.
+- Recorded opportunity context, recent stat completeness and whole-game conflict exclusion support all franchise APIs. Native MLB IDs/outs and NHL ice time are retained correctly.
+- Qualified-price shortlists and statistical research leaders remain distinct; historical rates and role context do not establish executable value.
+- Soccer uses up to twenty verified player appearances with exact-ID game-log joins and shared box-score fallback. Extra-time player totals cannot enter regulation-only research. Team shots add opponent conceded history.
+- Next validation remains prospective: freeze pregame forecasts/prices, obtain verified lineup/start context, verify live source contracts and evaluate each sport/market on held-out outcomes. See [SPORTS_DATA.md](docs/SPORTS_DATA.md).
 
 ## Completed in v1.15.0
 

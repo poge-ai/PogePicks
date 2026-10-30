@@ -32,7 +32,7 @@ Provider requests can consume credits. The app runs a scan only when requested. 
 
 ## On your phone
 
-Use the bottom tabs for **Home / NBA / NFL / Soccer / Prices / More**. **More** opens player analysis, saved research, tools, help and settings even when you have scrolled down. Tap More again or press Escape to close it. Home offers a link back to your last research workspace. Book profiles and saved research use cards on narrow screens. Long game charts scroll sideways so their labels stay readable. **Settings & connections → Text size** saves Comfortable/Large for this browser.
+Use the bottom tabs for **Home / Picks / NFL / Soccer / Prices / More**. **More** opens player analysis, saved research, tools, help and settings even when you have scrolled down. Tap More again or press Escape to close it. Home offers a link back to your last research workspace. Book profiles and saved research use cards on narrow screens. Long game charts scroll sideways so their labels stay readable. **Settings & connections → Text size** saves Comfortable/Large for this browser.
 
 ## Keep game data current
 
@@ -63,3 +63,9 @@ If a report says no players were assessed, read the coverage heading. **Quotes n
 ## More soccer markets
 
 In Soccer → Signals, choose **Winner**, **Team shots** or **Players**. Winner keeps Draw alongside both teams. Team/player targets need recorded statistics; missing data stays unavailable. For a player, load the selected team's verified roster before running the scan. **Over 0.5** means one or more. These new reports export separately and remain experimental research, with no verified posted offer. See [the market guide](SOCCER_MARKETS.md).
+
+## MLB and NHL player picks
+
+Open **Player picks** (phone: **Picks**), then select **MLB** or **NHL**. Each sport keeps its own scan settings/results. Load games, choose a market/source, supply your fee assumptions and request one scan. Manual research uses a verified roster with your supplied price. MLB supports batter hits/bases/RBIs and pitcher strikeouts/outs; NHL supports shots/goals/assists/points and goalie saves. A future starting role is not verified.
+
+Open **Recorded opportunity & stat coverage** in a result for actual volume, recent missingness and appearance context. If no price qualifies, statistical leaders can still be inspected, clearly labeled with failed price checks. Read [SPORTS_DATA.md](SPORTS_DATA.md) for exact modeling scopes and limits.
