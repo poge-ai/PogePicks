@@ -1,7 +1,7 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.14.1",
-  "description": "PogePicks: aligned NFL research, current player-ID-verified NFL stats and cross-checked soccer FT/HT history.",
+  "version": "1.14.2",
+  "description": "PogePicks: recent-form player forecasts, soccer predictive goals research and clear sport navigation.",
   "type": "module",
   "scripts": {
     "start": "node server.js",

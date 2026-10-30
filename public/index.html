@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark" />
   <meta name="description" content="PogePicks: player and team research, historical hit rates, sample-size-aware estimates, and optional real sportsbook odds." />
-  <title>PogePicks v1.14.1 — Football & Soccer</title>
+  <title>PogePicks v1.14.2 — Football & Soccer</title>
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/workspace.css" />
   <link rel="stylesheet" href="/market.css" />
@@ -54,13 +54,13 @@
     <div class="side-bottom">
       <div class="mini-feature"><span class="mini-feature-icon">✦</span><div><strong>Built for research</strong><p>Check the numbers behind a line, not just the headline.</p></div></div>
       <div class="side-divider"></div>
-      <div class="sidebar-version"><span class="dot dot-good"></span> <span id="sidebar-version">v1.14.1 · local starter</span></div>
+      <div class="sidebar-version"><span class="dot dot-good"></span> <span id="sidebar-version">v1.14.2 · local starter</span></div>
     </div>
   </aside>
 
   <main id="dashboard" class="content">
     <header class="topbar">
-      <div class="breadcrumb"><span id="top-version" class="version-tag">v1.14.1</span> <a href="#dashboard">Home</a><span aria-hidden="true">›</span><b id="workspace-crumb">Overview</b></div>
+      <div class="breadcrumb"><span id="top-version" class="version-tag">v1.14.2</span> <a href="#dashboard">Home</a><span aria-hidden="true">›</span><b id="workspace-crumb">Overview</b></div>
       <div class="top-actions"><button id="mobile-menu-toggle" type="button" class="action-btn outline" aria-expanded="false" aria-controls="mobile-nav">☰ Menu</button><label class="jump-label" for="jump-section">JUMP TO</label><select id="jump-section" aria-label="Jump to PogePicks section"><option value="">Navigate…</option><option value="dashboard">Overview</option><option value="getting-started">Getting started</option><option value="generator">NBA Pick Generator</option><option value="football">NFL Football</option><option value="soccer">Soccer Over/Under</option><option value="research-board">Research board</option><option value="analyzer">Player analysis</option><option value="combo">NBA combo builder</option><option value="game-log">Game logs</option><option value="team-research">Team scores &amp; head-to-head</option><option value="research">Probability research</option><option value="compare">Compare analyses</option><option value="watchlist">Watchlist</option><option value="odds">Sportsbook odds</option><option value="tools">Research tools</option><option value="settings">Settings & colors</option><option value="roadmap">Roadmap</option></select><a class="subtle-btn settings-shortcut" href="#settings" aria-label="Open appearance settings">⚙ Customize</a><button type="button" data-show-release class="subtle-btn update-trigger">What’s New</button><span data-workspace="analysis research" hidden id="data-badge" class="status-pill status-demo"><span class="dot dot-warn"></span> DEMO DATA</span><span id="api-badge" class="status-pill"><span class="dot"></span> Checking API</span></div>
     </header>
     <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
@@ -425,13 +425,13 @@
       <article class="panel roadmap-card"><span class="roadmap-stage">FUTURE / RESEARCH HISTORY</span><h3>6. Responsible research hub</h3><p>Track picks and forecast errors, explain model limits, and offer voluntary budget and exposure tools. No auto-betting.</p><small>Goal: an auditable decision aid, not an assurance of profits.</small></article>
     </div>
     </div>
-        <footer><div>© 2026 PogePicks <span id="footer-version">v1.14.1</span> <span>·</span> Independent research dashboard</div><div>Illustrative data is not real performance. Historical rates and smoothed estimates are not guarantees.</div></footer>
+        <footer><div>© 2026 PogePicks <span id="footer-version">v1.14.2</span> <span>·</span> Independent research dashboard</div><div>Illustrative data is not real performance. Historical rates and smoothed estimates are not guarantees.</div></footer>
   </main>
 </div>
 <dialog id="guide-dialog" class="studio-dialog guide-dialog" aria-labelledby="guide-title"><div class="studio-dialog-head"><h2 id="guide-title">How to research</h2><button id="guide-close" type="button" class="subtle-btn" aria-label="Close research guide">✕</button></div><p id="guide-context" class="helper-text"></p><span class="eyebrow">YOUR CHECKLIST</span><h3 id="guide-step-title"></h3><p id="guide-step-body"></p><button id="guide-open-section" type="button" class="subtle-btn">Show me this workspace →</button><div class="guide-assessment"><span>Which way does your research point?</span><div id="guide-choices" class="segmented"><button type="button" data-choice="over" aria-pressed="false">Over</button><button type="button" data-choice="under" aria-pressed="false">Under</button><button type="button" data-choice="uncertain" aria-pressed="false">Not sure</button></div><small>Personal notes for this session; no score or betting signal is generated.</small></div><div class="guide-footer"><button id="guide-prev" type="button" class="action-btn outline">← Previous</button><span id="guide-progress"></span><button id="guide-next" type="button" class="action-btn outline">Next →</button></div></dialog>
 <dialog id="writeup-dialog" class="studio-dialog writeup-dialog" aria-labelledby="writeup-title"><div class="studio-dialog-head"><h2 id="writeup-title">Write it up</h2><button id="writeup-close" type="button" class="subtle-btn" aria-label="Close research write-up">✕</button></div><p class="helper-text">Choose the historical angles to include, then edit your notes. Counts come from the saved game records.</p><div id="writeup-angles" class="writeup-angles"></div><label for="writeup-text" class="control-label">YOUR RESEARCH NOTES</label><textarea id="writeup-text" rows="13"></textarea><div class="studio-actions"><button id="writeup-rebuild" type="button" class="action-btn outline" hidden>Replace draft using selected angles</button><button id="writeup-copy" type="button" class="action-btn">Copy text</button><button id="writeup-save" type="button" class="action-btn outline">Save research image (SVG)</button></div><p id="writeup-status" class="helper-text" role="status"></p></dialog>
 <dialog id="release-dialog" class="release-dialog" aria-labelledby="release-title">
-  <div class="release-head"><div class="release-kicker">POGEPICKS / RELEASE NOTES</div><span class="release-pill" id="release-version">v1.14.1</span></div>
+  <div class="release-head"><div class="release-kicker">POGEPICKS / RELEASE NOTES</div><span class="release-pill" id="release-version">v1.14.2</span></div>
   <h2 id="release-title">What’s New in PogePicks</h2>
   <p class="release-date" id="release-date">October 29, 2026</p>
   <p class="release-intro">The current release and the previous release, together. The full history remains in CHANGELOG.md.</p>

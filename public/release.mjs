@@ -1,6 +1,8 @@
 /** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
-export const VERSION='1.14.1';
+export const VERSION='1.14.2';
 export const RELEASES=[
+ {version:"1.14.2",changes:["NBA/NFL threshold forecasts now blend recent and longer joint win/loss/push scenarios. Prior-only replay uses the identical forecasting formula; component intervals and evidence remain exported.", "Chance and net-value ordering are separate. Chance prioritizes the weaker component’s supported win rate after allowing for pushes; only fully qualified lines can enter a shortlist.", "Added coherent all-push handling and duplicate opponent/venue conflict checks. These remain experimental models, without prospective accuracy or profitability claims."]},
+
  {version:'1.14.1',changes:[
   'NFL controls, labels, tables and phone cards now share the NBA layout styles. No-pick reports explain missing fees, history, pricing and validation checks while keeping assessed lines available to inspect.',
   'Replaced the legacy NFL stats file with current season nflverse weekly files, verified ESPN-to-GSIS IDs and final schedules. Prior-team games remain attached to the same player; recorded attempts/carries/targets expose role changes.',

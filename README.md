@@ -1,4 +1,4 @@
-# PogePicks v1.14.1 — NFL repairs & stronger source checks
+# PogePicks v1.14.2 — Recent-form player models
 
 This update fixes the NFL Generator's layout and an outdated NFL statistics URL. Current season files now use verified player IDs, actual final game dates and recorded attempts/carries/targets. If no line qualifies, **Why no qualified picks?** explains what failed and keeps all assessed lines available. No thresholds were lowered simply to produce picks.
 
@@ -43,14 +43,14 @@ Open **Research tools** in the sidebar or mobile menu:
 
 Research Tools data saves privately across release folders. Export/preview/restore backups exclude API keys and browser-local board/combo data. Restoring pauses monitoring and retains current request usage. Paper orders are simulations; no real bets are placed. See [the Research Tools guide](docs/RESEARCH_TOOLS.md) for workflows, storage limits and release-by-release changes.
 
-The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.14.1 and v1.14.0.
+The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.14.2 and v1.14.1.
 
 ## Open this version on Windows
 
 1. Close the previous PogePicks server terminal.
 2. Download this branch using GitHub’s **Code → Download ZIP**, then extract the ZIP to a new folder.
 3. Double-click **start-windows.bat**. Install [Node.js LTS](https://nodejs.org/) first if prompted.
-4. Confirm **v1.14.1** in the dashboard. Leave the terminal open while using the app.
+4. Confirm **v1.14.2** in the dashboard. Leave the terminal open while using the app.
 
 On Mac/Linux run `sh start-mac-linux.sh`, or run `npm start` from the project folder and open `http://127.0.0.1:3000`. Node 18+ is required; current LTS is recommended. If an old dashboard appears, close its server and press Ctrl+Shift+R in the new tab.
 

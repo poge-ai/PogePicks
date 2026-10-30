@@ -1,3 +1,10 @@
+## v1.14.2 — Recent-form player models (October 30, 2026)
+
+- NBA/NFL threshold forecasts now blend recent and longer joint win/loss/push scenarios. Prior-only replay uses the identical forecasting formula; component intervals and evidence remain exported.
+- Chance and net-value ordering are separate. Chance prioritizes the weaker component’s supported win rate after allowing for pushes; only fully qualified lines can enter a shortlist.
+- Added coherent all-push handling and duplicate opponent/venue conflict checks. These remain experimental models, without prospective accuracy or profitability claims.
+- Validation at this milestone: 283 automated tests. Source coverage and prospective forecast accuracy remain separate, unverified claims.
+
 ## v1.14.1 — NFL repairs & source checks (October 30, 2026)
 
 - Fixed the NFL Generator's missing shared layout rules. NFL and NBA use the same aligned scan grid, label spacing, warnings, filters, projection table and phone-card styles. Removed the separate partial football styling fork. Large-reading layouts are checked at desktop, tablet and phone widths.
