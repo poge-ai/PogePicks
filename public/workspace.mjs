@@ -20,12 +20,13 @@ export function initWorkspace(){
     document.getElementById('workspace-description').textContent=description;
     document.body.dataset.activeWorkspace=active;
     document.getElementById('workspace-crumb').textContent=title;
-    document.querySelectorAll('.side-nav a[href^="#"],.mobile-nav a[href^="#"],.mobile-tabs a[href^="#"]').forEach(link=>{
+    document.querySelectorAll('.side-nav a[href^="#"],.mobile-nav a[href^="#"],.mobile-tabs a[href^="#"],.research-shortcuts a[href^="#"]').forEach(link=>{
       const selected=ROUTES[link.hash.slice(1)]===active;
       link.classList.toggle('active',selected);
       if(selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
     });
     const jump=document.getElementById('jump-section');jump.value=target==='combo-add'?'combo':target;
+    try{if(['generator','football','soccer','odds','analysis','teams'].includes(active))localStorage.setItem('pogepicks_last_workspace_v1',target);const previous=localStorage.getItem('pogepicks_last_workspace_v1'),resume=document.getElementById('resume-workspace');if(resume&&previous&&Object.hasOwn(ROUTES,previous)&&TITLES[ROUTES[previous]]){resume.hidden=false;resume.href='#'+previous;resume.textContent='Continue '+TITLES[ROUTES[previous]][0]+' →';}}catch{}
     if(history&&location.hash!=='#'+target)window.history.pushState(null,'','#'+target);
     if(focus)document.getElementById('workspace-title').focus({preventScroll:true});
     if(focus){if(['game-log','watchlist','combo-add'].includes(target))document.getElementById(target).scrollIntoView({behavior:'instant',block:'start'});else window.scrollTo({top:0,left:0,behavior:'instant'});if(target==='combo-add')document.getElementById('combo-participant').focus({preventScroll:true});}

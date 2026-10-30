@@ -1,3 +1,11 @@
+## v1.14.4 — Clearer picks and navigation (October 30, 2026)
+
+- Choose Best supported chance or Best net value in player research. Ranking loaded results is local and does not request prices. Win, push, loss and fee-adjusted value remain distinct.
+- NBA, NFL and Soccer are directly reachable through sport research shortcuts and phone navigation. Home offers a short research path and a remembered last-workspace link.
+- Soccer offers ranked one-per-fixture signals, filters, priced-pick separation and exported ranking choices. No weak-data or expired quote is promoted simply to fill a shortlist.
+- Fixed a phone-tab stylesheet override that wrapped More onto a second row; all six targets remain on one row at 320 px with Large text.
+- Validation: 291 automated tests plus fixture-backed browser checks for ranking, exports, quote expiry, soccer proxy evidence and responsive navigation. No prospective accuracy or profitability claim.
+
 ## v1.14.3 — Soccer predictive checks (October 30, 2026)
 
 - Soccer goal estimates integrate Gamma rate uncertainty through a moment-matched Gamma-Poisson distribution instead of treating fitted rates as exact. FT/HT stay separate.
