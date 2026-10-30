@@ -1,12 +1,12 @@
-# Soccer Over/Under · v1.14.1
+# Soccer Over/Under · v1.14.4
 
 This workspace researches match goals using recorded results. Its amber/teal cards take inspiration from the supplied mobile reference, with PogePicks branding and independently implemented calculations. It does not reproduce the reference site's proprietary model or its confidence scores.
 
 ## Use the four views
 
-1. Open **Soccer Over/Under** in the sidebar or **More** menu. Select a competition and playing day. The next seven days contain verified scheduled fixtures; ongoing scores are not fabricated.
+1. Open **Soccer Over/Under** from the sidebar, sport shortcut or **Soccer** phone tab. Select a competition and playing day. The next seven days contain verified scheduled fixtures; ongoing scores are not fabricated.
 2. In **Matches**, choose **Analyze match** for six default lines: both sides of FT 2.5, HT 1.5 and HT 0.5. **Scan next 6 matches** explicitly assesses at most six fixtures from the current day selection.
-3. In **Signals**, compare the model estimate with observed current-season and recent-five-per-team rates and recorded-score coverage. **Show evidence-aligned signals only** filters locally. Open **Show reasons & model evidence** for assumptions, source retrieval times, sample sizes and price scenarios.
+3. In **Signals**, compare the model estimate with observed current-season and recent-five-per-team rates and recorded-score coverage. The top list keeps one selection per fixture and separates qualified price scenarios from signals whose prices are not qualified. Choose **Best supported chance** or **Best net value** to reorder loaded results locally; unpriced signals cannot become value offers. **Show evidence-aligned signals only** filters locally. **Inspect** opens the corresponding reasons, predictive assumptions, chronological proxy checks, source times and sample sizes.
 4. Open **Choose a match and exact goal line** to select FT/HT, a threshold and side. Manual American odds and profit commission are optional assumptions. Blank fees mean unknown; `0` explicitly assumes zero commission.
 5. **Save research** stores a dated snapshot in this browser, up to 30 cards. **Saved** allows review/removal. These records are not refreshed offers and do not sync between devices. **Export soccer evidence** downloads the loaded assessment as JSON without credentials.
 6. **Teams** shows only clubs whose records were loaded. Choose a club and **Load team archive** to inspect actual FT/HT scores. Presets compare HT 0.5, HT 1.5 and FT 2.5. The table reports observed Over rates, games and mean goals for/against, not a proprietary balanced score.
@@ -29,23 +29,27 @@ Public ESPN directories, scoreboards and team schedules are unofficial, attribut
 
 ## Goal model
 
-`soccer-venue-poisson-v1` uses at most 40 recorded results per team and fits the latest 20 results with scores for the selected period. For each team, it calculates overall goals for/against, with two weak prior exposures (one goal per exposure for FT, half a goal for HT). It blends the latest ten matching-venue matches toward that overall rate with five pseudo-game exposures:
+`soccer-venue-gamma-poisson-v2` uses at most 40 recorded results per team and fits the latest 20 results with scores for the selected period. For each team, it calculates overall goals for/against, with two weak prior exposures (one goal per exposure for FT, half a goal for HT). It blends the latest ten matching-venue matches toward that overall rate with five pseudo-game exposures:
 
 ```text
 venue rate = (matching-venue goal sum + 5 × overall prior-adjusted rate)
              / (matching-venue games + 5)
 λ home = average(home attack at home, away defence away)
 λ away = average(away attack away, home defence at home)
-match goals ~ Poisson(λ home + λ away)
+mean total goal rate = λ home + λ away
 ```
 
-Summing this distribution below/above the exact line gives Under/Over probability, retaining an exact-goal push for whole-number lines. These are modeled rates, not official provider xG. Independent team goals, stable scoring rates and representative historical samples are assumptions; the model has no verified injuries, lineups, weather, red cards or in-play adjustments.
+Each fitted rate also has a Gamma approximation with variance `shape / exposure²`. The total-rate variance is one quarter of the sum of the four attack/defence rate variances. Moment matching gives a Gamma total rate and a Gamma-Poisson (negative-binomial) predictive goal distribution. Summing below/above the exact line gives Under/Over probability, retaining an exact-goal push for whole-number lines. This extends the original fixed-rate Poisson calculation to include parameter uncertainty; it does not account for all covariance, opponent, lineup or future-condition uncertainty. See [MODEL_UPDATES.md](MODEL_UPDATES.md).
 
-An estimate needs at least ten recorded period results and three matching-venue games for each club, plus at least 80% period-score coverage. Conflicting shared match records prevent an estimate. Missing data, offline/partial sources or a club without an appearance in 21 days block evidence qualification. A model estimate can be displayed while its reasons still prevent qualification.
+These are modeled rates, not official provider xG. Gamma rate approximations, independent rate components and representative historical samples are assumptions; the model has no verified injuries, lineups, weather, red cards or in-play adjustments.
+
+An estimate needs at least ten recorded period results and three matching-venue games for each club, plus at least 80% period-score coverage. At least four of each club's latest five appearances must have the selected period's actual score. Conflicting shared match records and provider IDs mapped to incompatible fixtures are excluded. Missing data, offline/partial sources or a club without an appearance in 21 days block evidence qualification. A model estimate can be displayed while its reasons still prevent qualification.
+
+Chronological team-total proxy replay holds out up to twelve matches per club, fitting only earlier calendar dates with at least ten period records and three venue records. Shared fixtures count once. At least six decided proxy outcomes are required; Brier must be at most 0.250 and no more than 0.020 worse than the fixed-rate Poisson proxy baseline. This tests a historical team-total approximation at today's selected line, not the full opponent-adjusted fixture forecast, historical prices or betting profitability. Exact predictions and training cutoffs are exported.
 
 **Evidence aligned** means the model side probability is at least 60%, both clubs' recent 20-record rates support the side at least 50%, and the deduplicated current-season and recent-five-per-team rates also support it at least 50%. Shared meetings count once in the combined season/recent sample. These screens are engineering choices, not calibrated confidence percentages or independent confirmations.
 
-With a supplied price and known commission assumption, the app calculates a push-aware return scenario. It also tests the weaker 2.5th-percentile Beta(2,2)-adjusted historical rate across the two clubs. Both returns must be positive to qualify a price scenario. This historical stress check is not a confidence interval for the Poisson forecast. Manual scenarios stay labeled; only a matched feed offer can be labeled a priced research candidate. Forecast calibration and betting profitability have not been established.
+With a supplied price and known commission assumption, the app calculates a push-aware return scenario. It also tests the weaker 2.5th-percentile Beta(2,2)-adjusted historical rate across the two clubs. Both returns must be positive to qualify a price scenario. This historical stress check is not a confidence interval for the predictive forecast. Manual scenarios stay labeled; only a matched feed offer can be labeled a priced research candidate. Forecast calibration and betting profitability have not been established.
 
 ## Full-time price lookup
 
@@ -69,7 +73,7 @@ An offer must still match competition, fixture, period, line and side. Quotes ol
 | `POST /api/soccer-research` | Explicit model scan; server-loaded history only |
 | `GET /api/soccer-prices?league=eng.1&eventId=ACTUAL_ID&books=us` | Explicit FT price lookup |
 
-Use an actual fixture ID returned by the schedule. Research JSON accepts `league`, either `eventId` or 1–6 unique `eventIds`, optional `period`, `line`, `side`, `price`, `commission` and a server-returned `offerId`. A feed offer requires one exact fixture and contract. Unknown/duplicate query parameters and invented client-history fields are rejected. Local Host/Origin and 16 KB JSON guards apply to model scans.
+Use an actual fixture ID returned by the schedule. Research JSON accepts `league`, either `eventId` or 1–6 unique `eventIds`, optional `period`, `line`, `side`, `price`, `commission`, `ranking` (`chance` or `value`) and a server-returned `offerId`. A feed offer requires one exact fixture and contract. Reports include the chosen priority, a qualified-price `shortlist` and evidence-ready `leaders` with one selection per fixture. Started matches/expired quotes are excluded from both top lists. Unknown/duplicate query parameters and invented client-history fields are rejected. Local Host/Origin and 16 KB JSON guards apply to model scans.
 
 Directories cache for 30 minutes, schedules for one minute and histories for five minutes. A seven-day source load reads ten UTC scoreboard dates in batches of four to cover boundary dates, then filters to the exact forward window. Visible soccer game checks can repeat this load each minute; pause them with the shared update control. Team histories request two seasons. Identical pending resource loads share results; requests have four active resource slots and a 24-resource queue cap, cooldown and failure backoff.
 

@@ -32,7 +32,7 @@ Provider requests can consume credits. The app runs a scan only when requested. 
 
 ## On your phone
 
-Use the bottom tabs for Home, Player, Prices and Generator. **More** opens the other workspaces even when you have scrolled down. Tap More again or press Escape to close it. Book profiles and saved research use cards on narrow screens. Long game charts scroll sideways so their labels stay readable. **Settings & connections → Text size** saves Comfortable/Large for this browser.
+Use the bottom tabs for **Home / NBA / NFL / Soccer / Prices / More**. **More** opens player analysis, saved research, tools, help and settings even when you have scrolled down. Tap More again or press Escape to close it. Home offers a link back to your last research workspace. Book profiles and saved research use cards on narrow screens. Long game charts scroll sideways so their labels stay readable. **Settings & connections → Text size** saves Comfortable/Large for this browser.
 
 ## Keep game data current
 
@@ -40,17 +40,17 @@ The top status bar offers **Pause updates / Resume updates** and **Check now**. 
 
 ## Read the new projections table
 
-After generating a report, scan controls fold away and the projection table opens. **Evidence rank** favors qualifying lines supported by the weaker 20/40-game lower-bound return after supplied fees. **Chance** stays experimental; L5/L10/L20/H2H cells describe actual past games. Use **+** or **Inspect** for reasons and replay checks. A small sample, changed recent form or unsuitable price can leave a line unranked. Use **Change game / sources** for another scan.
+After generating a report, scan controls fold away and the projection table opens. **Best supported chance** ranks qualifying lines by the weaker recent/long window's lower win scenario. **Best net value** prioritizes the conservative return after supplied fees. Changing the priority reorders loaded research without fetching prices. NBA uses 20/40-game windows; NFL uses 8/16. **Chance** stays experimental and treats pushes separately; L5/L10/L20/H2H cells describe actual past games. Use **+** or **Inspect** for reasons and replay checks. A small sample, changed recent form or unsuitable price can leave a line unranked. Use **Change game / sources** for another scan.
 
 The update applies the charcoal/violet design once. Settings retains all palettes and offers **Restore previous colors**. Subsequent custom choices survive reloads.
 
 ## NFL Football and Soccer Over/Under
 
-On phones use **More → NFL Football** or **More → Soccer Over/Under**.
+Use the **NFL** or **Soccer** phone tab, desktop sport shortcut or sidebar link.
 
 For NFL, choose **Scan NFL market → Load verified NFL games**, select a passing/rushing/receiving/receptions/TD market and price source, supply fee assumptions and request a scan. **Manual line research** works with supplied prices and roster history. Read [the football guide](FOOTBALL_API.md) for the 8/16-game model and API.
 
-For soccer, choose a competition, then **Analyze match**. The **Signals** view separates FT (90 minutes plus stoppage) and HT (first half), with recorded-score coverage and current-season/recent rates. Open the model settings to select an exact goal line, enter a manual price or explicitly request matched full-time prices. **Saved** keeps dated local cards; **Teams** displays recorded scores and club averages. Read [the soccer guide](SOCCER.md). Missing HT scores remain missing, and all forecasts remain experimental.
+For soccer, choose a competition, then **Analyze match**. The **Signals** view separates FT (90 minutes plus stoppage) and HT (first half), with recorded-score coverage and current-season/recent rates. Its top list keeps one selection per match and distinguishes qualified prices from unpriced research signals. Select **Inspect** for the forecast assumptions and chronological proxy checks. Open the model settings to select an exact goal line, enter a manual price or explicitly request matched full-time prices. **Saved** keeps dated local cards; **Teams** displays recorded scores and club averages. Read [the soccer guide](SOCCER.md). Missing HT scores remain missing, and all forecasts remain experimental.
 
 ### When the NFL scan has no picks
 

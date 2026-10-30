@@ -1,3 +1,25 @@
+## v1.14.4 — Clearer picks and navigation (October 30, 2026)
+
+- Choose Best supported chance or Best net value in player research. Ranking loaded results is local and does not request prices. Win, push, loss and fee-adjusted value remain distinct.
+- NBA, NFL and Soccer are directly reachable through sport research shortcuts and phone navigation. Home offers a short research path and a remembered last-workspace link.
+- Soccer offers ranked one-per-fixture signals, filters, priced-pick separation and exported ranking choices. No weak-data or expired quote is promoted simply to fill a shortlist.
+- Fixed a phone-tab stylesheet override that wrapped More onto a second row; all six targets remain on one row at 320 px with Large text.
+- Validation: 291 automated tests plus fixture-backed browser checks for ranking, exports, quote expiry, soccer proxy evidence and responsive navigation. No prospective accuracy or profitability claim.
+
+## v1.14.3 — Soccer predictive checks (October 30, 2026)
+
+- Soccer goal estimates integrate Gamma rate uncertainty through a moment-matched Gamma-Poisson distribution instead of treating fitted rates as exact. FT/HT stay separate.
+- Added prior-only team-total proxy replay, recent period-score coverage checks and provider-ID conflict detection. The proxy does not validate the full opponent-adjusted fixture forecast.
+- Soccer reports expose predictive parameters, replay evidence and separate qualified-price shortlists from unpriced historical signals; one selection per fixture.
+- Validation at this milestone: 288 automated tests. Source coverage and prospective forecast accuracy remain separate, unverified claims.
+
+## v1.14.2 — Recent-form player models (October 30, 2026)
+
+- NBA/NFL threshold forecasts now blend recent and longer joint win/loss/push scenarios. Prior-only replay uses the identical forecasting formula; component intervals and evidence remain exported.
+- Chance and net-value ordering are separate. Chance prioritizes the weaker component’s supported win rate after allowing for pushes; only fully qualified lines can enter a shortlist.
+- Added coherent all-push handling and duplicate opponent/venue conflict checks. These remain experimental models, without prospective accuracy or profitability claims.
+- Validation at this milestone: 283 automated tests. Source coverage and prospective forecast accuracy remain separate, unverified claims.
+
 ## v1.14.1 — NFL repairs & source checks (October 30, 2026)
 
 - Fixed the NFL Generator's missing shared layout rules. NFL and NBA use the same aligned scan grid, label spacing, warnings, filters, projection table and phone-card styles. Removed the separate partial football styling fork. Large-reading layouts are checked at desktop, tablet and phone widths.

@@ -74,3 +74,5 @@ test('a missing provider event has a friendly unavailable-event error rather tha
  const service=createGeneratorService({nbaApi:{},getPrices:async()=>({outcomes:[]}),hasOddsKey:()=>true});
  await assert.rejects(service.scan(request),e=>e.code==='EVENT_UNAVAILABLE'&&e.status===409);
 });
+
+test('ranking request choices are explicit and invalid objectives fail before fetching',()=>{assert.throws(()=>generatorRequest({market:'player_points',eventId:'fixtureevent12345',ranking:'guaranteed'}));assert.equal(generatorRequest({market:'player_points',eventId:'fixtureevent12345'}).ranking,'chance');assert.equal(generatorRequest({market:'player_points',eventId:'fixtureevent12345',ranking:'value'}).ranking,'value');});

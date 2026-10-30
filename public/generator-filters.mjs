@@ -2,7 +2,7 @@
 import {decimalOdds} from './combo.mjs';
 import {quoteAge} from './freshness.mjs';
 export const emptyLineFilters=()=>({search:'',team:'',minOdds:'',maxOdds:'',minProbability:'',maxProbability:'',status:'all',sort:'evidence',side:'all'});
-export function lineProbability(candidate){const p=candidate.model?.probability;return candidate.model?.evidenceReady&&Number.isFinite(p)&&p>=0&&p<=1?p:null;}
+export function lineProbability(candidate){const p=candidate.model?.winProbability??candidate.model?.probability;return candidate.model?.evidenceReady&&Number.isFinite(p)&&p>=0&&p<=1?p:null;}
 export function lineExpired(candidate,now=Date.now()){
  if(candidate.manual)return false;
  const starts=Date.parse(candidate.quote?.startsAt);

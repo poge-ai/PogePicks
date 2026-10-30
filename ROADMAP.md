@@ -1,4 +1,11 @@
-# PogePicks roadmap — NFL repairs & source checks v1.14.1
+# PogePicks roadmap — Model and navigation refinements v1.14.4
+
+## Completed across v1.14.2–v1.14.4
+
+- **v1.14.2:** NBA/NFL recent/long joint win/loss/push mixtures, identical prior-only replay logic, coherent integer pushes and duplicate-context checks. Separate supported-chance and fee-adjusted value ordering retains all qualification screens.
+- **v1.14.3:** Soccer venue-shrunk Gamma-Poisson predictive goal distributions, recent FT/HT score-coverage gates, incompatible provider-ID detection and causal team-total proxy diagnostics. The proxy does not validate the full fixture forecast.
+- **v1.14.4:** Local ranking controls, one-per-fixture soccer leaders, explicit qualified-price versus signal labels, direct sport navigation and remembered research workspace. Quote expiry excludes old offers from top lists and exports.
+- Model calculations, data isolation, browser workflows and responsive layouts are tested. Prospective calibration, independently verified contextual data and real-world profitability remain future milestones. See [MODEL_UPDATES.md](docs/MODEL_UPDATES.md).
 
 ## Completed in v1.14.1
 

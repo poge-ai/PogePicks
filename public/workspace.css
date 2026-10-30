@@ -54,3 +54,6 @@ body{line-height:1.5}
 .control-label{display:block;font-size:10px;color:var(--muted);font-weight:750;letter-spacing:.7px;margin-bottom:9px}
 @media(max-width:1050px){.topbar{position:sticky;top:0;z-index:20;background:var(--bg)}html{scroll-padding-top:140px}}
 @media(max-width:780px){.combo-main{display:contents}.combo-ticket{grid-row:1}.combo-summary{grid-row:2}.combo-entry{grid-row:3}}
+
+.research-shortcuts{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 0;border-bottom:1px solid var(--border)}.research-shortcuts>span{font-size:.75rem;color:var(--muted);margin-right:6px}.research-shortcuts a{display:flex;align-items:center;min-height:44px;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:var(--panel);font-size:.85rem;color:var(--text)}.research-shortcuts a[aria-current=page]{border-color:var(--mint);color:var(--mint)}.pick-priority{display:grid;gap:7px;max-width:520px;margin:15px 0;font-size:.9rem;color:var(--text)}.pick-priority small{font-size:.8rem;color:var(--muted);line-height:1.7}
+@media(max-width:1050px){.mobile-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}.mobile-tabs a,.mobile-tabs button{min-width:0;min-height:52px;font-size:.65rem;padding-inline:2px}}@media(max-width:780px){.research-shortcuts{display:none}.pick-priority{font-size:1rem}.pick-priority small{font-size:.85rem}}
