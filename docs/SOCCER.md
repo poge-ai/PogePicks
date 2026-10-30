@@ -1,4 +1,4 @@
-# Soccer goals and markets · v1.17.0
+# Soccer goals and markets · v1.18.0
 
 Club aliases, partially missing seasons and historical opponent identities now join correctly. Recent missing recorded HT/team statistics use verified shared match summaries. Named-club coverage and local FT/HT/availability filters explain remaining limits. See [SPORTS_DATA.md](SPORTS_DATA.md) for the shared data services.
 
@@ -6,9 +6,11 @@ This workspace researches match goals using recorded results. Its amber/teal car
 
 The Signals view now has compact **Goals / Winner / Team shots / Players** controls. Goal-only ranking/filter controls hide in the other markets. See [SOCCER_MARKETS.md](SOCCER_MARKETS.md) for three-way match results, actual shot statistics, recorded player appearances/minutes, source limits and the additional API routes. The existing goal workflow below remains included.
 
+See [today’s results and richer evidence](DAILY_RESULTS_DATA.md) for finished-match cards, retained pregame goal reports, read-only historical outcomes, additional recorded stat fields and upcoming-only scan controls. The API’s future-only default is preserved; `includeToday=1&timeZone=America/Chicago` requests the extended day list.
+
 ## Use the four views
 
-1. Open **Soccer Over/Under** from the sidebar, sport shortcut or **Soccer** phone tab. Select a competition and playing day. The next seven days contain verified scheduled fixtures; ongoing scores are not fabricated.
+1. Open **Soccer Over/Under** from the sidebar, sport shortcut or **Soccer** phone tab. Select a competition and playing day. Today’s finished/observed in-progress matches remain visible alongside the next seven days of scheduled fixtures. Choose Match status to filter; current-day bounds use the browser’s time zone.
 2. In **Matches**, choose **Analyze match** for six default lines: both sides of FT 2.5, HT 1.5 and HT 0.5. **Scan next 6 matches** explicitly assesses at most six fixtures from the current day selection.
 3. In **Signals**, compare the model estimate with observed current-season and recent-five-per-team rates and recorded-score coverage. The top list keeps one selection per fixture and separates qualified price scenarios from signals whose prices are not qualified. Choose **Best supported chance** or **Best net value** to reorder loaded results locally; unpriced signals cannot become value offers. **Show evidence-aligned signals only** filters locally. **Inspect** opens the corresponding reasons, predictive assumptions, chronological proxy checks, source times and sample sizes.
 4. Open **Choose a match and exact goal line** to select FT/HT, a threshold and side. Manual American odds and profit commission are optional assumptions. Blank fees mean unknown; `0` explicitly assumes zero commission.
@@ -91,7 +93,7 @@ Use an actual fixture ID returned by the schedule. Research JSON accepts `league
 
 Directories cache for 30 minutes, schedules for one minute and histories for five minutes. A seven-day source load reads ten UTC scoreboard dates in batches of four to cover boundary dates, then filters to the exact forward window. Visible soccer game checks can repeat this load each minute; pause them with the shared update control. Team histories request two seasons. Identical pending resource loads share results; requests have four active resource slots and a 24-resource queue cap, cooldown and failure backoff.
 
-Validated private snapshots live in the account configuration folder under `soccer-api-v5`, separate from credentials. History can fall back to an age-bounded snapshot (up to seven days) when a valid competition directory is available, retaining original timestamps and an offline label. Failed directories/schedules are not certified through an offline fallback. Each store is capped at 128 files / 64 MB, with 4 MB per file. Saved cards are browser snapshots and separate from these server caches.
+Validated private snapshots live in the account configuration folder under `soccer-api-v6`, separate from credentials. History can fall back to an age-bounded snapshot (up to seven days) when a valid competition directory is available, retaining original timestamps and an offline label. Failed directories/schedules are not certified through an offline fallback. Each store is capped at 128 files / 64 MB, with 4 MB per file. Saved cards are browser snapshots and separate from these server caches.
 
 Fixture-backed automated checks cover probability math, missing HT, score conflicts, extra time, identities, outages, explicit source requests, expiry, storage, reload races and mobile layouts. This cloud's network policy prevents live provider validation; real-world coverage, prediction accuracy and calibration remain unverified.
 

@@ -1,4 +1,7 @@
-# Sports data and generators · v1.17.0
+# Sports data and generators · v1.18.0
+
+This update adds today's soccer results, recovered shooting/usage fields, whole-source partial-history recovery and bounded team-scoring context. See [DAILY_RESULTS_DATA.md](DAILY_RESULTS_DATA.md) for exact fields, guards, source comparisons and limits.
+
 
 Player scans now support explicit roster IDs, offered-odds ranges, per-scan profile-site overrides and unpriced target research. Soccer adds exact alias/gap joins and bounded verified summary backfills with declared recent coverage. See [NBA_GENERATOR.md](NBA_GENERATOR.md), [FOOTBALL_API.md](FOOTBALL_API.md) and [SOCCER.md](SOCCER.md).
 
@@ -14,7 +17,7 @@ Open **Player picks** and choose NBA, MLB or NHL in the sport picker. NFL retain
 | NHL | Skater shots/goals/assists/points, goalie saves, recorded ice time, shots faced, shifts and supplied power-play points/starts | `/api/v1/nhl` |
 | Soccer | Recorded shots/target counts, optional corners/fouls/cards, verified player game logs and summary fallback, actual minutes | `/api/v1/soccer` |
 
-Fields are optional observations, not inferred values. Their availability varies by source/athlete. A source may supply counting stats without opportunity fields. The export keeps those gaps visible. No injury, future lineup, pitcher/goalie start, plate-appearance or ice-time forecast is invented. Provider goals are not converted to shots or provider xG.
+Fields are optional observations. Exact total-base reconstruction requires a complete recorded hit breakdown and is marked `derivedFrom`; missing inputs are never inferred as zero. Their availability varies by source/athlete. A source may supply counting stats without opportunity fields. The export keeps those gaps visible. No injury, future lineup, pitcher/goalie start, plate-appearance or ice-time forecast is invented. Provider goals are not converted to shots or provider xG.
 
 MLB opponents can arrive as native team IDs without abbreviations. Those IDs now map to canonical franchises. Baseball innings use base-three outs: `6.1` means 19 outs, not 6.1 mathematical innings. Batting and pitching appearances are separate modeling scopes for two-way players. NHL skater and goalie scopes also remain separate; a role's missing ice time is not borrowed from another role.
 

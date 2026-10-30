@@ -1,10 +1,12 @@
-# NBA Pick Generator · v1.17.0
+# NBA Pick Generator · v1.18.0
 
 Choose specific roster players and an offered-odds range before a live scan. Unpriced target research and explicit profile source overrides are available; saved fees and settlement checks remain. See [SPORTS_DATA.md](SPORTS_DATA.md) for the shared data services.
 
 This workspace researches individual NBA points, rebounds, assists and threes lines. It compares exact offered thresholds and prices with verified roster history, displays an experimental statistical estimate and can return an empty shortlist. It always reports `calibrated: false`. It is not an independently validated forecast model or profitable betting strategy.
 
 The same threshold engine now powers the separate NFL Football workspace with explicit football-specific windows and markets; NBA parameters remain as documented below. See [FOOTBALL_API.md](FOOTBALL_API.md). Soccer uses its own goals model, described in [SOCCER.md](SOCCER.md).
+
+The new [daily results and data guide](DAILY_RESULTS_DATA.md) details recovered NBA three-point/shooting volume, whole-source recovery for partial native history, two-resource team context and recorded workload-change review. The chance formula remains the recent/long mixture; source/context additions do not establish prospective accuracy.
 
 ## Use the workspace
 
