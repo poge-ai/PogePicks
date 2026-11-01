@@ -1,6 +1,11 @@
 /** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
-export const VERSION='1.18.0';
+export const VERSION='1.19.0';
 export const RELEASES=[
+ {version:'1.19.0',changes:[
+  'Player research stays available during games. Verified in-progress matchups support full-game historical line research; unpriced games open player-target research. No live score or remaining-time probability adjustment is implied.',
+  'Saved player picks on this device reopen scans after kickoff and reload. Background game checks preserve loaded reports; expired and started-game prices stay outside the current-price shortlist.',
+  'Recent and longer histories learn bounded blend weights from earlier-game forecast log losses. Replay includes win/push/loss scores, preserves date boundaries and excludes active-game records. Synthetic validation does not certify live accuracy.'
+ ]},
  {version:"1.18.0",changes:["Soccer keeps today’s finished and observed in-progress matches in your local day, with recorded scores and status filters. Pregame reports remain reviewable after kickoff; new scans and prices require an upcoming fixture.", "Player feeds recover NBA three-point composites and shooting volume, NFL carries/targets/completions, MLB total bases from complete recorded hit breakdowns, and NHL workload/special-team time. Missing fields remain unknown.", "Partial native player history can use a complete comparable ESPN history as one source, with exported coverage comparisons. Per-category NFL usage is retained without overwriting conflicting observations.", "NBA/NFL/MLB/NHL generators add bounded team-scoring context and recorded workload-change review. Soccer adds recorded possession/passing context. Descriptive context does not manufacture probability adjustments or certify predictive accuracy."]},
 
  {version:"1.17.1",changes:["Optional private hosting adds a website username/password while preserving local desktop mode. Pages, assets and APIs require sign-in; writes use the configured HTTPS origin.", "A Render blueprint configures Node startup, a persistent private data disk and a minimal health check. A step-by-step iPhone hosting guide covers setup, passwords, saved keys and updates.", "Hosted mode refuses incomplete access settings. Bounded failed-login attempts, private cache headers and password rotation are checked alongside existing research workflows. No hosted service has been deployed or billed by this update."]},

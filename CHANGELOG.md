@@ -1,3 +1,12 @@
+## v1.19.0 — Player research during games (November 1, 2026)
+
+- Keep NBA/NFL/MLB/NHL player reports through kickoff, background game-list changes and browser reloads. Bounded browser snapshots retain original source/quote times and separate historical research from current-price qualification.
+- Include verified in-progress games in player-research choices. Research available full-game lines, or open unpriced target research for a verified game without feed prices. Other pregame price pickers retain their existing filters.
+- Cut started-game model history off before verified kickoff, including games crossing UTC midnight. Reject explicit nonfinal/nonappearance records and use the verified start even when the odds feed differs.
+- Replace fixed 50/50 recent/long blending with bounded prior-only log-score weights. Export three-outcome replay metrics including pushes, preserve same-day isolation and retain existing evidence/price qualification screens.
+- Verification: 379 automated tests plus browser regressions cover all four started-game API routes, saved-report restoration, active-game exclusion, prior-only weights, push replay and responsive layouts.
+- Synthetic held-out stable/changing-rate checks improve over the former blend. Real-game forecast calibration and live provider coverage remain unverified; these are full-game research scenarios, not live-adjusted picks.
+
 ## v1.18.0 — Daily soccer results and richer evidence (October 30, 2026)
 
 - Soccer retains today's observed finished/in-progress matches in the viewer's local day, with final/HT scores, status filters and recorded match details. Cached day bounds reapply at local midnight; started matches never enter new pregame scans or price selectors.

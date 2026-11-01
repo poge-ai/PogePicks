@@ -1,4 +1,4 @@
-# NBA Pick Generator · v1.18.0
+# NBA Pick Generator · v1.19.0
 
 Choose specific roster players and an offered-odds range before a live scan. Unpriced target research and explicit profile source overrides are available; saved fees and settlement checks remain. See [SPORTS_DATA.md](SPORTS_DATA.md) for the shared data services.
 
@@ -19,7 +19,15 @@ The new [daily results and data guide](DAILY_RESULTS_DATA.md) details recovered 
 
 **Manual line research** uses a current roster athlete and actual completed-game history with your supplied line, side, American odds, fee and optional opponent. It assumes full-game statistics including overtime. No sportsbook price or scheduled event is verified in this mode, and it does not contact the odds provider. Public history needs no additional key; an optional configured player-data provider can still incur its own requests. Manual scenarios remain explicitly labeled and do not establish an executable offer.
 
-No scan starts automatically. Identical simultaneous requests share one scan; matching recent results can be reused for up to 60 seconds. The price-request count is an upper bound because the server can also reuse its existing price cache. At most one distinct scan runs at a time. A rerun is required after prices expire, an event starts, or inputs change. The browser ages results without fetching more odds.
+No scan starts automatically. Identical simultaneous requests share one scan; matching recent results can be reused for up to 60 seconds. The price-request count is an upper bound because the server can also reuse its existing price cache. At most one distinct scan runs at a time. Current-price qualification ends when quotes expire or a game starts. Loaded research stays viewable, while input changes require a new scan. The browser ages results without fetching more odds.
+
+## View picks while a game is underway
+
+Load verified games to include in-progress games from the last 24 hours alongside the next seven days. Finished, cancelled and postponed games are excluded from new scans. When the feed still supplies player lines, **Research full-game lines** assesses them against completed history before kickoff. Original price times remain visible. These are full-game historical scenarios, without live score, player progress or remaining-time adjustments; they cannot enter the current-price shortlist.
+
+Games without feed prices are selectable too. **Research a player target** opens unpriced manual research with the home roster and opponent selected. Choose a player, statistic, direction and target. No price lookup occurs just by opening this path. Public game lists also work without an odds key.
+
+Successful scans are saved under **Saved player picks on this device**. Reopen a snapshot after kickoff or a page reload. Up to eight recent reports share a bounded browser store; older reports can be evicted. Very large scans save a clearly labeled summary without the full per-game training/replay arrays; displayed estimates, chart records and aggregate testing remain intact. Browser storage can be unavailable or cleared, and reports do not transfer between devices. Export important research. Background schedule updates never erase a loaded report or request new prices. Saved estimates retain their original observations and do not update into live forecasts.
 
 ## Choose players and odds before scanning
 
@@ -45,7 +53,7 @@ If the selected site returns no eligible player lines, the scan does not fetch p
 
 ## What the model estimates
 
-`nba-threshold-mixture-v3` combines recent and longer fixed-line threshold estimates. It uses up to 200 available stat records from the previous 730 days, restricted to calendar dates before the scan day. This conservative date cutoff avoids treating ambiguous same-day records as previously available information. Its components use the latest 20 and 40 available records for the selected statistic, each with equal weight. See [the three-update model notes](MODEL_UPDATES.md) for assumptions and verification limits.
+`nba-threshold-mixture-v4` combines recent and longer fixed-line threshold estimates. It uses up to 200 available stat records from the previous 730 days, restricted to calendar dates before the earlier of scan time and verified kickoff. Explicit nonfinal and nonappearance records are excluded. This conservative date cutoff avoids treating ambiguous same-day records as previously available information. Its components use the latest 20 and 40 available records for the selected statistic, with weights learned from earlier-game forecast log loss. The recent component stays between 25% and 75%; both overlapping histories remain represented. See [the three-update model notes](MODEL_UPDATES.md) for assumptions and verification limits.
 
 Within each component, for wins `W` and losses `L` at the exact line/side, it estimates the conditional chance of winning when there is no push:
 
@@ -63,7 +71,7 @@ win chance  = (1 - push chance) * p
 loss chance = (1 - push chance) * (1 - p)
 ```
 
-The final win, loss and push scenarios are the equal-weight averages of the components. The final conditional rate is blended win divided by one minus blended push. This is not an average of conditional rates when component push rates differ. All-push history publishes no decided-outcome forecast and cannot qualify.
+The final win, loss and push scenarios are the learned-weight averages of the components. The final conditional rate is blended win divided by one minus blended push. This is not an average of conditional rates when component push rates differ. All-push history publishes no decided-outcome forecast and cannot qualify.
 
 With decimal price `D` and supplied winning-profit commission `F` percent:
 
@@ -77,7 +85,13 @@ For example, -110 with a zero-fee assumption breaks even at approximately 52.4% 
 
 Complete fresh same-book Over/Under pairs can also supply a price-derived no-vig estimate as context. That estimate is not used as the player model's prior or training target.
 
-## Evidence and ranking in v3
+## Learning the recent/long blend
+
+For each historical date, fit the two component forecasts using only earlier dates. Their observed win/push/loss log losses teach the blend for later dates. Start at 50/50, use the last 30 earlier tested outcomes, and apply `recentWeight = clamp(1 / (1 + exp(0.5 * sum(recentLoss - longLoss))), 0.25, 0.75)`. Score every game on a date before updating weights, so same-day outcomes cannot teach one another. The forecast shown today and each replay prediction use this identical procedure. The exported weight, component weights, training dates and learning settings make the calculation inspectable.
+
+The replay now also exports a three-outcome Brier score including pushes, with an expanding-history benchmark. This score has a different scale from the binary decided-outcome Brier score. Synthetic stable/changing-rate regression sequences improve over the former fixed blend on held-out predictions; this is an implementation check, not independent real-world calibration. Existing uncertainty, minimum-sample, role-change and qualification checks remain.
+
+## Evidence and ranking
 
 The displayed main estimate is the blended joint win scenario. Each horizon needs at least 15 decided outcomes, and the longer window needs 30. Each component's fee-adjusted lower-bound return must be positive, alongside the conservative combined-rate check. Integer-line calculations use the respective component push scenario. These are overlapping model windows, not independent confirmations.
 

@@ -1,4 +1,8 @@
-# PogePicks v1.18.0 — Today’s soccer results and richer research
+# PogePicks v1.19.0 — Player research during games
+
+**Keep seeing player picks after kickoff.** NBA, NFL, MLB and NHL game choices include verified games in progress. Research returned full-game lines or choose your own player target when no prices are posted. Open **Saved player picks on this device** to revisit earlier scans after kickoff or reload. Original observations stay visible; these estimates do not use live player progress or remaining time.
+
+**Adaptive experimental probability:** recent and longer histories now earn their blend weights from strictly earlier game predictions, with bounded weights and separate win/push/loss replay scores. Started-game research excludes the active game from training. Synthetic regression improvements do not establish real-world forecasting accuracy. See [the player research guide](docs/NBA_GENERATOR.md).
 
 **Soccer keeps today's finished matches.** Choose **Matches → Match status → Finished**, or leave **All statuses** selected to see recorded results alongside upcoming games. Dates follow your device's local day. Cards show actual final/HT scores and supplied match statistics; in-progress scores are labeled as provider observations. New scans and price requests remain limited to upcoming games.
 
