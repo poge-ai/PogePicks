@@ -1,5 +1,5 @@
 /* Offline fixture: mocks ESPN scoreboard, ESPN roster and The Odds API. */
-const FIXTURE_TIME = new Date(Date.now()+2*86400000).toISOString();
+const FIXTURE_TIME = new Date(Date.now()+(process.env.POGEPICKS_STARTED_FIXTURE==='1'?-3600000:2*86400000)).toISOString();
 const gameStart=()=>FIXTURE_TIME;
 const extraTimes=process.env.POGEPICKS_WEEK_FIXTURE==='1'?[4,6,8].map(d=>new Date(Date.now()+d*86400000).toISOString()):[];
 const quoteCalls=new Map();
@@ -13,7 +13,7 @@ const scoreboard=(league)=>{
  const [home,away]=opponents[league];
  return {events:[
   ...extraTimes.map(date=>({date,status:{type:{state:'pre',completed:false}},competitions:[{date,competitors:[{homeAway:'home',team:{displayName:home}},{homeAway:'away',team:{displayName:away}}]}]})),
-  {date:gameStart(),status:{type:{state:'pre',completed:false}},competitions:[{date:gameStart(),competitors:[{homeAway:'home',team:{displayName:home}},{homeAway:'away',team:{displayName:away}}]}]},
+  {date:gameStart(),status:{type:{state:process.env.POGEPICKS_STARTED_FIXTURE==='1'?'in':'pre',completed:false}},competitions:[{date:gameStart(),competitors:[{homeAway:'home',team:{displayName:home}},{homeAway:'away',team:{displayName:away}}]}]},
   {date:new Date(Date.now()-86400000).toISOString(),status:{type:{state:'post',completed:true}},competitions:[{competitors:[{homeAway:'home',team:{displayName:home}},{homeAway:'away',team:{displayName:away}}]}]}
  ]};
 };

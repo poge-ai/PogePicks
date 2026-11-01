@@ -33,7 +33,7 @@ All four franchise APIs include `data.context` on player-game responses. It desc
 | MLB pitching | 8 / 16 | 12 | 6 |
 | NHL | 20 / 40 | 30 | 10 |
 
-MLB supports hits, total bases, RBIs, pitcher strikeouts and pitcher outs. NHL supports shots, goals, assists, points and goalie saves. Models use the existing equal-weight joint win/loss/push mixture, Beta(2,2) decided-outcome components, exact-contract fee assumptions, overlapping-window checks and strictly earlier-date fixed-line replay. Different minimums are engineering choices; they have not been selected through an external accuracy study. All models return `calibrated: false`.
+MLB supports hits, total bases, RBIs, pitcher strikeouts and pitcher outs. NHL supports shots, goals, assists, points and goalie saves. Models use the prior-only adaptive joint win/loss/push mixture (25–75% recent weight, learned from earlier outcome log loss), Beta(2,2) decided-outcome components, exact-contract fee assumptions, overlapping-window checks and strictly earlier-date fixed-line replay. Different minimums are engineering choices; they have not been selected through an external accuracy study. All models return `calibrated: false`.
 
 At least four of the latest five recorded role-appropriate appearances need the selected stat. Older complete history cannot mask recent missingness. Unknown fees, stale/partial sources, quote age, conflicting records and settlement checks still apply. Real zero is retained; absent stats are not zero. A shared audit now excludes every stat from a conflicting game and flags partial coverage instead of keeping the first conflicting value.
 

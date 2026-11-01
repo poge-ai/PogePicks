@@ -1,5 +1,6 @@
 /** Distinguish an unavailable market from an assessed line that fails qualification. */
 export function scanOutcome(report){
+ if(report.researchOnly)return {code:'started',title:'Player picks · game started',message:'Full-game historical research is available while the game is underway. Estimates do not use live scores, player progress or remaining time; prices cannot qualify as current picks.'};
  const d=report.diagnostics||{},coverage=d.markets||[],n=report.candidates?.length||0;
  if(report.mode==='history'&&n)return {code:'unpriced',title:'Historical line research · no offered price',message:'Verified history was assessed against your chosen target. No betting price or value was verified; inspect the sample and evidence checks.'};
  if(report.mode==='history')return {code:'history',title:'Player history unavailable',message:'No verified player history could be assessed for this target. Refresh the roster/history and review source availability; no estimate was invented.'};

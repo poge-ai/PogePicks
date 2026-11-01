@@ -30,3 +30,11 @@ test('ESPN alternative naming and unscheduled future fixtures',()=>{
  assert.equal(games.length,1);
  assert.equal(reconcileOddsEvents([{id:'aliasok',home_team:'Los Angeles Clippers',away_team:'Chicago Bulls',commence_time:start}],games,'NBA',NOW).length,1);
 });
+test('started research is opt-in, verified, bounded and excludes completed or cancelled games',()=>{
+ const startsAt=new Date(NOW-3600000).toISOString(),playing=event('Chicago Bulls','Boston Celtics',startsAt,'in'),final=event('Miami Heat','Chicago Bulls',startsAt,'post'),cancelled=event('Chicago Bulls','Miami Heat',startsAt,'pre');cancelled.status.type.description='Postponed';
+ const payload={events:[playing,final,cancelled,event('Chicago Bulls','Boston Celtics',new Date(NOW-25*3600000).toISOString(),'in')]};
+ assert.equal(parseSchedulePayload(payload,'NBA',NOW).length,0);
+ const games=parseSchedulePayload(payload,'NBA',NOW,7,{includeStarted:true});assert.equal(games.length,1);assert.equal(games[0].status,'In progress');
+ const prices=[{id:'playing123',home_team:'Chicago Bulls',away_team:'Boston Celtics',commence_time:startsAt}];
+ assert.equal(reconcileOddsEvents(prices,games,'NBA',NOW).length,0);assert.equal(reconcileOddsEvents(prices,games,'NBA',NOW,{includeStarted:true})[0].id,'playing123');
+});

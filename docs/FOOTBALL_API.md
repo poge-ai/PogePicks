@@ -47,7 +47,7 @@ The optional player/odds choices and API `players`, `minOdds`, `maxOdds`, `usePr
 
 ## Shared algorithm, football parameters
 
-`nfl-threshold-mixture-v3` reuses the [NBA model's](NBA_GENERATOR.md) recent/long Beta(2,2) components, joint win/loss/push mixture, fee-adjusted exact-contract comparisons and chronological replay. Each window supplies half of the final scenario; replay uses the same formula trained only on earlier dates. The outer component-rate range is not a calibrated future-game interval. NFL has fewer games, so its explicit profile differs:
+`nfl-threshold-mixture-v4` reuses the [NBA model's](NBA_GENERATOR.md) recent/long Beta(2,2) components, joint win/loss/push mixture, fee-adjusted exact-contract comparisons and chronological replay. Earlier-game joint log losses learn the recent/long blend, bounded to 25–75% recent weight. Replay learns and predicts strictly from earlier dates, including its weights. Started games support full-game historical research, with history cut off before kickoff and no live adjustment or current-price qualification. See the NBA guide for saved reports and unpriced game selection. The outer component-rate range is not a calibrated future-game interval. NFL has fewer games, so its explicit profile differs:
 
 | Parameter | NFL | NBA |
 | --- | --- | --- |

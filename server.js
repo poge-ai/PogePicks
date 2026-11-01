@@ -188,12 +188,12 @@ const soccerMarketService=createSoccerMarketService({api:soccerApi});
 const soccerService=createSoccerService({api:soccerApi,providerFetch,hasOddsKey:()=>isConfigured(KEY),checkOdds:()=>diagnostic(),getSettings:()=>toolsStore.read()});
 const footballApi=createFootballApi({playerLogs:loadPlayerLogs,store:createSportsStore({namespace:'football-api-v2',keyPattern:/^(roster:[A-Z]{2,3}|player:[A-Z]{2,3}:\d{1,20}|team:[A-Z]{2,3}:[235]|schedule:(?:[1-9]|1[0-4]))$/})});
 const extraApis=Object.fromEntries(['MLB','NHL'].map(league=>[league,createCountLeagueApi({league,playerLogs:loadPlayerLogs,store:createSportsStore({namespace:league.toLowerCase()+'-api-v1',keyPattern:/^(roster:[A-Z]{2,3}|player:[A-Z]{2,3}:\d{1,20}|team:[A-Z]{2,3}:[235]|schedule:(?:[1-9]|1[0-4]))$/})})]));
-const extraGenerators=Object.fromEntries(Object.entries(extraApis).map(([league,api])=>[league,createGeneratorService({league,nbaApi:api,getPrices:context=>fetchEventPrices(context),getSettings:()=>toolsStore.read(),hasOddsKey:()=>isConfigured(KEY)})]));
+const extraGenerators=Object.fromEntries(Object.entries(extraApis).map(([league,api])=>[league,createGeneratorService({league,nbaApi:api,getSchedule:options=>getSchedule(league,options),getPrices:context=>fetchEventPrices(context),getSettings:()=>toolsStore.read(),hasOddsKey:()=>isConfigured(KEY)})]));
 const leagueApis={NBA:nbaApi,NFL:footballApi,...extraApis};
-const footballGenerator=createGeneratorService({league:'NFL',nbaApi:footballApi,getPrices:context=>fetchEventPrices(context,false),getSettings:()=>toolsStore.read(),hasOddsKey:()=>isConfigured(KEY)});
-const generatorService=createGeneratorService({nbaApi,getPrices:context=>fetchEventPrices(context,false),getSettings:()=>toolsStore.read(),hasOddsKey:()=>isConfigured(KEY)});
+const footballGenerator=createGeneratorService({league:'NFL',nbaApi:footballApi,getSchedule:options=>getSchedule('NFL',options),getPrices:context=>fetchEventPrices(context,false),getSettings:()=>toolsStore.read(),hasOddsKey:()=>isConfigured(KEY)});
+const generatorService=createGeneratorService({nbaApi,getSchedule:options=>getSchedule('NBA',options),getPrices:context=>fetchEventPrices(context,false),getSettings:()=>toolsStore.read(),hasOddsKey:()=>isConfigured(KEY)});
 const leagueLegacy=(result,field='nbaApi')=>({...result.data,[field]:{apiVersion:result.apiVersion,...result.meta},warning:[result.data.warning,result.meta.warning].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' ')});
-const verifiedSchedule=async(league,options)=>leagueLegacy(await leagueApis[league].schedule({days:options.days??14,refresh:options.force===true}),league.toLowerCase()+'Api');
+const verifiedSchedule=async(league,options)=>options.includeStarted?getSchedule(league,options):leagueLegacy(await leagueApis[league].schedule({days:options.days??14,refresh:options.force===true}),league.toLowerCase()+'Api');
 
 async function handleApi(url, res) {
   for(const league of ['MLB','NHL']){const base='/api/v1/'+league.toLowerCase();if(url.pathname===base||url.pathname.startsWith(base+'/')){const result=await routeNbaApi(url,extraApis[league],{league,base,openApi:()=>countLeagueOpenApi(league),defaultStat:league==='MLB'?'hits':'shots_on_goal'});return json(res,result.status,result.body);}}
@@ -236,7 +236,7 @@ async function handleApi(url, res) {
     const sportCode=url.searchParams.get('sport');
     if (!SPORTS.has(sportCode)) return json(res,400,{error:'Unsupported sport.'});
     const league={basketball_nba:'NBA',americanfootball_nfl:'NFL',baseball_mlb:'MLB',icehockey_nhl:'NHL'}[sportCode];
-    try{return json(res,200,await verifiedSchedule(league,{days:Number(url.searchParams.get('days')||7),force:url.searchParams.get('refresh')==='1'}));}
+    try{return json(res,200,await verifiedSchedule(league,{days:Number(url.searchParams.get('days')||7),force:url.searchParams.get('refresh')==='1',includeStarted:url.searchParams.get('includeStarted')==='1'}));}
     catch(error){return json(res,502,{error:`Could not verify games against the public schedule service: ${error.message}. No unverified schedule is shown.`});}
   }
   if (!['/api/events','/api/event-odds'].includes(url.pathname)) return json(res, 404, {error:'Unknown API route.'});
@@ -251,12 +251,12 @@ async function handleApi(url, res) {
       // ESPN schedule must load before the Odds API list is trusted.
       // Fail closed rather than showing potentially incorrect matchups.
       let official;
-      try{official=await verifiedSchedule(league,{days:Number(url.searchParams.get('days')||7),force:url.searchParams.get('refresh')==='1'});}
+      try{official=await verifiedSchedule(league,{days:Number(url.searchParams.get('days')||7),force:url.searchParams.get('refresh')==='1',includeStarted:url.searchParams.get('includeStarted')==='1'});}
       catch(error){return json(res,502,{error:`Schedule verification unavailable: ${error.message}. No unverified odds games will be displayed.`});}
       const value = await providerFetch(`/v4/sports/${sport}/events`, `events-${sport}`, 75_000, url.searchParams.get('refresh')==='1');
       const candidates=Array.isArray(value.data)?value.data:[];
-      const events=reconcileOddsEvents(candidates,official.events,league);
-      return json(res, 200, { events, scheduleEvents:official.events, windowDays:official.windowDays||7, unverifiedCount:candidates.length-events.length, verification:'Cross-checked with ESPN public scoreboard (unofficial)',schedulePartial:official.partial,scheduleWarning:official.warning,remaining:value.remaining,fetchedAt:value.fetchedAt });
+      const events=reconcileOddsEvents(candidates,official.events,league,Date.now(),{includeStarted:official.includeStarted===true});
+      return json(res, 200, { events, includeStarted:official.includeStarted===true, scheduleEvents:official.events, windowDays:official.windowDays||7, unverifiedCount:candidates.length-events.length, verification:'Cross-checked with ESPN public scoreboard (unofficial)',schedulePartial:official.partial,scheduleWarning:official.warning,remaining:value.remaining,fetchedAt:value.fetchedAt });
     }
     if (url.pathname === '/api/event-odds') {
       const eventId = url.searchParams.get('eventId') || '';
