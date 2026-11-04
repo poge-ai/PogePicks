@@ -41,6 +41,13 @@ test('large scans retain all player picks as explicitly labeled summary snapshot
  for(const c of r.candidates)c.model.evidence.push({id:'large-evidence',note:'x'.repeat(2_000_001)});
  assert.equal(savePlayerReport(disk,r),true);const saved=readPlayerReports(disk)[0];assert.equal(saved.candidates.length,r.candidates.length);assert.equal(saved.candidates[0].model.probability,r.candidates[0].model.probability);assert.deepEqual(saved.candidates[0].model.chart,r.candidates[0].model.chart);assert.match(saved.snapshotDetails,/Summary snapshot/);assert.equal(saved.candidates[0].model.evidence,undefined);assert.equal(saved.candidates[0].model.validation.predictions,undefined);
 });
+test('saved manual targets preserve different lines, opponents and prices while identical scenarios refresh in place',async()=>{
+ const f=fixture(),r=await f.service.scan(f.input),disk=storage(),make=(line=25.5,opponent='BOS',price=-110)=>({...r,mode:'manual',event:{...r.event,id:'manual-player'},candidates:[{...r.candidates[0],line,player:{...r.candidates[0].player,opponent},quote:{...r.candidates[0].quote,price}}]});
+ for(const report of [make(),make(30.5),make(25.5,'NYK'),make(25.5,'BOS',120)])assert.equal(savePlayerReport(disk,report),true);
+ assert.equal(readPlayerReports(disk).length,4);
+ savePlayerReport(disk,{...make(),generatedAt:new Date(now+1000).toISOString()});assert.equal(readPlayerReports(disk).length,4);
+ assert.equal(readPlayerReports(disk)[0].generatedAt,new Date(now+1000).toISOString());
+});
 test('restoring a saved pregame report never requalifies a price under potentially different current settings',async()=>{
  const f=fixture(),r=await f.service.scan(f.input),future=new Date(now+3600000).toISOString(),c={...r.candidates[0],eligible:true,quote:{...r.candidates[0].quote,startsAt:future,updatedAt:new Date(now).toISOString()}};
  const view=playerReportView({...r,event:{...r.event,startsAt:future},researchOnly:false,restored:true,candidates:[c],shortlist:[c],leaders:[c]},now);assert.equal(view.shortlist.length,0);assert.equal(view.candidates[0].eligible,false);assert.equal(view.leaders.length,1);

@@ -1,3 +1,15 @@
+## v1.20.0 — Champions League and recent-feature refinements (November 4, 2026)
+
+- Add UEFA Champions League to Soccer Over/Under, the competition API and OpenAPI, using competition-specific history and the dedicated full-time odds feed. July qualifiers select the new cup season. Domestic archive data cannot fill cup-history gaps; missing coverage keeps existing evidence requirements.
+- Preserve regulation totals from recorded halves in knockout fixtures, excluding extra time and penalties. No live data coverage or forecasting accuracy is certified by fixture tests.
+- Include the charcoal/violet player research desk, local history/split/minutes controls, chart details, outcome ring and descriptive matchup panels. Defender tracking, injury verification and shot-zone ranks remain unavailable.
+- Refine v1.19.0 saved research: retain distinct manual targets, opponents, prices and fee scenarios rather than replacing every scenario for the same player/market.
+- Refine v1.18.0 soccer listings: retain loaded research through failed schedule refreshes, remove unverified fixtures from shortlists, re-render successful manual updates and detach prices when status filters change the selected fixture.
+- Refine v1.17.1 private hosting: support HEAD liveness probes without exposing app configuration or requiring website credentials.
+- Refine v1.17.0 player controls: show selected counts, flag over-limit selections and disable the scan until at most eight players are selected.
+- Refine v1.16.0 soccer player history: merge separate statistical categories within verified game identities before requiring recorded minutes. Unknown appearances and contradictory records remain excluded.
+- Verification: 391 automated tests and desktop/mobile browser regressions pass, including Champions League persistence, FT/HT scans, exact-price binding, knockout scoring, schedule-outage exports and selection-limit feedback. Live provider coverage remains unverified.
+
 ## v1.19.0 — Player research during games (November 1, 2026)
 
 - Keep NBA/NFL/MLB/NHL player reports through kickoff, background game-list changes and browser reloads. Bounded browser snapshots retain original source/quote times and separate historical research from current-price qualification.

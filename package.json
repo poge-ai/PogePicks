@@ -1,6 +1,6 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.19.0",
+  "version": "1.20.0",
   "description": "PogePicks: audited sports data, opportunity context and NBA/NFL/MLB/NHL/soccer research generators.",
   "type": "module",
   "scripts": {

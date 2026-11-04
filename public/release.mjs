@@ -1,6 +1,11 @@
 /** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
-export const VERSION='1.19.0';
+export const VERSION='1.20.0';
 export const RELEASES=[
+ {version:'1.20.0',changes:[
+  'UEFA Champions League joins Soccer Over/Under with its own verified fixtures, competition-only history, FT/HT goals research and explicit full-time price requests. Knockout totals exclude extra time and shootouts; sparse history remains unavailable.',
+  'Player research adds local L5/L10/L20, venue, opponent and minutes filters, outcome charts and recorded matchup context. Saved manual scenarios retain different targets, opponents and prices. Player selection shows the count and prevents scans above eight players.',
+  'Soccer keeps loaded research when a schedule refresh fails and removes unverified fixtures from current shortlists. Status filters clear mismatched prices, split player-log categories retain recorded statistics, and private hosting supports lightweight HEAD health checks. These refinements do not establish live provider coverage or forecast accuracy.'
+ ]},
  {version:'1.19.0',changes:[
   'Player research stays available during games. Verified in-progress matchups support full-game historical line research; unpriced games open player-target research. No live score or remaining-time probability adjustment is implied.',
   'Saved player picks on this device reopen scans after kickoff and reload. Background game checks preserve loaded reports; expired and started-game prices stay outside the current-price shortlist.',
