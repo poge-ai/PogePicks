@@ -12,6 +12,7 @@ test('hosted server protects all app routes, accepts same-origin writes and reta
  try{
   for(const file of ['package.json','server.js','public','lib'])await fs.cp(path.join(repo,file),path.join(root,file),{recursive:true});await fs.cp(path.join(repo,'tests/mock-provider.mjs'),path.join(root,'mock-provider.mjs'));await start();
   const health=await send('/healthz',{auth:null,headers:{Host:'internal-health-probe'}});assert.deepEqual(health.json(),{status:'ok'});
+  const head=await send('/healthz',{method:'HEAD',auth:null,headers:{Host:'internal-health-probe'}});assert.equal(head.status,200);assert.equal(head.text,'');assert.equal(head.headers['www-authenticate'],undefined);
   for(const route of ['/','/index.html','/app.js','/api/status','/api/diagnostics','/api/tools','/api/v1/nba/teams','/api/v1/soccer/leagues','/healthz?data=1']){const r=await send(route,{auth:null});assert.equal(r.status,401,route);assert.match(r.headers['www-authenticate'],/^Basic/);assert.equal(r.text.includes(password),false);}
   for(const route of ['/api/configure','/api/realtime-configure','/api/tools','/api/nba-generator','/api/football-generator','/api/mlb-generator','/api/nhl-generator','/api/soccer-research','/api/soccer-market-research'])assert.equal((await send(route,{method:'POST',body:{},auth:null})).status,401,route);
   assert.equal((await send('/',{auth:'wrong-password'})).status,401);assert.equal((await send('/',{headers:{Host:'evil.test','X-Forwarded-Host':'picks.example.test'}})).status,403);

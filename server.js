@@ -1,7 +1,7 @@
 import {createSiteAccess} from './lib/site-access.mjs';
 import {createCountLeagueApi,countLeagueOpenApi} from './lib/count-league-api.mjs';
 import {createSoccerMarketService} from './lib/soccer-market-service.mjs';
-import {createSoccerApi} from './lib/soccer-api.mjs';
+import {createSoccerApi,SOCCER_CACHE_KEY_PATTERN} from './lib/soccer-api.mjs';
 import {createSoccerService} from './lib/soccer-service.mjs';
 import {routeSoccerApi} from './lib/soccer-http.mjs';
 import {createFootballApi} from './lib/football-api.mjs';
@@ -183,7 +183,7 @@ async function loadPlayerLogs({sport,id,name,team,refresh=false}){
   return task;
 }
 const nbaApi=createNbaApi({playerLogs:loadPlayerLogs,store:createNbaStore()});
-const soccerApi=createSoccerApi({store:createSportsStore({namespace:'soccer-api-v6',keyPattern:/^(directory:[a-z]{3}\.1|schedule:[a-z]{3}\.1:[1-7]:(?:future|today:[A-Za-z0-9_+/:-]{1,100})|(?:history|roster):[a-z]{3}\.1:\d{1,20}|player:[a-z]{3}\.1:\d{1,20}:\d{1,20})$/})});
+const soccerApi=createSoccerApi({store:createSportsStore({namespace:'soccer-api-v6',keyPattern:SOCCER_CACHE_KEY_PATTERN})});
 const soccerMarketService=createSoccerMarketService({api:soccerApi});
 const soccerService=createSoccerService({api:soccerApi,providerFetch,hasOddsKey:()=>isConfigured(KEY),checkOdds:()=>diagnostic(),getSettings:()=>toolsStore.read()});
 const footballApi=createFootballApi({playerLogs:loadPlayerLogs,store:createSportsStore({namespace:'football-api-v2',keyPattern:/^(roster:[A-Z]{2,3}|player:[A-Z]{2,3}:\d{1,20}|team:[A-Z]{2,3}:[235]|schedule:(?:[1-9]|1[0-4]))$/})});
@@ -357,7 +357,7 @@ async function handleGenerator(req,res,service=generatorService){
 
 http.createServer(async (req, res) => {
   // Minimal liveness only: no provider calls, configuration or user information.
-  if(req.method==='GET'&&req.url==='/healthz')return json(res,200,{status:'ok'});
+  if(['GET','HEAD'].includes(req.method)&&req.url==='/healthz')return json(res,200,{status:'ok'});
   if(!siteAccess.hostAllowed(req.headers.host))return json(res,403,{error:'Use the configured PogePicks website address.'});
   const denied=siteAccess.authorize(req);
   if(denied){for(const [name,value] of Object.entries(denied.headers))res.setHeader(name,value);return json(res,denied.status,{error:denied.message});}

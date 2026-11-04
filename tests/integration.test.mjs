@@ -79,7 +79,7 @@ test('current release server serves valid ES modules, team history and safe in-a
     assert.equal((await fetch(base+'/api/roster?sport=NBA&team=FAKE')).status,400);
     assert.equal((await fetch(base+'/api/roster?sport=NHL&team=CHI')).status,200);
     for(const [api,league] of [['football','NFL'],['soccer','SOCCER']]){const response=await fetch(base+'/api/v1/'+api+'/status');assert.equal((await response.json()).league,league);const post=await fetch(base+'/api/v1/'+api+'/teams',{method:'POST'});assert.equal(post.status,405);assert.equal((await post.json()).league,league);}
-    assert.equal((await fetch(base+'/api/v1/football/teams').then(r=>r.json())).data.length,32);assert.equal((await fetch(base+'/api/v1/soccer/leagues').then(r=>r.json())).data.length,7);
+    assert.equal((await fetch(base+'/api/v1/football/teams').then(r=>r.json())).data.length,32);assert.equal((await fetch(base+'/api/v1/soccer/leagues').then(r=>r.json())).data.length,8);
     assert.equal((await fetch(base+'/api/player-logs?sport=NFL&id=123456&name=Wrong&team=CHI')).status,409);
     for(const endpoint of ['/api/football-generator','/api/soccer-research']){
      const send=(body,headers={})=>fetch(base+endpoint,{method:'POST',headers:{'Content-Type':'application/json',...headers},body});

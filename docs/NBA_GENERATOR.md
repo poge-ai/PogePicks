@@ -1,6 +1,8 @@
-# NBA Pick Generator · v1.19.0
+# NBA Pick Generator · v1.20.0
 
 Choose specific roster players and an offered-odds range before a live scan. Unpriced target research and explicit profile source overrides are available; saved fees and settlement checks remain. See [SPORTS_DATA.md](SPORTS_DATA.md) for the shared data services.
+
+Selected-player counts update immediately. More than eight selections blocks the scan until players are removed or the selection is cleared. Saved manual/unpriced scenarios with different targets, opponents, prices or fees remain separate; repeating an identical scenario refreshes its saved entry. The existing eight-report storage limit still applies.
 
 This workspace researches individual NBA points, rebounds, assists and threes lines. It compares exact offered thresholds and prices with verified roster history, displays an experimental statistical estimate and can return an empty shortlist. It always reports `calibrated: false`. It is not an independently validated forecast model or profitable betting strategy.
 

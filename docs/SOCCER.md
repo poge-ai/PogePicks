@@ -1,4 +1,12 @@
-# Soccer goals and markets · v1.18.0
+# Soccer goals and markets · v1.20.0
+
+**UEFA Champions League** is available under **Europe** in the competition selector. It uses ESPN’s `uefa.champions` fixtures and club history and The Odds API’s `soccer_uefa_champs_league` totals when prices are explicitly requested. No odds key is needed for fixture/history research. There are eight competition presets.
+
+Champions League history stays separate from domestic leagues. Two competition seasons are loaded, including the season beginning with July qualifiers. Some clubs will lack the required ten recorded period results or venue coverage; the app reports those gaps instead of borrowing domestic history or lowering the evidence requirements. Domestic archive supplements are not used for Champions League.
+
+FT means 90 minutes plus stoppage time. Recorded first/second-half scores may recover regulation results from a knockout match that went to extra time or penalties; aggregate final scores alone cannot do so. HT prices are not inferred, and live provider availability remains unverified.
+
+If a fixture refresh fails, already-loaded research remains visible with a fixture-unverified label and its original times. Unverified fixtures leave current shortlists and new scan controls until a successful refresh. Match-status filters preserve research while detaching any price whose selected fixture changed.
 
 Club aliases, partially missing seasons and historical opponent identities now join correctly. Recent missing recorded HT/team statistics use verified shared match summaries. Named-club coverage and local FT/HT/availability filters explain remaining limits. See [SPORTS_DATA.md](SPORTS_DATA.md) for the shared data services.
 

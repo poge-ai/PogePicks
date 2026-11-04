@@ -1,4 +1,8 @@
-# PogePicks v1.19.0 — Player research during games
+# PogePicks v1.20.0 — Champions League and player research
+
+**Champions League Over/Under:** choose **Soccer → Europe · UEFA Champions League** for verified fixtures, full-time/recorded half-time goals research and explicit price requests. Cup history stays separate from domestic history, and knockout totals exclude extra time and shootouts. Clubs with insufficient competition history remain marked as limited data. See [the soccer guide](docs/SOCCER.md).
+
+**Recent-feature refinements:** saved manual player scenarios retain different targets/opponents/prices, player controls show selection counts and block more than eight, soccer research survives a failed schedule refresh, hosted health checks accept HEAD, and grouped soccer game-log categories retain actual recorded statistics. The new charcoal/violet player research view includes interactive game windows, venue/opponent/minutes splits, outcome charts and descriptive matchup panels. Automated checks use fixtures; live provider availability and forecast accuracy remain unverified.
 
 **Keep seeing player picks after kickoff.** NBA, NFL, MLB and NHL game choices include verified games in progress. Research returned full-game lines or choose your own player target when no prices are posted. Open **Saved player picks on this device** to revisit earlier scans after kickoff or reload. Original observations stay visible; these estimates do not use live player progress or remaining time.
 
@@ -32,7 +36,7 @@ All NBA/NFL/MLB/NHL generators, soccer markets, saved keys, readable phone layou
 
 **NFL Football:** open the new navigation section. Load a verified game to compare passing yards, rushing yards, receiving yards, receptions or passing touchdowns. Or choose **Manual line research** to evaluate your own line and price with actual roster history. The shared threshold algorithm uses football-specific 8/16-game evidence windows, chronological replay, fee assumptions and explicit reasons when nothing qualifies. The main NFL analyzer now shares the same API. See [the football guide](docs/FOOTBALL_API.md).
 
-**Soccer Over/Under:** choose a competition, then **Analyze match** or **Scan next 6 matches**. Matches, Signals, Saved and Teams provide regulation-time and recorded first-half goal research, season/recent hit rates, score coverage, local saved snapshots and club archives. Seven competition presets are included; coverage varies. The amber/teal interface takes inspiration from the supplied reference. See [the soccer guide](docs/SOCCER.md).
+**Soccer Over/Under:** choose a competition, then **Analyze match** or **Scan next 6 matches**. Matches, Signals, Saved and Teams provide regulation-time and recorded first-half goal research, season/recent hit rates, score coverage, local saved snapshots and club archives. Eight competition presets are included; coverage varies. The amber/teal interface takes inspiration from the supplied reference. See [the soccer guide](docs/SOCCER.md).
 
 Goal history needs no Odds API key. In the soccer model settings, **Get full-time prices** explicitly requests current totals using your existing saved connection. Select a price, supply fee assumptions and analyze the exact contract. Both club identities and kickoff must match. Half-time prices are not inferred, and unavailable half-time scores remain missing.
 
@@ -65,14 +69,14 @@ Open **Research tools** in the sidebar or mobile menu:
 
 Research Tools data saves privately across release folders. Export/preview/restore backups exclude API keys and browser-local board/combo data. Restoring pauses monitoring and retains current request usage. Paper orders are simulations; no real bets are placed. See [the Research Tools guide](docs/RESEARCH_TOOLS.md) for workflows, storage limits and release-by-release changes.
 
-The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.18.0 and v1.17.1.
+The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.20.0 and v1.19.0.
 
 ## Open this version on Windows
 
 1. Close the previous PogePicks server terminal.
 2. Download this branch using GitHub’s **Code → Download ZIP**, then extract the ZIP to a new folder.
 3. Double-click **start-windows.bat**. Install [Node.js LTS](https://nodejs.org/) first if prompted.
-4. Confirm **v1.18.0** in the dashboard. Leave the terminal open while using the app.
+4. Confirm **v1.20.0** in the dashboard. Leave the terminal open while using the app.
 
 On Mac/Linux run `sh start-mac-linux.sh`, or run `npm start` from the project folder and open `http://127.0.0.1:3000`. Node 18+ is required; current LTS is recommended. If an old dashboard appears, close its server and press Ctrl+Shift+R in the new tab.
 
