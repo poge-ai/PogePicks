@@ -1,4 +1,4 @@
-# Soccer goals and markets · v1.20.1
+# Soccer goals and markets · v1.21.0
 
 **UEFA Champions League** is available under **Europe** in the competition selector. It uses ESPN’s `uefa.champions` fixtures and club history and The Odds API’s `soccer_uefa_champs_league` totals when prices are explicitly requested. No odds key is needed for fixture/history research. There are eight competition presets.
 
@@ -21,6 +21,20 @@ This workspace researches match goals using recorded results. Its amber/teal car
 The Signals view now has compact **Goals / Winner / Team shots / Players** controls. Goal-only ranking/filter controls hide in the other markets. See [SOCCER_MARKETS.md](SOCCER_MARKETS.md) for three-way match results, actual shot statistics, recorded player appearances/minutes, source limits and the additional API routes. The existing goal workflow below remains included.
 
 See [today’s results and richer evidence](DAILY_RESULTS_DATA.md) for finished-match cards, retained pregame goal reports, read-only historical outcomes, additional recorded stat fields and upcoming-only scan controls. The API’s future-only default is preserved; `includeToday=1&timeZone=America/Chicago` requests the extended day list.
+
+## Research games during play
+
+Enable **Include games in progress** to select verified ongoing fixtures, including games that crossed UTC midnight within the last 24 hours. This only refreshes the public fixture list; it does not request prices. Upcoming-only scanning remains the default. Finished, postponed, cancelled and unverified-status fixtures cannot be opened as new scans.
+
+Choose **Research in-progress match** or a specific target in Signals. Goals, Winner, Team shots and Players can scan during play. The report keeps the actual kickoff and generation time, but training stops before kickoff. Its full-game estimate ignores the current score, player progress and elapsed/remaining time. It is labeled historical research and cannot qualify for the current-price shortlist. It is not a remaining-game forecast, and a during-play scan is not later presented as a pregame pick that won.
+
+**Refresh posted live lines** explicitly requests the provider’s latest FT thresholds/prices and bypasses the price cache. Quote timestamps are the provider’s original times; a refresh may return the same timestamp, an empty market or an access error. Choose a returned price and Analyze to assess that exact line. Existing reports retain their old lines, prices and observation times until you request a new scan. Provider plans and in-play coverage vary; no missing prices are invented.
+
+Optionally enable **Refresh live posted lines every 60 seconds**. This may use provider credits. It only polls while the selected fixture is in progress and the visible Soccer goal Signals view is open. It pauses on other tabs/workspaces or when the page is hidden, stops when the fixture becomes unavailable, and turns off after a failed automatic request or a game/source change. Reloading does not resume it. It refreshes the price table, not the model or saved reports.
+
+API callers can pass `includeInProgress: true` to `/api/soccer-research` or `/api/soccer-market-research`. `GET /api/soccer-prices?league=eng.1&eventId=ACTUAL_ID&includeInProgress=1&refresh=1` requests posted in-play lines; `/api/v1/soccer/schedule` supports `includeInProgress=1`. Default schedule reads remain future-only. During-play reports export `researchOnly: true`, the pre-kickoff `modelAsOf`, the actual `generatedAt`, original quote times and `eligible: false`.
+
+Run `npm run test:inplay-browser` for the fixture-backed desktop/mobile check of scanning, line changes, automatic-refresh pausing and refresh-failure recovery. This verifies application behavior, not live provider coverage or calibrated in-play accuracy.
 
 ## Use the four views
 

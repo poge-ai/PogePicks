@@ -25,3 +25,7 @@
 /* UCL form sources remain visible beside the estimate, including on saved cards. */
 .soccer-history-heading { color: var(--mint); font-size: .85rem; font-weight: 700; margin-top: 16px; }
 .soccer-history-source { font-size: .8rem; line-height: 1.7; overflow-wrap: anywhere; }
+.soccer-live-options { grid-column: 1 / -1; padding-top: 10px; border-top: 1px solid var(--border); min-width: 0; }
+.soccer-live-options .tools-check { display: flex; align-items: center; gap: 10px; }
+.soccer-live-options input, #soccer-auto-live-prices { width: auto; flex: 0 0 auto; }
+.soccer-live-note { border-left: 3px solid var(--mint); padding: 10px 12px; font-size: .8rem; line-height: 1.7; }

@@ -1,3 +1,12 @@
+## v1.21.0 — In-progress research and posted-line refresh (November 4, 2026)
+
+- Add explicit soccer opt-in for verified in-progress fixtures across Goals, Winner, Team shots and Players. Keep upcoming-only defaults, include prior-day games still being played within 24 hours, and exclude finished, postponed and unknown-status games.
+- Keep actual kickoff/generation times and train only on pre-kickoff records. Label during-play estimates as full-game historical research, exclude them from current-price shortlists and prevent later pregame-pick outcome claims.
+- Add forced soccer quote refresh with original provider timestamps and exact-contract binding. Optional one-minute refresh only runs for a visible goal Signals view and active fixture, pauses outside that view and stops on automatic failures. Source/game changes and reloads do not silently resume it. Provider credits and in-play availability still apply.
+- Add manual posted-line refresh to NBA/NFL/MLB/NHL player scans, preserving scan choices and retaining previous reports after a refresh failure. No current-score, player-progress or remaining-time forecast is fabricated.
+- Add regression checks for midnight boundaries, active-game leakage, source flags, changed thresholds, saved/exported research, visible-only polling, mobile layouts and refresh recovery.
+- Verification: 408 automated tests, the existing desktop/mobile browser suite and the dedicated in-progress browser suite pass. These use provider-shaped fixtures; live provider coverage and in-play forecasting accuracy remain unverified.
+
 ## v1.20.1 — Verified domestic form for sparse UCL samples (November 4, 2026)
 
 - New UCL goal scans can supplement sparse cup histories with each club’s own domestic league. National directories use exact ESPN club IDs; ambiguous affiliations, same-name clubs with different IDs and unavailable sources cannot supply invented matches.
