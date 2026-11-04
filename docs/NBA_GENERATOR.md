@@ -21,6 +21,16 @@ The new [daily results and data guide](DAILY_RESULTS_DATA.md) details recovered 
 
 No scan starts automatically. Identical simultaneous requests share one scan; matching recent results can be reused for up to 60 seconds. The price-request count is an upper bound because the server can also reuse its existing price cache. At most one distinct scan runs at a time. Current-price qualification ends when quotes expire or a game starts. Loaded research stays viewable, while input changes require a new scan. The browser ages results without fetching more odds.
 
+## Player research desk
+
+After a scan, select **+** or **Inspect** beside an assessed line to open the player research view. The charcoal and violet desk keeps the selected line, offered price and experimental estimate separate from historical hit rates. Buttons under the player name switch between that player’s already-assessed lines without requesting new prices. **Back to projections** returns keyboard focus to the original row.
+
+The game log starts with the last ten available stat records. Choose **L5**, **L10**, **L20** or **All loaded**, then filter by home/away venue, head-to-head opponent or minimum recorded minutes. Filters apply before the recent-game limit. Missing minutes or venue do not qualify for the corresponding split. Summary snapshots may retain only twenty chart records; “All loaded” means records in this report, not the player’s entire career.
+
+The chart shows hits, misses and pushes at the saved fixed line. Hover, tap or use left/right arrow keys on a bar to inspect the date, opponent and available recorded minutes/workload. Historical hit rate excludes pushes; the outcome ring counts all three outcomes. Average and median use the displayed sample. Empty samples remain unavailable. These local filters do not recalculate the forecast, change the shortlist or fetch data.
+
+Matchup cards show recorded head-to-head and venue samples. **Defense** shows available full-game opponent team scores, with source and partial/offline labels. Defender assignments, position/shot-zone defense ranks, injury status, potential assists and rebound chances are not supplied by the current feed and are not inferred. Recorded workload is descriptive. The same research view is available for NFL, MLB and NHL lines.
+
 ## View picks while a game is underway
 
 Load verified games to include in-progress games from the last 24 hours alongside the next seven days. Finished, cancelled and postponed games are excluded from new scans. When the feed still supplies player lines, **Research full-game lines** assesses them against completed history before kickoff. Original price times remain visible. These are full-game historical scenarios, without live score, player progress or remaining-time adjustments; they cannot enter the current-price shortlist.
