@@ -40,7 +40,7 @@ export function initGamePicker({day,select,note,onChange,now=()=>Date.now(),incl
   note.textContent=`${games.length} verified game${games.length===1?'':'s'} · ${available.length} with price-feed events · times in ${deviceZone()}. ${includeStarted?'Started games support full-game historical research, without live adjustments. Select an unpriced game to research your own target.':'Unpriced games are shown for planning and cannot be scanned yet.'}${data.scheduleWarning?' Schedule incomplete: '+data.scheduleWarning:''}`;
  }
  day.addEventListener('change',()=>{render();onChange?.();});select.addEventListener('change',()=>onChange?.());render();
- return {get selectedEvent(){const found=groups().flatMap(g=>g.games).find(g=>value(g)===select.value);return found?{...found}:null;},setData(value){data=value;render();},clear(message='Load games first'){data={events:[],scheduleEvents:[]};render();select.replaceChildren(new Option(message,''));},setDisabled(value){disabled=value;day.disabled=value;select.disabled=value||!groups().some(g=>(day.value==='all'||g.key===day.value)&&g.games.length);}};
+ return {get availableGames(){return groups().flatMap(g=>g.games).map(game=>({...game}));},selectEvent(id){day.value='all';render(id);},get selectedEvent(){const found=groups().flatMap(g=>g.games).find(g=>value(g)===select.value);return found?{...found}:null;},setData(value){data=value;render();},clear(message='Load games first'){data={events:[],scheduleEvents:[]};render();select.replaceChildren(new Option(message,''));},setDisabled(value){disabled=value;day.disabled=value;select.disabled=value||!groups().some(g=>(day.value==='all'||g.key===day.value)&&g.games.length);}};
 }
 export function renderWeekSchedule(root,fixtures,options={}){
  root.replaceChildren();

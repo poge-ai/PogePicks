@@ -1,6 +1,16 @@
 /** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
-export const VERSION='1.20.1';
+export const VERSION='1.22.0';
 export const RELEASES=[
+ {version:'1.22.0',changes:[
+  'Choose up to six games for a scan in NBA, NFL, MLB, NHL and soccer goal research. Each game keeps its own history and quote times; a failed game does not discard successful player reports.',
+  'Add selections across games and sports to My picks, including soccer Winner, Team shots and Players. Keep original lines, prices and timestamps, review expired or historical research, remove selections and export the list.',
+  'Reject blank/nondecimal soccer scores, conflicting club IDs and explicitly wrong competition directories; refresh older cached score snapshots. Rankings preserve unconditional win chance and push-adjusted bounds, prefer stronger evidence when estimates tie and avoid crowding a slate shortlist with one game. No data, combo probability or accuracy improvement is invented.'
+ ]},
+ {version:'1.21.0',changes:[
+  'Soccer can explicitly include verified games in progress for Goals, Winner, Team shots and Players research. New scans use history from before kickoff and retain the actual game time; finished games stay unavailable.',
+  'Refresh posted soccer lines during play, or opt into one refresh per minute while viewing visible goal Signals. Requests bypass the price cache, preserve provider quote timestamps and never rewrite prior reports. Provider coverage and price credits still apply.',
+  'Player-pick workspaces add Refresh posted lines for NBA/NFL/MLB/NHL, including started games. Refresh failures retain the previous report. During-play estimates remain full-game historical research, without current-score or remaining-time adjustments or live-pick qualification.'
+ ]},
  {version:'1.20.1',changes:[
   'Sparse Champions League goal histories can use verified domestic club form. Exact ESPN club IDs identify each domestic competition; completed regulation records keep their real competition and source.',
   'UCL + domestic form is the default for new UCL goal scans, with a Champions League only option. Cards, exports and saved snapshots show each competition’s contribution and note that league/opponent strength differs.',

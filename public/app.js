@@ -1,3 +1,4 @@
+import {initPickList} from './pick-list-view.mjs';
 import {prepareGeneratorSections} from './generator-sections.mjs';
 import {initSoccer} from './soccer-view.mjs';
 import {initGameRefresh} from './live-refresh.mjs';
@@ -824,6 +825,7 @@ configureEvents();
 if(!TEAMS[state.sport].some(t=>t.code===state.teamCode))state.teamCode=TEAMS[state.sport][0].code;
 updateMarketOptions(storedPreferences?.market||'');
 updateSelections(storedPreferences?.entity||null,storedPreferences?.stat||null,!storedPreferences);
+initPickList();
 prepareGeneratorSections();
 const generatorView=initGenerator();
 const baseballView=initGenerator({league:'MLB',prefix:'baseball'});

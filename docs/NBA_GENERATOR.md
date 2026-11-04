@@ -1,4 +1,4 @@
-# NBA Pick Generator · v1.20.0
+# NBA Pick Generator · v1.21.0
 
 Choose specific roster players and an offered-odds range before a live scan. Unpriced target research and explicit profile source overrides are available; saved fees and settlement checks remain. See [SPORTS_DATA.md](SPORTS_DATA.md) for the shared data services.
 
@@ -34,6 +34,10 @@ The chart shows hits, misses and pushes at the saved fixed line. Hover, tap or u
 Matchup cards show recorded head-to-head and venue samples. **Defense** shows available full-game opponent team scores, with source and partial/offline labels. Defender assignments, position/shot-zone defense ranks, injury status, potential assists and rebound chances are not supplied by the current feed and are not inferred. Recorded workload is descriptive. The same research view is available for NFL, MLB and NHL lines.
 
 ## View picks while a game is underway
+
+After a price-feed scan, **Refresh posted lines · credits may apply** requests fresh quotes for the same matchup, selected players, market, sites, odds limits and fee assumptions. This works for upcoming and verified started games in NBA, NFL, MLB and NHL. It bypasses the price cache and keeps the provider’s original update time; it cannot create a market the provider does not return. If refreshing fails, the previous report remains available with its original quote times. Saved reports and manual/unpriced scenarios do not enable this button.
+
+During-play results remain full-game historical research using records from before verified kickoff. Refreshing a line does not incorporate current player progress, score or remaining time, and started-game prices cannot become qualified live picks. The player refresh button is manual; soccer has a separate opt-in visible-page live-price refresh control.
 
 Load verified games to include in-progress games from the last 24 hours alongside the next seven days. Finished, cancelled and postponed games are excluded from new scans. When the feed still supplies player lines, **Research full-game lines** assesses them against completed history before kickoff. Original price times remain visible. These are full-game historical scenarios, without live score, player progress or remaining-time adjustments; they cannot enter the current-price shortlist.
 

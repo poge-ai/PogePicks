@@ -1,4 +1,12 @@
-# PogePicks v1.20.1 — UCL and domestic club form
+# PogePicks v1.22.0 — Multi-game scans and shared picks
+
+Choose **Choose games to scan** in a player-pick workspace or soccer controls, select up to six games, then press **Scan selected games**. Player scans run one game at a time using the selected market, sites, odds range and fees; clear single-game player selections first. Soccer batch scans assess goal markets without reusing a single-match price. Selecting games alone does not request research or prices; player scans can consume provider credits.
+
+Use **Add to My picks** on research cards/rows to collect selections across games and sports. The **My picks** button opens the shared browser list, where you can review original lines, prices and times, remove selections, or export JSON. It holds up to 20 selections and persists on this browser. Each game/player market has one slot; remove it before changing the side or threshold. No wager is placed and no combined probability or combo payout is calculated.
+
+Soccer blank scores stay missing, genuine zero scores remain zero, and conflicting club identities or wrong-competition directories are rejected. Earlier score snapshots must be refreshed under the current validation policy. Player and goal rankings keep probability and value separate, account for pushes, and use coverage/replay support when estimates tie. Multi-game player recommendations include at most one qualified line per game. Missing coverage can still require review; these changes do not establish improved prediction accuracy.
+
+**Research during play:** enable **Include games in progress** in Soccer to scan Goals, Winner, Team shots or Players after kickoff. Estimates use verified history from before kickoff and ignore current score/progress; they remain historical research, not live-adjusted predictions. Refresh posted FT lines explicitly, or opt into one refresh per minute while viewing visible goal Signals. API credits may apply. Existing reports keep their original observations. NBA/NFL/MLB/NHL player scans also have **Refresh posted lines**, with previous reports retained if refreshing fails. See [the soccer guide](docs/SOCCER.md) and [player research guide](docs/NBA_GENERATOR.md).
 
 **Champions League Over/Under:** choose **Soccer → Europe · UEFA Champions League** for verified fixtures, full-time/recorded half-time goals research and explicit price requests. New UCL goal scans supplement sparse cup history with verified domestic form. Clubs are matched by exact ESPN IDs, and cards show the real competition counts. Choose **Champions League only** to keep cup-only research. Knockout totals exclude extra time and shootouts; missing scores remain unavailable. See [the soccer guide](docs/SOCCER.md).
 
@@ -8,7 +16,7 @@
 
 **Adaptive experimental probability:** recent and longer histories now earn their blend weights from strictly earlier game predictions, with bounded weights and separate win/push/loss replay scores. Started-game research excludes the active game from training. Synthetic regression improvements do not establish real-world forecasting accuracy. See [the player research guide](docs/NBA_GENERATOR.md).
 
-**Soccer keeps today's finished matches.** Choose **Matches → Match status → Finished**, or leave **All statuses** selected to see recorded results alongside upcoming games. Dates follow your device's local day. Cards show actual final/HT scores and supplied match statistics; in-progress scores are labeled as provider observations. New scans and price requests remain limited to upcoming games.
+**Soccer keeps today's finished matches.** Choose **Matches → Match status → Finished**, or leave **All statuses** selected to see recorded results alongside upcoming games. Dates follow your device's local day. Cards show actual final/HT scores and supplied match statistics; in-progress scores are labeled as provider observations. Finished games are excluded from new scans; in-progress research requires the explicit option above.
 
 Already-loaded pregame goal reports remain reviewable after kickoff. A matching final result can show the historical target hit/miss/push; past research leaves current shortlists and is not a newly generated pick. Save a snapshot if you want to keep it after reloading the page. See [daily results and data details](docs/DAILY_RESULTS_DATA.md).
 
@@ -69,14 +77,14 @@ Open **Research tools** in the sidebar or mobile menu:
 
 Research Tools data saves privately across release folders. Export/preview/restore backups exclude API keys and browser-local board/combo data. Restoring pauses monitoring and retains current request usage. Paper orders are simulations; no real bets are placed. See [the Research Tools guide](docs/RESEARCH_TOOLS.md) for workflows, storage limits and release-by-release changes.
 
-The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.20.1 and v1.20.0.
+The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.22.0 and v1.21.0.
 
 ## Open this version on Windows
 
 1. Close the previous PogePicks server terminal.
 2. Download this branch using GitHub’s **Code → Download ZIP**, then extract the ZIP to a new folder.
 3. Double-click **start-windows.bat**. Install [Node.js LTS](https://nodejs.org/) first if prompted.
-4. Confirm **v1.20.1** in the dashboard. Leave the terminal open while using the app.
+4. Confirm **v1.22.0** in the dashboard. Leave the terminal open while using the app.
 
 On Mac/Linux run `sh start-mac-linux.sh`, or run `npm start` from the project folder and open `http://127.0.0.1:3000`. Node 18+ is required; current LTS is recommended. If an old dashboard appears, close its server and press Ctrl+Shift+R in the new tab.
 
