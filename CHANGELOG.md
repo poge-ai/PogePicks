@@ -1,3 +1,13 @@
+## v1.22.0 — Multi-game scans and shared picks (November 4, 2026)
+
+- Select up to six verified price-feed games in NBA/NFL/MLB/NHL, with sequential per-game requests, independent quote/history context and partial-failure results. Open a full game report, refresh its actual event, or export the batch. Respect existing market, site, odds, fee and profile filters; do not reuse a single-game player selection across matchups.
+- Select the soccer goal fixtures to scan instead of relying only on the next-six shortcut. Keep game IDs, in-progress opt-in and each club's verified UCL/domestic history distinct. No single-event offer or manual price is copied across a batch.
+- Add a shared browser My picks list across player sports and soccer Goals/Winner/Team shots/Players. Preserve lines, prices, source and observation times; cap at 20, prevent opposing/duplicate entries for the same game/player market, support reload/removal/export and label unpriced, manual, expired and during-play research. Do not invent a joint probability or sportsbook payout.
+- Reject blank/nondecimal score text instead of converting it to zero. Reject conflicting directory identities and explicitly mismatched competitions. Re-fetch cached directory/schedule/history snapshots that predate the stricter score policy; invalid old snapshots cannot qualify through offline fallback.
+- Preserve exact unconditional player win estimates, adjust fallback lower bounds for pushes and leave unsupported bounds unavailable. Use coverage and prior-only replay support to break tied estimates, preserving the separate chance/value objectives and existing qualification checks. Limit slate recommendations to one qualified player line per game without filling with weaker candidates.
+
+- Verification: 423 automated tests plus the desktop/mobile regression suite and dedicated multi-game, UCL form and in-progress browser checks pass. Checks use provider-shaped fixtures; live provider availability and improved real-world prediction accuracy were not established.
+
 ## v1.21.0 — In-progress research and posted-line refresh (November 4, 2026)
 
 - Add explicit soccer opt-in for verified in-progress fixtures across Goals, Winner, Team shots and Players. Keep upcoming-only defaults, include prior-day games still being played within 24 hours, and exclude finished, postponed and unknown-status games.
