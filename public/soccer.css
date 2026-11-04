@@ -22,3 +22,6 @@
 .soccer-card[data-match-status="final"]{border-color:var(--border)}
 
 .soccer-workspace [data-match-id]{scroll-margin-top:90px}
+/* UCL form sources remain visible beside the estimate, including on saved cards. */
+.soccer-history-heading { color: var(--mint); font-size: .85rem; font-weight: 700; margin-top: 16px; }
+.soccer-history-source { font-size: .8rem; line-height: 1.7; overflow-wrap: anywhere; }

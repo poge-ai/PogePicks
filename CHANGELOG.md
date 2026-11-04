@@ -1,3 +1,12 @@
+## v1.20.1 — Verified domestic form for sparse UCL samples (November 4, 2026)
+
+- New UCL goal scans can supplement sparse cup histories with each club’s own domestic league. National directories use exact ESPN club IDs; ambiguous affiliations, same-name clubs with different IDs and unavailable sources cannot supply invented matches.
+- Preserve original competition IDs and score provenance. Existing duplicate/conflict checks, completed-match filtering, regulation scoring, recorded-HT requirements, venue/coverage thresholds and prior-only replay remain in place.
+- Show per-club UCL/domestic sample counts, the selected policy and source times on cards and exports. A Champions League only option preserves the previous behavior. Saved snapshots retain their original policy and observations.
+- Explain that mixed opposition has different league strength; no strength adjustment, prospective accuracy or automatic price qualification is asserted. Missing HT or unavailable domestic history can still require more data.
+- Add regression checks for the three-UCL-game case, source identity failures, absent HT records, domestic cache keys, price-request isolation and saved/mobile views. No generated test fixtures are used as application data.
+- Verification: 397 automated tests, the existing browser regression suite and the dedicated desktop/mobile UCL form check pass. Live provider availability and this specific hosted fixture were not verified from the cloud environment.
+
 ## v1.20.0 — Champions League and recent-feature refinements (November 4, 2026)
 
 - Add UEFA Champions League to Soccer Over/Under, the competition API and OpenAPI, using competition-specific history and the dedicated full-time odds feed. July qualifiers select the new cup season. Domestic archive data cannot fill cup-history gaps; missing coverage keeps existing evidence requirements.

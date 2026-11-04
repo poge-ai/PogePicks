@@ -1,3 +1,4 @@
+const clubFormProvider=process.env.POGEPICKS_UCL_FORM_FIXTURE==='1'?(await import('./ucl-form-provider.mjs')).createClubFormProvider():null;
 /* Offline fixture: mocks ESPN scoreboard, ESPN roster and The Odds API. */
 const FIXTURE_TIME = new Date(Date.now()+(process.env.POGEPICKS_STARTED_FIXTURE==='1'?-3600000:2*86400000)).toISOString();
 const gameStart=()=>FIXTURE_TIME;
@@ -44,6 +45,7 @@ function nflverseFixture(target){
 }
 globalThis.fetch=async(url,options={})=>{
  const target=new URL(String(url));
+ if(clubFormProvider&&target.hostname==='site.api.espn.com'&&target.pathname.includes('/soccer/'))return clubFormProvider.fetchImpl(url);
  const nfl=nflverseFixture(target);if(nfl)return nfl;
  if(target.hostname==='site.api.espn.com'&&target.pathname.includes('/soccer/'))return soccerFixture(target)||Response.json({}, {status:404});
  if(target.hostname==='www.realtimesportsapi.com'){

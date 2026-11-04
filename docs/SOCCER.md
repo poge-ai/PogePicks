@@ -1,8 +1,14 @@
-# Soccer goals and markets · v1.20.0
+# Soccer goals and markets · v1.20.1
 
 **UEFA Champions League** is available under **Europe** in the competition selector. It uses ESPN’s `uefa.champions` fixtures and club history and The Odds API’s `soccer_uefa_champs_league` totals when prices are explicitly requested. No odds key is needed for fixture/history research. There are eight competition presets.
 
-Champions League history stays separate from domestic leagues. Two competition seasons are loaded, including the season beginning with July qualifiers. Some clubs will lack the required ten recorded period results or venue coverage; the app reports those gaps instead of borrowing domestic history or lowering the evidence requirements. Domestic archive supplements are not used for Champions League.
+New UCL **Goals** scans default to **UCL + domestic form when needed**. If fewer than 40 recorded FT or HT results are available across the two cup seasons, the service checks national top-division directories in bounded batches. A club must match the exact ESPN team ID in one directory; a same-name club with a different ID, an ambiguous affiliation or a failed lookup cannot fill its sample. Established club IDs from England, Germany and other supported European domestic sources can contribute completed, prior-date matches.
+
+Domestic histories load through their own competition APIs, with existing regulation-score, archive cross-check and recorded-summary checks. Games keep their actual competition IDs. Duplicate or contradictory records are audited, future/in-progress matches cannot train the model, and missing half-time scores are never inferred from full-time goals. The existing ten-period-result, three-venue-game, 80% coverage and prior-only replay requirements remain.
+
+Cards and exports identify each club’s UCL/domestic contribution in the latest 20-fixture coverage window and retain source times, offline/partial flags and the chosen history policy. Combining competitions assumes the club’s domestic form is informative; opponent and league strength differ, and no strength adjustment or prospective UCL calibration is claimed. Enough real records can make an estimate available without making it a qualified pick.
+
+Choose **Champions League only** for the former cup-only behavior. Changing this choice does not request prices; submit a new scan to apply it. Old saved snapshots keep their original observations and policy. Team archives and the Winner/Team shots/Players workflows remain competition-specific. New goal scans need no odds key. Domestic source outages, missing identity matches or inadequate period data can still produce “Limited data.”
 
 FT means 90 minutes plus stoppage time. Recorded first/second-half scores may recover regulation results from a knockout match that went to extra time or penalties; aggregate final scores alone cannot do so. HT prices are not inferred, and live provider availability remains unverified.
 

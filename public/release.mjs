@@ -1,6 +1,11 @@
 /** Keep the newest release first. UI always selects current + immediately previous. Full history: CHANGELOG.md. */
-export const VERSION='1.20.0';
+export const VERSION='1.20.1';
 export const RELEASES=[
+ {version:'1.20.1',changes:[
+  'Sparse Champions League goal histories can use verified domestic club form. Exact ESPN club IDs identify each domestic competition; completed regulation records keep their real competition and source.',
+  'UCL + domestic form is the default for new UCL goal scans, with a Champions League only option. Cards, exports and saved snapshots show each competition’s contribution and note that league/opponent strength differs.',
+  'The existing sample, venue, chronological replay and price checks remain. Missing half-time scores, unverified affiliations and source outages stay unavailable; no scores or prices are invented.'
+ ]},
  {version:'1.20.0',changes:[
   'UEFA Champions League joins Soccer Over/Under with its own verified fixtures, competition-only history, FT/HT goals research and explicit full-time price requests. Knockout totals exclude extra time and shootouts; sparse history remains unavailable.',
   'Player research adds local L5/L10/L20, venue, opponent and minutes filters, outcome charts and recorded matchup context. Saved manual scenarios retain different targets, opponents and prices. Player selection shows the count and prevents scans above eight players.',
