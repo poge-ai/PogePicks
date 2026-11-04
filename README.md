@@ -1,6 +1,6 @@
-# PogePicks v1.20.0 — Champions League and player research
+# PogePicks v1.20.1 — UCL and domestic club form
 
-**Champions League Over/Under:** choose **Soccer → Europe · UEFA Champions League** for verified fixtures, full-time/recorded half-time goals research and explicit price requests. Cup history stays separate from domestic history, and knockout totals exclude extra time and shootouts. Clubs with insufficient competition history remain marked as limited data. See [the soccer guide](docs/SOCCER.md).
+**Champions League Over/Under:** choose **Soccer → Europe · UEFA Champions League** for verified fixtures, full-time/recorded half-time goals research and explicit price requests. New UCL goal scans supplement sparse cup history with verified domestic form. Clubs are matched by exact ESPN IDs, and cards show the real competition counts. Choose **Champions League only** to keep cup-only research. Knockout totals exclude extra time and shootouts; missing scores remain unavailable. See [the soccer guide](docs/SOCCER.md).
 
 **Recent-feature refinements:** saved manual player scenarios retain different targets/opponents/prices, player controls show selection counts and block more than eight, soccer research survives a failed schedule refresh, hosted health checks accept HEAD, and grouped soccer game-log categories retain actual recorded statistics. The new charcoal/violet player research view includes interactive game windows, venue/opponent/minutes splits, outcome charts and descriptive matchup panels. Automated checks use fixtures; live provider availability and forecast accuracy remain unverified.
 
@@ -69,14 +69,14 @@ Open **Research tools** in the sidebar or mobile menu:
 
 Research Tools data saves privately across release folders. Export/preview/restore backups exclude API keys and browser-local board/combo data. Restoring pauses monitoring and retains current request usage. Paper orders are simulations; no real bets are placed. See [the Research Tools guide](docs/RESEARCH_TOOLS.md) for workflows, storage limits and release-by-release changes.
 
-The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.20.0 and v1.19.0.
+The readable research rows/cards, mobile navigation, saved-key support and workflow fixes from v1.10.0–v1.10.1 remain included. The dashboard and What's New show only v1.20.1 and v1.20.0.
 
 ## Open this version on Windows
 
 1. Close the previous PogePicks server terminal.
 2. Download this branch using GitHub’s **Code → Download ZIP**, then extract the ZIP to a new folder.
 3. Double-click **start-windows.bat**. Install [Node.js LTS](https://nodejs.org/) first if prompted.
-4. Confirm **v1.20.0** in the dashboard. Leave the terminal open while using the app.
+4. Confirm **v1.20.1** in the dashboard. Leave the terminal open while using the app.
 
 On Mac/Linux run `sh start-mac-linux.sh`, or run `npm start` from the project folder and open `http://127.0.0.1:3000`. Node 18+ is required; current LTS is recommended. If an old dashboard appears, close its server and press Ctrl+Shift+R in the new tab.
 

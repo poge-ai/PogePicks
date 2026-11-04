@@ -27,8 +27,9 @@ try{
  const appRoot=path.join(root,'app');await fs.mkdir(appRoot);await fs.mkdir(shots,{recursive:true});
  for(const item of ['package.json','server.js','public','lib'])await fs.cp(path.join(project,item),path.join(appRoot,item),{recursive:true});
  await fs.cp(path.join(project,'tests/mock-provider.mjs'),path.join(appRoot,'mock-provider.mjs'));
+ await fs.cp(path.join(project,'tests/ucl-form-provider.mjs'),path.join(appRoot,'ucl-form-provider.mjs'));
  const port=await freePort(),debugPort=await freePort(),base=`http://127.0.0.1:${port}`;
- server=spawn(process.execPath,['--import','./mock-provider.mjs','server.js'],{cwd:appRoot,env:{...process.env,PORT:String(port),POGEPICKS_WEEK_FIXTURE:'1',ODDS_API_KEY:'test_1234567890123456',REALTIME_SPORTS_API_KEY:'',POGEPICKS_CONFIG_DIR:path.join(root,'private'),POGEPICKS_HISTORY_DIR:path.join(root,'history')},stdio:'ignore'});
+ server=spawn(process.execPath,['--import','./mock-provider.mjs','server.js'],{cwd:appRoot,env:{...process.env,PORT:String(port),POGEPICKS_WEEK_FIXTURE:'1',POGEPICKS_UCL_FORM_FIXTURE:process.argv.includes('--ucl-form')?'1':'0',ODDS_API_KEY:'test_1234567890123456',REALTIME_SPORTS_API_KEY:'',POGEPICKS_CONFIG_DIR:path.join(root,'private'),POGEPICKS_HISTORY_DIR:path.join(root,'history')},stdio:'ignore'});
  server.on('error',error=>errors.push(error.message));
  await poll(async()=>{const r=await fetch(base+'/api/status');return r.ok;},'fixture server');
  browser=spawn(chrome,['--headless','--no-sandbox','--disable-dev-shm-usage','--no-first-run','--no-default-browser-check',`--remote-debugging-port=${debugPort}`,'--remote-debugging-address=127.0.0.1',`--user-data-dir=${path.join(root,'chrome')}`,'about:blank'],{stdio:'ignore'});
@@ -53,6 +54,30 @@ try{
  async function manual(name){await set('combo-participant',name);await set('combo-line','24.5');await set('combo-price','-110');await evaluate(`document.getElementById('combo-form').requestSubmit()`);}
  await call('Runtime.enable');await call('Page.enable');await call('Emulation.setFocusEmulationEnabled',{enabled:true});await call('Emulation.setTimezoneOverride',{timezoneId:'America/Chicago'});await device(1440,1100);
  await call('Page.navigate',{url:base});await until(`document.body?.dataset.activeWorkspace==='overview'`);
+ if(process.argv.includes('--ucl-form')){
+  await click('release-dismiss');await go('soccer');await set('soccer-league','uefa.champions','change');
+  await until(`document.getElementById('soccer-event').value==='espn:game:9000101'&&!document.getElementById('soccer-load').disabled`);
+  assert.equal(await evaluate(`document.getElementById('soccer-history-control').hidden`),false);
+  assert.equal(await evaluate(`document.getElementById('soccer-history-scope').value`),'club-form');
+  await evaluate(`document.querySelector('[data-soccer-market="result"]').click()`);assert.equal(await evaluate(`document.getElementById('soccer-history-control').hidden`),true);
+  await evaluate(`document.querySelector('[data-soccer-market="goals"]').click()`);assert.equal(await evaluate(`document.getElementById('soccer-history-control').hidden`),false);
+  await evaluate(`window.__formFetch=window.fetch;window.__formPrices=0;window.fetch=(url,init)=>{if(String(url).startsWith('/api/soccer-prices'))window.__formPrices++;return window.__formFetch(url,init);};document.querySelector('#soccer-matches button').click()`);
+  await until(`document.querySelectorAll('#soccer-reports .soccer-card').length===6`);
+  assert.equal((await text('soccer-reports')).includes('Limited data'),false);
+  assert.match(await text('soccer-reports'),/Bundesliga/);assert.match(await text('soccer-reports'),/Premier League/);
+  assert.match(await text('soccer-reports'),/20\/20 FT scores/);assert.match(await text('soccer-reports'),/20\/20 HT scores/);
+  assert.match(await text('soccer-reports'),/league-strength adjustment/);assert.equal(await evaluate(`window.__formPrices`),0);
+  await evaluate(`document.querySelector('#soccer-reports .soccer-card>button').click()`);
+  await evaluate(`document.getElementById('soccer-reports').scrollIntoView({block:'start',behavior:'instant'})`);await screenshot('ucl-domestic-form-desktop');
+  for(const width of [768,390,320]){await device(width,1000);assert.ok(await evaluate(`document.documentElement.scrollWidth<=document.documentElement.clientWidth+1`),`UCL domestic form ${width}px overflow`);}await device(390,1000);await screenshot('ucl-domestic-form-mobile');
+  await set('soccer-history-scope','competition','change');assert.equal(await evaluate(`document.querySelectorAll('#soccer-reports .soccer-card').length`),0);
+  assert.equal(await evaluate(`window.__formPrices`),0);await evaluate(`document.querySelector('[data-soccer-tab="matches"]').click();document.querySelector('#soccer-matches button').click()`);
+  await until(`document.querySelectorAll('#soccer-reports .soccer-card').length===6`);assert.match(await text('soccer-reports'),/Limited data/);
+  await evaluate(`window.fetch=window.__formFetch`);await call('Page.reload');await until(`document.body?.dataset.activeWorkspace==='soccer'`);await evaluate(`document.querySelector('[data-soccer-tab="saved"]').click()`);
+  assert.match(await text('soccer-saved'),/Bundesliga/);assert.match(await text('soccer-saved'),/Premier League/);
+  assert.equal((await text('soccer-saved')).includes('Limited data'),false);assert.deepEqual(errors,[]);
+  console.log('PASS: sparse UCL history uses exact-ID domestic club form; period scores, sources, no automatic price requests, competition-only mode, saved snapshots and 320/390/768px layouts verified.');
+ }else{
  assert.equal(await evaluate(`document.querySelectorAll('#release-changes>.release-group').length`),2);
  assert.equal(await evaluate(`document.querySelectorAll('#overview-release-notes details').length`),2);
  assert.match(await text('release-changes'),new RegExp(VERSION.replaceAll('.','\\.')));
@@ -401,6 +426,7 @@ try{
  const idsUnique=await evaluate(`(()=>{const ids=[...document.querySelectorAll('[id]')].map(n=>n.id);return new Set(ids).size===ids.length;})()`);assert.equal(idsUnique,true);
  assert.deepEqual(errors,[]);console.log('PASS: saved player picks through kickoff/reload, started-game selection and unpriced research; today’s soccer finals/in-progress status, local day filters, retained pregame result review and past-game scan exclusion; recorded team context; selected player/odds scans, source-profile recovery with no automatic price request, unpriced NFL research and local soccer period/coverage filters; MLB/NHL live/manual generators, recorded context, isolated sport navigation and phone layouts; opponent-aware soccer shots and extended player history; NFL stale-quote recovery, five-market scan and safe stale-line research; soccer three-way winners, actual team shots, roster/minutes-based player targets, exports and tidy submarket layouts; recent/long mixture exports, local chance/value ranking, expired shortlist rejection, six-tab sport navigation, resume workspace, ranked soccer signals and proxy evidence; NFL manual/live passing projections, 8/16-game history and export; soccer FT/HT signals, exact-source offers, quote expiry, saved snapshots, team archive, competition races, large-reading mobile views; named Polymarket sources, source/profile conflicts, persistence, empty coverage, stale report invalidation, guided steps, mobile tabs/menu, assessed-line filters, weekly day groups/unpriced fixtures, refresh preservation/races, verified team charts, public refresh/pause, robust evidence ranking and charcoal projection rows/cards at 320/390/768/1440px.');
  console.log('Browser screenshots:',shots);
+ }
  }catch(error){
  if(ws?.readyState===1&&call){
   try{

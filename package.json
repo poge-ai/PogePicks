@@ -1,6 +1,6 @@
 {
   "name": "pogepicks-starter",
-  "version": "1.20.0",
+  "version": "1.20.1",
   "description": "PogePicks: audited sports data, opportunity context and NBA/NFL/MLB/NHL/soccer research generators.",
   "type": "module",
   "scripts": {
@@ -8,7 +8,8 @@
     "dev": "node --watch server.js",
     "test": "node --test tests/*.test.mjs",
     "launch": "node tools/launch.mjs",
-    "test:browser": "node tests/browser-check.mjs"
+    "test:browser": "node tests/browser-check.mjs",
+    "test:ucl-browser": "node tests/browser-check.mjs --ucl-form"
   },
   "engines": {
     "node": ">=18"
