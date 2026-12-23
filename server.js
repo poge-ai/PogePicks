@@ -80,7 +80,7 @@ async function diagnostic(force = false) {
 }
 const SPORTS = new Set(['basketball_nba', 'americanfootball_nfl', 'baseball_mlb', 'icehockey_nhl']);
 const MARKETS = {
-  basketball_nba: new Set(['player_points','player_rebounds','player_assists','player_threes','player_points_rebounds_assists','player_points_rebounds','player_points_assists','player_rebounds_assists','player_blocks','player_steals','player_blocks_steals','player_turnovers','totals','spreads','h2h']),
+  basketball_nba: new Set(['player_points','player_rebounds','player_assists','player_threes','player_points_rebounds_assists','player_points_rebounds','player_points_assists','player_rebounds_assists','player_blocks','player_steals','player_blocks_steals','player_turnovers','player_points_alternate','player_rebounds_alternate','player_assists_alternate','player_threes_alternate','totals','spreads','h2h']),
   americanfootball_nfl: new Set(['player_pass_yds','player_reception_yds','player_rush_yds','player_receptions','player_pass_tds','totals','spreads','h2h']),
   baseball_mlb: new Set(['batter_hits','batter_total_bases','batter_rbis','pitcher_strikeouts','pitcher_outs','totals','spreads','h2h']),
   icehockey_nhl: new Set(['player_shots_on_goal','player_points','player_goals','player_assists','player_total_saves','totals','spreads','h2h'])

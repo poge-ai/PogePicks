@@ -26,7 +26,8 @@ export const PROP_MARKETS = {
   NBA: {player_points: 'Points', player_rebounds: 'Rebounds', player_assists: 'Assists', player_threes: '3-pointers',
     player_points_rebounds:'Points + Rebounds',player_points_assists:'Points + Assists',
     player_rebounds_assists:'Rebounds + Assists',player_points_rebounds_assists:'Points + Rebounds + Assists',
-    player_blocks:'Blocks',player_steals:'Steals',player_blocks_steals:'Blocks + Steals',player_turnovers:'Turnovers'},
+    player_blocks:'Blocks',player_steals:'Steals',player_blocks_steals:'Blocks + Steals',player_turnovers:'Turnovers',
+    player_points_alternate:'Points (alternate lines)',player_rebounds_alternate:'Rebounds (alternate lines)',player_assists_alternate:'Assists (alternate lines)',player_threes_alternate:'3-pointers (alternate lines)'},
   NFL: {player_pass_yds: 'Passing yards', player_rush_yds: 'Rushing yards', player_reception_yds: 'Receiving yards', player_receptions: 'Receptions', player_pass_tds: 'Passing TDs'},
   MLB: {batter_hits: 'Batter hits', batter_total_bases: 'Total bases', pitcher_strikeouts: 'Pitcher strikeouts', batter_rbis: 'Batter RBIs',pitcher_outs:'Pitcher outs'},
   NHL: {player_points:'Points',player_shots_on_goal: 'Shots on goal', player_goals: 'Goals', player_assists: 'Assists', player_total_saves: 'Saves'}
@@ -34,6 +35,7 @@ export const PROP_MARKETS = {
 export const MARKET_TO_STAT = {
   player_points: 'points', player_rebounds: 'rebounds', player_assists: 'assists',
   player_threes: 'threes', player_points_rebounds:'points_rebounds',
+  player_points_alternate:'points',player_rebounds_alternate:'rebounds',player_assists_alternate:'assists',player_threes_alternate:'threes',
   player_points_assists:'points_assists', player_rebounds_assists:'rebounds_assists',
   player_points_rebounds_assists:'points_rebounds_assists',player_blocks:'blocks',
   player_steals:'steals',player_blocks_steals:'blocks_steals',player_turnovers:'turnovers',player_pass_yds: 'pass_yds', player_rush_yds: 'rush_yds',

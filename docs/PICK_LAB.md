@@ -16,3 +16,9 @@ For graded picks that saved a simulator chance: Brier score (0.25 = always sayin
 
 ## Not verified live
 The ESPN-backed endpoints (rosters, logs, injuries, defense rankings) could not be reached from the build environment; the page was exercised against mocked responses only.
+
+## Alternate lines, closing prices and minutes
+
+- **Alternate lines.** Line shopping can now request `player_{points,rebounds,assists,threes}_alternate`. These use extra Odds API credits per game, so request them only when you need them. The matchup ladder fills each rung's price from the best fresh loaded Over price at that line (3+ = Over 2.5), from either the alternate market or a main market at the same line. Typing a price overrides it. Alternate markets are often Over-only, so they show a price but no no-vig fair chance.
+- **Closing prices** (`public/closing-lines.mjs`). Whenever NBA odds load before tip-off, the latest price per line is kept in this browser; the last one before the game starts is the "close". The tracker shows each pick's movement versus the close, and the scorecard summarises closing-line value. Only odds this browser actually loaded count, and a snapshot more than 3 hours before tip-off is labelled "early" and left out of the summary. Verdicts need 30 picks with a close.
+- **Minutes.** The simulator reads recorded minutes: it reports recent versus longer-average minutes and flags a change of more than 15% (also flagged on the board). Entering "Expected minutes" scales the whole distribution by expected / recent-weighted minutes (bounded to x0.6 to x1.5), assuming per-minute output stays the same. It does not guess minutes for you, and it cannot predict who absorbs a teammate's missing minutes.
