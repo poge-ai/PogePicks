@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="/matchup-ladder.css" />
   <link rel="stylesheet" href="/parlay-bot.css" />
   <link rel="stylesheet" href="/edge-finder.css" />
+  <link rel="stylesheet" href="/nba-games.css" />
   <link rel="stylesheet" href="/skin.css" />
   <script type="module" src="/app.js"></script>
 </head>
@@ -48,6 +49,7 @@
       <a href="#research"><span class="nav-icon">◎</span> Deeper research</a>
       <div class="nav-section-label">PRICES &amp; TOOLS</div>
       <a href="#odds"><span class="nav-icon">◈</span> Line shopping</a>
+      <a href="#games"><span class="nav-icon">▤</span> NBA games &amp; injuries</a>
       <a href="#edge"><span class="nav-icon">△</span> +EV &amp; arbitrage</a>
       <a href="#tools"><span class="nav-icon">⌘</span> Research tools</a>
       <a href="#combo"><span class="nav-icon">＋</span> Combo builder <span class="nav-combo-count" data-combo-count>0</span></a>
@@ -68,12 +70,12 @@
   <main id="dashboard" class="content">
     <header class="topbar">
       <div class="breadcrumb"><span id="top-version" class="version-tag">v1.22.0</span> <a href="#dashboard">Home</a><span aria-hidden="true">›</span><b id="workspace-crumb">Overview</b></div>
-      <div class="top-actions"><button id="mobile-menu-toggle" type="button" class="action-btn outline" aria-expanded="false" aria-controls="mobile-nav">☰ Menu</button><label class="jump-label" for="jump-section">JUMP TO</label><select id="jump-section" aria-label="Jump to PogePicks section"><option value="">Navigate…</option><option value="dashboard">Overview</option><option value="getting-started">Getting started</option><option value="generator">NBA Pick Generator</option><option value="baseball">MLB Pick Generator</option><option value="hockey">NHL Pick Generator</option><option value="football">NFL Football</option><option value="soccer">Soccer Over/Under</option><option value="research-board">Research board</option><option value="analyzer">Player analysis</option><option value="combo">NBA combo builder</option><option value="game-log">Game logs</option><option value="team-research">Team scores &amp; head-to-head</option><option value="research">Probability research</option><option value="compare">Compare analyses</option><option value="watchlist">Watchlist</option><option value="odds">Sportsbook odds</option><option value="tools">Research tools</option><option value="settings">Settings & colors</option><option value="roadmap">Roadmap</option></select><a class="subtle-btn settings-shortcut" href="#settings" aria-label="Open appearance settings">⚙ Customize</a><button type="button" data-show-release class="subtle-btn update-trigger">What’s New</button><span data-workspace="analysis research" hidden id="data-badge" class="status-pill status-demo"><span class="dot dot-warn"></span> DEMO DATA</span><span id="api-badge" class="status-pill"><span class="dot"></span> Checking API</span></div>
+      <div class="top-actions"><button id="mobile-menu-toggle" type="button" class="action-btn outline" aria-expanded="false" aria-controls="mobile-nav">☰ Menu</button><label class="jump-label" for="jump-section">JUMP TO</label><select id="jump-section" aria-label="Jump to PogePicks section"><option value="">Navigate…</option><option value="dashboard">Overview</option><option value="getting-started">Getting started</option><option value="generator">NBA Pick Generator</option><option value="baseball">MLB Pick Generator</option><option value="hockey">NHL Pick Generator</option><option value="football">NFL Football</option><option value="soccer">Soccer Over/Under</option><option value="research-board">Research board</option><option value="analyzer">Player analysis</option><option value="combo">NBA combo builder</option><option value="game-log">Game logs</option><option value="team-research">Team scores &amp; head-to-head</option><option value="research">Probability research</option><option value="compare">Compare analyses</option><option value="watchlist">Watchlist</option><option value="odds">Sportsbook odds</option><option value="games">NBA games &amp; injuries</option><option value="edge">+EV &amp; arbitrage</option><option value="tools">Research tools</option><option value="settings">Settings & colors</option><option value="roadmap">Roadmap</option></select><a class="subtle-btn settings-shortcut" href="#settings" aria-label="Open appearance settings">⚙ Customize</a><button type="button" data-show-release class="subtle-btn update-trigger">What’s New</button><span data-workspace="analysis research" hidden id="data-badge" class="status-pill status-demo"><span class="dot dot-warn"></span> DEMO DATA</span><span id="api-badge" class="status-pill"><span class="dot"></span> Checking API</span></div>
     </header>
     <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
       <a href="#dashboard">Overview</a><a href="#getting-started">Getting started</a><a href="#generator">Player picks</a><a href="#football">NFL Football</a><a href="#soccer">Soccer Over/Under</a><a href="#research-board">Research board</a>
       <a href="#analyzer">Player analysis</a><a href="#team-research">Teams &amp; H2H</a>
-      <a href="#research">Deeper research</a><a href="#odds">Line shopping</a><a href="#edge">+EV &amp; arbitrage</a>
+      <a href="#research">Deeper research</a><a href="#odds">Line shopping</a><a href="#games">NBA games &amp; injuries</a><a href="#edge">+EV &amp; arbitrage</a>
       <a href="#tools">Research tools</a><a href="#combo">NBA combo builder</a><a href="#compare">Watchlist &amp; compare</a>
       <a href="#settings">Settings &amp; connections</a><a href="#roadmap">Roadmap</a>
       <a href="#import">CSV backup</a><button type="button" data-show-release>What’s New</button>
@@ -367,6 +369,16 @@
     <article class="panel comparison-panel"><div class="compare-actions"><button type="button" id="add-to-compare" class="action-btn">+ Add current analysis</button><button type="button" id="clear-comparison" class="action-btn outline">Clear comparison</button><button type="button" id="jump-to-research" class="action-btn outline">Read probability research ↓</button></div><p id="compare-feedback" class="helper-text" role="status">Choose a player with historical logs to compare.</p><div id="compare-items"></div></article>
     <section id="watchlist" class="section-head with-line"><div><div class="eyebrow">03 / RESEARCH WORKFLOW</div><h2>My watchlist</h2><p>Save props you want to revisit. This is a personal research checklist, not a record of recommended or placed bets; saved only in this browser.</p></div></section>
     <article class="panel watchlist-panel"><div class="watchlist-head"><button id="watch-current" type="button" class="action-btn">☆ Save selected prop</button><span id="watchlist-state" class="helper-text" aria-live="polite">Not synced between browsers</span></div><div id="watchlist-items"></div></article>
+    </div>
+    <div class="workspace-page" data-workspace="games" hidden>
+      <section id="nba-games" class="panel nba-games" aria-labelledby="ng-title">
+        <h2 id="ng-title">NBA games, box scores &amp; injuries</h2>
+        <p class="helper-text">Pick a date, then a game. Data comes from ESPN's public feeds, which are unofficial and can lag or change.</p>
+        <div class="ng-controls"><label>Date<input id="ng-date" type="date" /></label><button id="ng-refresh" type="button" class="action-btn outline">Refresh</button></div>
+        <p id="ng-stale" class="helper-text" role="status"></p>
+        <div id="ng-games" class="ng-games"></div>
+        <div id="ng-detail" aria-live="polite"></div>
+      </section>
     </div>
     <div class="workspace-page" data-workspace="edge" hidden>
       <section id="edge-finder" class="panel edge-finder" aria-labelledby="edge-title">

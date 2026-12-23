@@ -7,6 +7,7 @@ import {routeSoccerApi} from './lib/soccer-http.mjs';
 import {createFootballApi} from './lib/football-api.mjs';
 import {footballOpenApi} from './lib/football-openapi.mjs';
 import {createSportsStore} from './lib/nba-store.mjs';
+import {createExtrasService,validDay,validEventId} from './lib/nba-extras.mjs';
 import {createDefenseService} from './lib/defense-position.mjs';
 /** PogePicks demo server. Node 18+; no npm dependencies required. */
 import http from 'node:http';
@@ -184,6 +185,7 @@ async function loadPlayerLogs({sport,id,name,team,refresh=false}){
   return task;
 }
 const nbaApi=createNbaApi({playerLogs:loadPlayerLogs,store:createNbaStore()});
+const extrasService=createExtrasService();
 const defenseService=createDefenseService({store:createSportsStore({namespace:'nba-dvp-v1',keyPattern:/^dvp:NBA$/})});
 const soccerApi=createSoccerApi({store:createSportsStore({namespace:'soccer-api-v6',keyPattern:SOCCER_CACHE_KEY_PATTERN})});
 const soccerMarketService=createSoccerMarketService({api:soccerApi});
@@ -203,6 +205,15 @@ async function handleApi(url, res) {
   if(url.pathname==='/api/soccer-prices'){const p=url.searchParams;if([...p.keys()].some(k=>!['league','eventId','books','refresh','includeInProgress'].includes(k)||p.getAll(k).length!==1))return json(res,400,{error:'Unsupported or duplicate price query.'});try{for(const flag of ['refresh','includeInProgress'])if(p.has(flag)&&!['0','1'].includes(p.get(flag)))return json(res,400,{error:'Use '+flag+'=0 or '+flag+'=1.'});return json(res,200,await soccerService.prices({...Object.fromEntries(p),refresh:p.get('refresh')==='1',includeInProgress:p.get('includeInProgress')==='1'}));}catch(error){const known=['INVALID_REQUEST','SOURCE_UNAVAILABLE','SOURCE_PROFILE_CONFLICT','ODDS_KEY_REQUIRED','EVENT_UNAVAILABLE'].includes(error.code);return json(res,known?error.status||400:502,{error:known?error.message:'Soccer prices unavailable. Verify the odds connection and try again.'});}}
   if(url.pathname==='/api/v1/football'||url.pathname.startsWith('/api/v1/football/')){const result=await routeNbaApi(url,footballApi,{league:'NFL',base:'/api/v1/football',openApi:footballOpenApi,defaultStat:'pass_yds'});return json(res,result.status,result.body);}
   if(url.pathname==='/api/v1/nba'||url.pathname.startsWith('/api/v1/nba/')){const result=await routeNbaApi(url,nbaApi);return json(res,result.status,result.body);}
+  if(['/api/nba/games','/api/nba/box-score','/api/nba/injuries'].includes(url.pathname)){
+   const p=url.searchParams,allowed={'/api/nba/games':['date'],'/api/nba/box-score':['event'],'/api/nba/injuries':[]}[url.pathname];
+   if([...p.keys()].some(k=>!allowed.includes(k)||p.getAll(k).length!==1))return json(res,400,{error:'Unknown or repeated query parameter.'});
+   try{
+    if(url.pathname==='/api/nba/games'){const day=p.get('date')||new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replaceAll('-','');if(!validDay(day))return json(res,400,{error:'Use a date like 20261223.'});return json(res,200,await extrasService.games(day));}
+    if(url.pathname==='/api/nba/box-score'){if(!validEventId(p.get('event')))return json(res,400,{error:'Use a numeric game id.'});return json(res,200,await extrasService.boxScore(p.get('event')));}
+    return json(res,200,await extrasService.injuries());
+   }catch(error){return json(res,error.status===400?400:502,{error:error.status===400?error.message:'This NBA data is unavailable right now. Try again shortly.'});}
+  }
   if(url.pathname==='/api/defense-by-position'){
    const p=url.searchParams;
    if([...p.keys()].some(k=>!['sport','refresh'].includes(k)||p.getAll(k).length!==1)||(p.has('sport')&&p.get('sport')!=='NBA')||(p.has('refresh')&&!['0','1'].includes(p.get('refresh'))))return json(res,400,{error:'Use sport=NBA and refresh=0 or refresh=1.'});
