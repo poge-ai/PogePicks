@@ -18,7 +18,7 @@ const VERDICTS={
   'edge-holds':['Edge holds even at the low end of the range','good']
 };
 
-export function initMatchupLadder({storage=globalThis.localStorage,fetchImpl=globalThis.fetch?.bind(globalThis),pollMs=4000}={}){
+export function initMatchupLadder({storage=globalThis.localStorage,fetchImpl=globalThis.fetch?.bind(globalThis),pollMs=4000,getLoadedPrice=()=>null}={}){
   const $=id=>document.getElementById(id);
   const root=$('matchup-ladder');
   if(!root)return {render(){}};
@@ -66,7 +66,7 @@ export function initMatchupLadder({storage=globalThis.localStorage,fetchImpl=glo
 
   function fill(){
     if(!context?.available)return;
-    const rows=context.rowsByStat?.[stat]||(stat==='points'?context.rows:[]),thresholds=thresholds_(),clean={};for(const threshold of thresholds)clean[threshold]=parsePrice(prices[`${stat}:${threshold}`]);
+    const rows=context.rowsByStat?.[stat]||(stat==='points'?context.rows:[]),thresholds=thresholds_(),clean={},loaded={};for(const threshold of thresholds){clean[threshold]=parsePrice(prices[`${stat}:${threshold}`]);if(clean[threshold]===null){const found=getLoadedPrice({player:context.player,stat,threshold});if(found){loaded[threshold]=found;clean[threshold]=found.price;}}}
     const result=matchupLadder(rows,{thresholds,opponents:[...opponents],prices:clean});
     for(const [code,chip] of chips){
       const games=rows.filter(row=>String(row.opponent).toUpperCase()===code).length;
@@ -84,7 +84,10 @@ export function initMatchupLadder({storage=globalThis.localStorage,fetchImpl=glo
       cell.range.textContent=rung.interval?`${percent(rung.interval.low)} to ${percent(rung.interval.high)}`:'\u2014';
       cell.range.title=rung.vs.games?`${SAMPLE_WORDS[rung.reliability]}: ${rung.vs.games} game${rung.vs.games===1?'':'s'}`:'';
       cell.fair.textContent=rung.fairOdds===null?(rung.trueProbability===null?'\u2014':'Cannot price'):americanText(rung.fairOdds);
-      cell.implied.textContent=percent(rung.implied);
+      const auto=loaded[rung.threshold];
+      cell.input.placeholder=auto?americanText(auto.price):`${MINUS}110`;
+      cell.input.title=auto?`Using the best loaded price: ${americanText(auto.price)} at ${auto.bookmaker||'a book'}. Type a price to override.`:'';
+      cell.implied.textContent=percent(rung.implied)+(auto?' (loaded)':'');
       cell.edge.textContent=signedPoints(rung.edge);
       cell.input.setAttribute('aria-invalid',String(invalid));
       const [message,tone]=invalid?[`Enter American odds like ${MINUS}600 or +150`,'bad']:VERDICTS[rung.status];

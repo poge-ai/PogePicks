@@ -7,6 +7,7 @@ import {readTracker,writeTracker,addEntry,gradeEntry,voidEntry,summarize,scoreca
 import {createLabData} from './lab-data.mjs';
 import {findUniqueByName} from './player-name.mjs';
 import {TEAMS} from './teams.mjs';
+import {readLines,closingFor,clvOf,clvSummary} from './closing-lines.mjs';
 import {americanFairOdds} from './analytics.mjs';
 import {impliedProbability} from './research.mjs';
 import {teamColor} from './team-colors.mjs';
@@ -20,7 +21,7 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
   const $=id=>document.getElementById(id),root=$('pick-lab');
   if(!root)return {render(){}};
   const el=(tag,value,className)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(className)e.className=className;return e;};
-  let tab='board',entries=readTracker(storage),injuries=null,injuryError='',analyses=new Map(),busy=false,message='';
+  let tab='board',lines={},entries=readTracker(storage),injuries=null,injuryError='',analyses=new Map(),busy=false,message='';
   const save=()=>{if(!writeTracker(storage,entries))setMessage('Could not save in this browser (storage blocked or full).');};
   const setMessage=m=>{message=m;const n=$('lab-message');if(n)n.textContent=m;};
 
@@ -43,11 +44,11 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
     }
     return null;
   }
-  async function simulate(player,{stat,line,side}){
+  async function simulate(player,{stat,line,side,minutes=''}){
     const rows=await data.logs(player),mine=derivedGameRows(rows.map(r=>({...r,sport:'NBA',type:'player',name:player.name})),'NBA','player',player.name,stat);
     let rankingRows=null;
     try{const r=await data.rankings(),key=stat==='threes'?'threesBuckets':stat==='points'?'buckets':null;rankingRows=key?(r[key]?.[player.position]||null):null;}catch{}
-    const result=simulateLine(mine,{stat,line,side,opponentRows:rankingRows,opponent:player.opponent});
+    const result=simulateLine(mine,{stat,line,side,opponentRows:rankingRows,opponent:player.opponent,options:minutes===''?{}:{minutes:Number(minutes)}});
     if(result.available&&!rankingRows)result.opponent={...result.opponent,note:stat==='points'||stat==='threes'?'No opponent adjustment (defense rankings or the player\u2019s position were not available).':'No opponent adjustment: defense rankings cover points and 3-pointers only.'};
     return result;
   }
@@ -99,7 +100,7 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
   }
 
   /* ---------- Simulator ---------- */
-  const sim={team:'',players:[],playerId:'',result:null,player:null,error:'',loading:false,form:{stat:'points',line:'',side:'over',opp:'',price:'',date:''}};
+  const sim={team:'',players:[],playerId:'',result:null,player:null,error:'',loading:false,form:{stat:'points',line:'',side:'over',opp:'',price:'',mins:''}};
   async function loadTeam(code){sim.team=code;sim.players=[];sim.playerId='';sim.result=null;sim.error='';
     if(code){sim.loading=true;renderTab();try{sim.players=await data.roster(code);}catch(e){sim.error=`Roster unavailable: ${e.message}`;}sim.loading=false;}renderTab();}
   async function runSim(){
@@ -109,7 +110,7 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
     sim.loading=true;sim.error='';sim.result=null;renderTab();
     try{
       const player={id:String(p.id),name:p.name,team:sim.team,position:String(p.position||p.pos||'').toUpperCase(),opponent:f.opp};
-      sim.player=player;sim.result=await simulate(player,{stat:f.stat,line,side:f.side});
+      sim.player=player;sim.result=await simulate(player,{stat:f.stat,line,side:f.side,minutes:f.mins.trim()});
     }catch(e){sim.error=`No usable game history: ${e.message}`;}
     sim.loading=false;renderTab();
   }
@@ -123,7 +124,8 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
     const side=el('select');side.append(new Option('Over','over'),new Option('Under','under'));side.value=f.side;side.addEventListener('change',()=>{f.side=side.value;});
     const opp=el('select');opp.append(new Option('Opponent (optional)',''));for(const t of TEAMS.NBA)if(t.code!==sim.team)opp.append(new Option(t.name,t.code));opp.value=f.opp;opp.addEventListener('change',()=>{f.opp=opp.value;});
     const price=el('input');price.placeholder='-110';price.value=f.price;price.maxLength=8;price.addEventListener('input',()=>{f.price=price.value;});
-    controls.append(field('Team',team),field('Player',player),field('Stat',stat),field('Line',line),field('Side',side),field('Opponent',opp),field('Book price (optional)',price),button(sim.loading?'Working\u2026':'Simulate',runSim,'action-btn'));
+    const mins=el('input');mins.type='number';mins.min='5';mins.max='48';mins.step='1';mins.inputMode='numeric';mins.placeholder='e.g. 34';mins.value=f.mins;mins.addEventListener('input',()=>{f.mins=mins.value;});
+    controls.append(field('Team',team),field('Player',player),field('Stat',stat),field('Line',line),field('Side',side),field('Opponent',opp),field('Expected minutes (optional)',mins),field('Book price (optional)',price),button(sim.loading?'Working\u2026':'Simulate',runSim,'action-btn'));
     out.append(controls);
     if(sim.error)out.append(el('p',sim.error,'helper-text edge-warn'));
     const r=sim.result;
@@ -135,6 +137,8 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
       tile('Typical game',r.median.toFixed(1),`mean ${r.mean.toFixed(1)} \u00b7 middle 80%: ${r.p10}\u2013${r.p90}`);
       tile('Based on',`${r.games} games`,`${r.sims.toLocaleString()} simulated games`);
       out.append(tiles,el('p',r.opponent?.note||'','helper-text'));
+      if(r.minutes?.note)out.append(el('p',r.minutes.note+(r.minutes.flag?' Set expected minutes above to see how the chance changes.':''),'helper-text'+(r.minutes.flag?' edge-warn':'')));
+      if(r.minutes?.projected)out.append(el('p',`Expected minutes ${r.minutes.projected} versus a recent-weighted ${r.minutes.baseline.toFixed(1)}: all results scaled by x${r.minutes.factor.toFixed(2)}. This assumes output per minute stays the same.`,'helper-text'));
       const market=f.price.trim()?impliedProbability(f.price.trim().replace('\u2212','-')):null;
       if(market)out.append(el('p',`At ${f.price}, the price needs ${pct(market,1)} to break even. The simulation says ${pct(r.pDecided,1)}: ${r.pDecided>market?'+':''}${((r.pDecided-market)*100).toFixed(1)} points. Treat a large gap as a warning that the model is missing something (injuries, minutes), not as a sure edge.`,'helper-text'));
       out.append(el('p',`${r.caveat||''}`,'helper-text'));
@@ -165,21 +169,33 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
     out.lastChild.append(button(busy?'Working\u2026':'Grade finished games',gradeAll,'action-btn'),button('Clear graded',()=>{entries=entries.filter(e=>e.status==='pending');save();renderTab();}));
     out.append(el('p',`Picks are stored only in this browser (up to ${MAX_ENTRIES}). Grading reads final game logs; it never guesses a result.`,'helper-text'));
     if(!entries.length){out.append(el('p','No saved picks yet. Save one from the Daily board or the Simulator.','helper-text'));return;}
-    out.append(table(['Pick','Game','Price','Chance saved','Result','Profit',''],entries.map(e=>{
+    out.append(table(['Pick','Game','Price','Chance saved','Result','Profit','Vs close',''],entries.map(e=>{
       const prof=profitOf(e),pc=el('span');pc.append(`${e.player} `);if(e.team)pc.append(chip(e.team));
       return [pc,`${e.side} ${e.line} ${STAT_LABEL[e.stat]}`+` \u00b7 ${e.gameDate}`,e.price?`${e.price}${e.stake?` \u00b7 $${e.stake}`:''}`:'\u2014',pct(e.modelProb),
-        el('span',e.status==='pending'?'Pending':e.actual?`${e.status} (${e.actual.value})`:e.status,`pick-${e.status}`),prof===null?'\u2014':`${prof>=0?'+':'-'}$${Math.abs(prof).toFixed(2)}`,
+        el('span',e.status==='pending'?'Pending':e.actual?`${e.status} (${e.actual.value})`:e.status,`pick-${e.status}`),prof===null?'\u2014':`${prof>=0?'+':'-'}$${Math.abs(prof).toFixed(2)}`,clvText(e),
         (()=>{const w=el('span');if(e.status==='pending')w.append(button('Void',()=>{entries=entries.map(x=>x.id===e.id?voidEntry(x,now()):x);save();renderTab();}));w.append(button('Remove',()=>{entries=entries.filter(x=>x.id!==e.id);save();renderTab();}));return w;})()];
     })));
     renderScorecard(out);
   }
+  function clvText(e){
+    const c=closingFor(lines,e),r=clvOf(e,c);
+    if(!r)return '\u2014';
+    return `${r.points>=0?'+':''}${(r.points*100).toFixed(1)} pts${r.near?'':' (early)'}`;
+  }
+  function renderClv(out){
+    const v=clvSummary(entries,lines);
+    out.append(el('h4','Closing-line value'),el('p',v.verdict,'helper-text'));
+    if(v.n)out.append(table(['Picks with a close','Average vs close','Beat the close'],[[String(v.n),`${v.average>=0?'+':''}${(v.average*100).toFixed(1)} pts`,pct(v.beatShare)]]));
+    out.append(el('p','Closing prices come only from odds this browser loaded shortly before tip-off, so they are partial. A pick beats the close when its saved price needed a lower chance than the market\u2019s last chance (no-vig when both sides were quoted, otherwise the best price including margin).','helper-text'));
+  }
   function renderScorecard(out){
     const c=scorecard(entries);out.append(el('h4','Accuracy scorecard'));
-    if(!c.n){out.append(el('p',c.verdict+' Save picks from the Simulator or an analyzed board line, then grade them after the games.','helper-text'));return;}
+    if(!c.n){out.append(el('p',c.verdict+' Save picks from the Simulator or an analyzed board line, then grade them after the games.','helper-text'));renderClv(out);return;}
     out.append(el('p',c.verdict,'helper-text'));
     out.append(table(['Graded picks','Brier score','Said on average','Actually hit','Market Brier (same picks)'],[[String(c.n),c.brier.toFixed(3),pct(c.averageChance,1),pct(c.hitRate,1),c.marketBrier===null?'\u2014':`${c.marketBrier.toFixed(3)} (${c.marketN})`]]));
     out.append(table(['Said chance','Picks','Said','Happened'],c.calibration.map(b=>[b.range,String(b.n),pct(b.said),pct(b.happened)])));
-    out.append(el('p','Brier score: 0 is perfect, 0.25 is what always saying 50% scores. The market comparison uses the price\u2019s break-even chance, which includes the book\u2019s margin. Closing-line value is not measured because the site does not store closing prices.','helper-text'));
+    out.append(el('p','Brier score: 0 is perfect, 0.25 is what always saying 50% scores. The market comparison uses the price\u2019s break-even chance, which includes the book\u2019s margin. ','helper-text'));
+    renderClv(out);
   }
 
   /* ---------- shell ---------- */
@@ -190,5 +206,5 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
     $('lab-message').textContent=message;
   }
   for(const b of root.querySelectorAll('[data-lab-tab]'))b.addEventListener('click',()=>{tab=b.dataset.labTab;message='';renderTab();});
-  return {render(){entries=readTracker(storage);renderTab();}};
+  return {render(){entries=readTracker(storage);lines=readLines(storage);renderTab();}};
 }

@@ -41,6 +41,7 @@ export function scoreLine(candidate,{sim=null,injury=null}={}){
   if(injury)flags.push(`${injury.status}${injury.detail?` (${injury.detail})`:''}`);
   if(sim?.available&&!simUsable)flags.push(`Thin history (${sim.games} games)`);
   if(sim&&!sim.available)flags.push('No simulator estimate');
+  if(sim?.minutes?.flag&&!sim.minutes.projected)flags.push(sim.minutes.flag==='up'?'Minutes trending up':'Minutes trending down');
   if(simUsable&&Math.abs(simChance-candidate.fair)>DISAGREE)flags.push('Simulator and books disagree strongly');
   const edge=blended-candidate.implied,penalty=doubtful?0.04:uncertain?0.02:0;
   return {...candidate,simChance,blended,edge,ev:blended*decimal-1,flags,excluded:Boolean(out),score:edge-penalty,

@@ -63,3 +63,25 @@ test('parlays: independent games multiply; same-game legs are positively linked 
   assert.equal(simulateParlay([mk('a','g1')]).available,false);
   assert.equal(simulateParlay([mk('a','g1'),{...mk('b','g2'),rows:games([1,2])}]).available,false);
 });
+
+import {minutesInfo} from '../public/simulator.mjs';
+const mrows=(n,f)=>Array.from({length:n},(_,i)=>({value:20,minutes:f(i),date:`2026-12-${String(30-i).padStart(2,'0')}`,opponent:'CHA',stat:'points'}));
+test('minutes trend is read from recent versus longer average and needs recorded minutes',()=>{
+  const up=minutesInfo(mrows(20,i=>i<5?38:30));assert.equal(up.flag,'up');assert.match(up.note,/up/);
+  const down=minutesInfo(mrows(20,i=>i<5?22:32));assert.equal(down.flag,'down');
+  assert.equal(minutesInfo(mrows(20,()=>31)).flag,null);
+  assert.equal(minutesInfo(mrows(20,()=>null)),null);assert.equal(minutesInfo(mrows(5,()=>30)),null);assert.equal(minutesInfo([]),null);
+});
+test('expected minutes scale the result, are bounded, and refuse to guess without minutes',()=>{
+  const rows=mrows(25,()=>30).map((r,i)=>({...r,value:15+(i%11)}));
+  const base=simulateLine(rows,{stat:'points',line:20.5,side:'over'});
+  const more=simulateLine(rows,{stat:'points',line:20.5,side:'over',options:{minutes:36}});
+  const less=simulateLine(rows,{stat:'points',line:20.5,side:'over',options:{minutes:22}});
+  assert.ok(more.pDecided>base.pDecided&&base.pDecided>less.pDecided);assert.ok(Math.abs(more.minutes.factor-1.2)<1e-9);
+  assert.equal(simulateLine(rows,{stat:'points',line:20.5,options:{minutes:2}}).available,false);
+  assert.equal(simulateLine(rows,{stat:'points',line:20.5,options:{minutes:60}}).available,false);
+  const nomin=rows.map(r=>({...r,minutes:null}));
+  assert.match(simulateLine(nomin,{stat:'points',line:20.5,options:{minutes:30}}).reason,/do not include minutes/);
+  assert.equal(simulateLine(nomin,{stat:'points',line:20.5}).available,true,'minutes are optional');
+  assert.equal(base.minutes.flag,null);
+});

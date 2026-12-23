@@ -2,6 +2,8 @@ import {findUniqueByName} from './player-name.mjs';
 import {initParlayBot} from './parlay-bot-view.mjs';
 import {initEdgeFinder} from './edge-finder-view.mjs';
 import {initLab} from './lab-view.mjs';
+import {altPrice} from './alt-lines.mjs';
+import {readLines,writeLines,recordSnapshots} from './closing-lines.mjs';
 import {initNbaGames} from './nba-games-view.mjs';
 import {initPickList} from './pick-list-view.mjs';
 import {prepareGeneratorSections} from './generator-sections.mjs';
@@ -528,7 +530,8 @@ function renderOddsView(){
  allComparisons=engine.offers;
  botPool.set(`${latestOdds.eventId}|${latestOdds.market}`,engine.offers.map(o=>({...o,eventId:latestOdds.eventId,eventLabel:latestOdds.eventLabel,sportKey:latestOdds.sport})));
  if(botPool.size>40)botPool.delete(botPool.keys().next().value);
- edgeFinder?.render();
+ if(latestOdds.sport==='NBA'){try{writeLines(localStorage,recordSnapshots(readLines(localStorage),engine.offers,{startsAt:latestOdds.event?.startsAt}));}catch{/* storage can be blocked */}}
+ edgeFinder?.render();ladderView?.render(ladderContext());
  text('tools-comparison-note',workbench.state.preferences?.strictRules?'Strict comparison: incomplete or unreviewed terms are isolated by book.':workbench.state.rules.length?'Recorded settlement-rule groups are kept separate. Unreviewed groups remain price-only comparisons.':'Unreviewed settlement terms: price-only comparison. Add reviewed policies in Research tools.');
  const q=quoteSummary(engine.allQuotes.map(best=>({best})));
  text('freshness-summary',`${q.recent} recent · ${q.aging} aging · ${q.stale} stale · ${q.unknown} unknown. ${engine.excluded} quotes excluded before ranking; ${engine.rejected+(latestOdds.rejected||0)} invalid/ambiguous records rejected. No-vig requires complete same-book prices with known times ≤20 minutes old.`);
@@ -843,7 +846,7 @@ const historyView=initMarketHistory();
 const oddsGamePicker=initGamePicker({day:$('event-day'),select:$('event-select'),note:$('event-days-note'),onChange:()=>clearOddsView()});
 const comboBuilder=initComboBuilder({navigate:target=>workspaces.go(target)});
 const teamResearchView=initTeamResearch(state.sport,{prepareCombo:value=>comboBuilder.prepare(value)});
-ladderView=initMatchupLadder();
+ladderView=initMatchupLadder({getLoadedPrice:({player,stat,threshold})=>altPrice([...botPool.values()].flat().filter(o=>o.sportKey==='NBA'),{player,stat,threshold})});
 configureEvents();
 if(!TEAMS[state.sport].some(t=>t.code===state.teamCode))state.teamCode=TEAMS[state.sport][0].code;
 updateMarketOptions(storedPreferences?.market||'');

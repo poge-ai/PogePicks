@@ -21,6 +21,11 @@ test('blending mixes books and simulator evenly, and falls back to books alone',
   assert.match(scoreLine(c,{sim:{available:false}}).flags.join(),/No simulator/);
 });
 
+test('a recent change in minutes is flagged on the board',()=>{
+  const r=scoreLine(cand(),{sim:{...sim(0.5),minutes:{flag:'down',recent:22,average:32}}});assert.match(r.flags.join(),/Minutes trending down/);
+  assert.doesNotMatch(scoreLine(cand(),{sim:{...sim(0.5),minutes:{flag:null}}}).flags.join(),/Minutes/);
+});
+
 test('strong disagreement is flagged and never trusted blindly',()=>{
   const r=scoreLine(cand({fair:0.45}),{sim:sim(0.75)});
   assert.match(r.flags.join(),/disagree strongly/);assert.ok(r.blended<0.65,'the simulator cannot dominate');
