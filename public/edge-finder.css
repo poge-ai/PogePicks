@@ -1,0 +1,12 @@
+.edge-finder{padding:20px}
+.edge-tabs{display:flex;gap:8px;margin:12px 0}
+.edge-tabs button{padding:9px 18px;border-radius:999px;border:1px solid var(--border,#263447);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.edge-tabs button[aria-pressed="true"]{background:linear-gradient(135deg,#a855f7,#7c3aed);border-color:transparent;color:#fff}
+.edge-controls{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin-bottom:8px}
+.edge-controls label{display:grid;gap:4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#8b9aaf)}
+.edge-table td,.edge-table th{padding:10px 12px;text-align:left;white-space:nowrap}
+.edge-table td:first-child{font-weight:700}
+.edge-up{color:var(--chart-hit,#22d68f);font-weight:800}
+.edge-warn{color:var(--amber,#ecbd75)}
+.edge-finder h4{margin:18px 0 8px}
+@media (max-width:640px){.edge-finder{padding:14px}}

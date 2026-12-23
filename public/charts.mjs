@@ -36,12 +36,18 @@ function draw(plot){
   node.addEventListener('focus',show);node.addEventListener('pointerenter',show);node.addEventListener('click',show);node.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();const next=Math.max(0,Math.min(data.length-1,i+(event.key==='ArrowRight'?1:-1)));svg.querySelector(`[data-chart-index="${next}"]`)?.focus();}});const title=document.createElementNS(NS,'title');title.textContent=describe;node.append(title);
  };
  if(bars){
-  const step=plotW/data.length,bw=Math.min(step*.68,34);
-  data.forEach((p,i)=>{const x=left+(i+.5)*step,color=p.result==='hit'?'var(--chart-hit)':p.result==='push'?'var(--chart-push)':'var(--chart-miss)',bar=shape(svg,'rect',{x:x-bw/2,y:y(p.value),width:bw,height:Math.max(2,y(0)-y(p.value)),rx:4,fill:color});mark(bar,p,i);
-   shape(svg,'text',{x,y:y(p.value)-8,'text-anchor':'middle',fill:'var(--text)','font-size':font,'font-weight':650},num(p.value));
+  const step=plotW/data.length,bw=Math.min(step*.8,46);
+  // Soft green zone above the line and red zone below it, and a dotted texture on the bars (cosmetic only).
+  if(Number.isFinite(config.line)){const ly=y(config.line);
+   shape(svg,'rect',{x:left,y:top,width:plotW,height:Math.max(0,ly-top),fill:'var(--chart-hit)',opacity:.1,'pointer-events':'none'});
+   shape(svg,'rect',{x:left,y:ly,width:plotW,height:Math.max(0,top+plotH-ly),fill:'var(--chart-miss)',opacity:.1,'pointer-events':'none'});}
+  const defs=shape(svg,'defs',{}),dots=document.createElementNS(NS,'pattern');dots.setAttribute('id','bar-dots');dots.setAttribute('width','7');dots.setAttribute('height','7');dots.setAttribute('patternUnits','userSpaceOnUse');
+  const dot=document.createElementNS(NS,'circle');dot.setAttribute('cx','3.5');dot.setAttribute('cy','3.5');dot.setAttribute('r','1');dot.setAttribute('fill','#fff');dot.setAttribute('opacity','.28');dots.append(dot);defs.append(dots);
+  data.forEach((p,i)=>{const x=left+(i+.5)*step,color=p.result==='hit'?'var(--chart-hit)':p.result==='push'?'var(--chart-push)':'var(--chart-miss)',bar=shape(svg,'rect',{x:x-bw/2,y:y(p.value),width:bw,height:Math.max(2,y(0)-y(p.value)),rx:Math.min(10,bw/2.4),fill:color});shape(svg,'rect',{x:x-bw/2,y:y(p.value),width:bw,height:Math.max(2,y(0)-y(p.value)),rx:Math.min(10,bw/2.4),fill:'url(#bar-dots)','pointer-events':'none'});mark(bar,p,i);
+   {const t=num(p.value),pw=Math.max(26,t.length*font*.62+12);shape(svg,'rect',{x:x-pw/2,y:y(p.value)-font-12,width:pw,height:font+6,rx:(font+6)/2,fill:'var(--panel-hi)','pointer-events':'none'});shape(svg,'text',{x,y:y(p.value)-8,'text-anchor':'middle',fill:'var(--text)','font-size':font-1,'font-weight':700,'pointer-events':'none'},t);}
    shape(svg,'text',{x,y:h-32,'text-anchor':'middle',fill:'var(--muted)','font-size':font-1},p.label||'');shape(svg,'text',{x,y:h-12,'text-anchor':'middle',fill:'var(--muted)','font-size':font-1},p.subLabel||'');
   });
-  if(Number.isFinite(config.line)){const yy=y(config.line);shape(svg,'line',{x1:left,x2:w-right,y1:yy,y2:yy,stroke:'var(--mint)','stroke-width':2,'stroke-dasharray':'7 5'});const label=`Line ${num(config.line)}`,width=label.length*font*.6+16;shape(svg,'rect',{x:w-right-width,y:Math.max(0,yy-28),width,height:24,rx:5,fill:'var(--panel-hi)'});shape(svg,'text',{x:w-right-8,y:Math.max(17,yy-11),'text-anchor':'end',fill:'var(--mint)','font-size':font,'font-weight':700},label);}
+  if(Number.isFinite(config.line)){const yy=y(config.line);shape(svg,'line',{x1:left,x2:w-right,y1:yy,y2:yy,stroke:'var(--text)','stroke-width':2,'stroke-dasharray':'7 5','pointer-events':'none'});const label=`Line ${num(config.line)}`,width=label.length*font*.6+16;shape(svg,'rect',{x:w-right-width,y:Math.max(0,yy-28),width,height:24,rx:5,fill:'var(--panel-hi)'});shape(svg,'text',{x:w-right-8,y:Math.max(17,yy-11),'text-anchor':'end',fill:'var(--mint)','font-size':font,'font-weight':700},label);}
  }else{
   const first=data[0].time,last=data.at(-1).time,x=p=>first===last?left+plotW/2:left+(p.time-first)/(last-first)*plotW;
   for(const segment of seriesSegments(data,config.gapMs))if(segment.length>1)shape(svg,'polyline',{points:segment.map(p=>`${x(p)},${y(p.value)}`).join(' '),fill:'none',stroke:'var(--mint)','stroke-width':2.5,'stroke-linejoin':'round'});

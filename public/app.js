@@ -1,5 +1,7 @@
 import {findUniqueByName} from './player-name.mjs';
 import {initParlayBot} from './parlay-bot-view.mjs';
+import {initEdgeFinder} from './edge-finder-view.mjs';
+import {initNbaGames} from './nba-games-view.mjs';
 import {initPickList} from './pick-list-view.mjs';
 import {prepareGeneratorSections} from './generator-sections.mjs';
 import {initSoccer} from './soccer-view.mjs';
@@ -42,6 +44,7 @@ let sourcePicker=null;
 let latestOdds=null;
 let allComparisons=[];
 const botPool=new Map();
+let edgeFinder=null;
 function selectedBooks(){return sourcePicker?.raw||'us';}
 function clearOddsView(){historyView.clear();$('market-mapping').hidden=true;latestOdds=null;allComparisons=[];workbench.marketChanged();document.getElementById('odds-tools').hidden=true;document.getElementById('odds-results').replaceChildren();document.getElementById('odds-footer').hidden=true;document.getElementById('best-odds').hidden=true;document.getElementById('best-odds-body').replaceChildren();$('price-cards').replaceChildren();}
 const $ = id => document.getElementById(id);
@@ -524,6 +527,7 @@ function renderOddsView(){
  allComparisons=engine.offers;
  botPool.set(`${latestOdds.eventId}|${latestOdds.market}`,engine.offers.map(o=>({...o,eventId:latestOdds.eventId,eventLabel:latestOdds.eventLabel,sportKey:latestOdds.sport})));
  if(botPool.size>40)botPool.delete(botPool.keys().next().value);
+ edgeFinder?.render();
  text('tools-comparison-note',workbench.state.preferences?.strictRules?'Strict comparison: incomplete or unreviewed terms are isolated by book.':workbench.state.rules.length?'Recorded settlement-rule groups are kept separate. Unreviewed groups remain price-only comparisons.':'Unreviewed settlement terms: price-only comparison. Add reviewed policies in Research tools.');
  const q=quoteSummary(engine.allQuotes.map(best=>({best})));
  text('freshness-summary',`${q.recent} recent · ${q.aging} aging · ${q.stale} stale · ${q.unknown} unknown. ${engine.excluded} quotes excluded before ranking; ${engine.rejected+(latestOdds.rejected||0)} invalid/ambiguous records rejected. No-vig requires complete same-book prices with known times ≤20 minutes old.`);
@@ -869,3 +873,9 @@ initParlayBot({
  getPool:()=>[...botPool.values()].flat().filter(o=>o.sportKey==='NBA'),
  addLeg:c=>comboBuilder.add({sport:'NBA',participant:c.participant,market:c.market,line:c.point,side:c.side,price:c.price,eventId:c.eventId,eventLabel:c.eventLabel,bookmaker:c.bookmaker,quotedAt:c.updatedAt||'',source:'odds'})
 });
+
+edgeFinder=initEdgeFinder({getPool:()=>[...botPool.values()].flat().filter(o=>o.sportKey==='NBA')});
+window.addEventListener('pogepicks:workspace',event=>{if(event.detail?.workspace==='edge')edgeFinder.render();});
+
+const nbaGames=initNbaGames();
+window.addEventListener('pogepicks:workspace',event=>{if(event.detail?.workspace==='games')nbaGames.open();});

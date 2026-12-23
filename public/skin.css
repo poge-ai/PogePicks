@@ -1,0 +1,95 @@
+/* PogePicks "edge" skin: near-black surfaces, a purple glow behind the page, pill controls and cleaner tables.
+   Loaded last. Colors still come from the theme variables, so the palette and accent pickers keep working. */
+:root{
+  --skin-ink:#09090c;--skin-surface:#101014;--skin-raise:#16161c;--skin-line:#22222b;
+  --skin-glow:#9333ea;--skin-glow-2:#5b21b6;
+  --chart-hit:#22d68f;--chart-miss:#e5383b;--chart-push:#e8c56a;
+}
+body{background:var(--skin-ink)}
+.app-shell{background:var(--skin-ink)}
+.sidebar{background:var(--skin-ink);border-right:0;padding-left:6px}
+.sidebar .nav-section,.sidebar [class*="nav-label"],.sidebar h2{letter-spacing:.16em}
+.sidebar a[aria-current="page"],.sidebar a.active,.sidebar .active{background:var(--skin-raise);border-radius:12px}
+
+/* The page itself: a rounded sheet with a purple glow at the top, like a floating app window. */
+.content{
+  margin:12px 12px 12px 0;border-radius:30px;min-height:calc(100vh - 24px);width:auto;max-width:none;flex:1;
+  background:linear-gradient(180deg,var(--skin-glow) 0,var(--skin-glow-2) 90px,rgba(40,18,76,.55) 230px,rgba(16,16,20,0) 460px),var(--skin-surface);
+  box-shadow:0 0 0 1px rgba(255,255,255,.04),0 30px 80px rgba(0,0,0,.45);
+}
+.topbar{border-bottom:0;height:68px}
+.topbar,.topbar a,.topbar .breadcrumb,.topbar b{color:#fff}
+.topbar .version-tag{border-color:rgba(255,255,255,.35);color:#fff}
+.topbar select{background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.2);color:#fff;border-radius:999px}
+.topbar .status-pill,.topbar [class*="pill"]{background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.18)}
+.game-refresh-bar,.research-shortcuts{border-color:var(--skin-line)}
+
+/* Surfaces */
+.panel,.overview-card,.studio-banner,.connection-strip,.key-setup,.generator-step,.ladder-section,.parlay-bot,.metric-card,.builder-panel,.import-card,.guide-card,.odds-panel{
+  background:var(--skin-raise);border:1px solid var(--skin-line);border-radius:20px;box-shadow:none}
+.overview-card:hover,.panel:hover{border-color:rgba(147,51,234,.5)}
+.eyebrow{letter-spacing:.18em}
+h1,h2,h3{letter-spacing:-.01em}
+
+/* League pills */
+.sportsbar{border:0;padding:14px 0}
+.sport-tabs{display:flex;gap:10px;flex-wrap:wrap}
+.sport-tabs button{height:54px;min-width:120px;border-radius:18px;border:1px solid var(--skin-line);background:#0c0c10;color:#e9e6f5;font-weight:800;letter-spacing:.04em}
+.sport-tabs button[aria-pressed="true"],.sport-tabs button.active,.sport-tabs button.is-active{
+  background:linear-gradient(135deg,#a855f7,#7c3aed);border-color:transparent;color:#fff;box-shadow:0 8px 28px rgba(147,51,234,.45)}
+
+/* Controls: pill inputs and buttons */
+input[type="text"],input[type="search"],input[type="number"],select,textarea{background:#0f0f14;border:1px solid var(--skin-line);border-radius:14px;color:var(--text)}
+input[type="search"]{border-radius:999px;padding-left:16px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #c084fc;outline-offset:2px}
+.action-btn,.subtle-btn{border-radius:999px}
+.action-btn{background:linear-gradient(135deg,#a855f7,#7c3aed);border:0;color:#fff}
+.action-btn.outline,.subtle-btn{background:#0f0f14;border:1px solid var(--skin-line);color:var(--text)}
+.action-btn:disabled{opacity:.45}
+
+/* Tables: quiet headers, hairline rows, tabular numbers */
+table{border-collapse:separate;border-spacing:0;width:100%}
+th{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:transparent;border-bottom:1px solid var(--skin-line)}
+td{border-bottom:1px solid rgba(255,255,255,.05);font-variant-numeric:tabular-nums}
+tbody tr:hover td{background:rgba(255,255,255,.025)}
+.table-scroller,.ladder-scroll{border:1px solid var(--skin-line);border-radius:16px;background:#0d0d11}
+
+/* Hit-rate cells (green, amber, red by rate), as in a projections grid */
+.hit-cell{display:inline-flex;align-items:center;justify-content:center;min-width:64px;padding:12px 10px;font-weight:800;border-radius:0;font-variant-numeric:tabular-nums}
+.hit-cell.hot{background:rgba(34,214,143,.2);color:#4ff0ae}
+.hit-cell.warm{background:rgba(232,197,106,.16);color:#f2d78a}
+.hit-cell.cold{background:rgba(229,56,59,.18);color:#ff7b7e}
+.hit-cell.none{background:rgba(255,255,255,.04);color:var(--muted)}
+
+/* Price chips on cards */
+.price-card-grid{gap:14px}
+.price-card,.best-card{border-radius:18px;border:1px solid var(--skin-line);background:var(--skin-raise)}
+
+/* Chart panel */
+.chart-panel{background:var(--skin-raise)}
+.chart-wrap svg text{font-weight:600}
+.chart-wrap svg rect{transition:opacity .12s}
+.chart-wrap svg rect[data-chart-index]:hover{opacity:.85}
+
+/* Parlay bot and ladder pick up the same look */
+.parlay-bot .bot-msg.bot{background:#101016;border:1px solid var(--skin-line)}
+.parlay-bot .bot-form button{background:linear-gradient(135deg,#a855f7,#7c3aed)}
+.ladder-table thead th{background:transparent}
+
+@media (max-width:900px){
+  .content{margin:0;border-radius:0;min-height:100vh}
+  .sport-tabs button{min-width:0;flex:1 1 40%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Hit-rate windows (L5 / L10 / L20 / H2H) read as a heat strip */
+.history-stat{border-radius:14px;border:1px solid transparent}
+.history-stat.rate-hot{background:rgba(34,214,143,.18);border-color:rgba(34,214,143,.25)}
+.history-stat.rate-hot strong{color:#4ff0ae}
+.history-stat.rate-warm{background:rgba(232,197,106,.12);border-color:rgba(232,197,106,.2)}
+.history-stat.rate-warm strong{color:#f2d78a}
+.history-stat.rate-cold{background:rgba(229,56,59,.14);border-color:rgba(229,56,59,.22)}
+.history-stat.rate-cold strong{color:#ff7b7e}
+.history-stat.rate-none{background:rgba(255,255,255,.04)}
+.history-stat strong{font-size:1.25em;font-variant-numeric:tabular-nums}
+.action-btn:disabled{color:#e6d9fb;opacity:.5}
