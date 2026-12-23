@@ -7,6 +7,7 @@ import {routeSoccerApi} from './lib/soccer-http.mjs';
 import {createFootballApi} from './lib/football-api.mjs';
 import {footballOpenApi} from './lib/football-openapi.mjs';
 import {createSportsStore} from './lib/nba-store.mjs';
+import {createDefenseService} from './lib/defense-position.mjs';
 /** PogePicks demo server. Node 18+; no npm dependencies required. */
 import http from 'node:http';
 import fs from 'node:fs/promises';
@@ -183,6 +184,7 @@ async function loadPlayerLogs({sport,id,name,team,refresh=false}){
   return task;
 }
 const nbaApi=createNbaApi({playerLogs:loadPlayerLogs,store:createNbaStore()});
+const defenseService=createDefenseService({store:createSportsStore({namespace:'nba-dvp-v1',keyPattern:/^dvp:NBA$/})});
 const soccerApi=createSoccerApi({store:createSportsStore({namespace:'soccer-api-v6',keyPattern:SOCCER_CACHE_KEY_PATTERN})});
 const soccerMarketService=createSoccerMarketService({api:soccerApi});
 const soccerService=createSoccerService({api:soccerApi,providerFetch,hasOddsKey:()=>isConfigured(KEY),checkOdds:()=>diagnostic(),getSettings:()=>toolsStore.read()});
@@ -201,6 +203,12 @@ async function handleApi(url, res) {
   if(url.pathname==='/api/soccer-prices'){const p=url.searchParams;if([...p.keys()].some(k=>!['league','eventId','books','refresh','includeInProgress'].includes(k)||p.getAll(k).length!==1))return json(res,400,{error:'Unsupported or duplicate price query.'});try{for(const flag of ['refresh','includeInProgress'])if(p.has(flag)&&!['0','1'].includes(p.get(flag)))return json(res,400,{error:'Use '+flag+'=0 or '+flag+'=1.'});return json(res,200,await soccerService.prices({...Object.fromEntries(p),refresh:p.get('refresh')==='1',includeInProgress:p.get('includeInProgress')==='1'}));}catch(error){const known=['INVALID_REQUEST','SOURCE_UNAVAILABLE','SOURCE_PROFILE_CONFLICT','ODDS_KEY_REQUIRED','EVENT_UNAVAILABLE'].includes(error.code);return json(res,known?error.status||400:502,{error:known?error.message:'Soccer prices unavailable. Verify the odds connection and try again.'});}}
   if(url.pathname==='/api/v1/football'||url.pathname.startsWith('/api/v1/football/')){const result=await routeNbaApi(url,footballApi,{league:'NFL',base:'/api/v1/football',openApi:footballOpenApi,defaultStat:'pass_yds'});return json(res,result.status,result.body);}
   if(url.pathname==='/api/v1/nba'||url.pathname.startsWith('/api/v1/nba/')){const result=await routeNbaApi(url,nbaApi);return json(res,result.status,result.body);}
+  if(url.pathname==='/api/defense-by-position'){
+   const p=url.searchParams;
+   if([...p.keys()].some(k=>!['sport','refresh'].includes(k)||p.getAll(k).length!==1)||(p.has('sport')&&p.get('sport')!=='NBA')||(p.has('refresh')&&!['0','1'].includes(p.get('refresh'))))return json(res,400,{error:'Use sport=NBA and refresh=0 or refresh=1.'});
+   try{return json(res,200,await defenseService.get({refresh:p.get('refresh')==='1'}));}
+   catch{return json(res,502,{error:'Defense rankings are unavailable right now.'});}
+  }
   if(url.pathname==='/api/tools'){
    try{return json(res,200,{state:await toolsStore.read(),alerts:await priceAlerts.status()});}catch(error){return json(res,error.status||500,{error:error.message});}
   }
@@ -355,7 +363,7 @@ async function handleGenerator(req,res,service=generatorService){
  }
 }
 
-http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   // Minimal liveness only: no provider calls, configuration or user information.
   if(['GET','HEAD'].includes(req.method)&&req.url==='/healthz')return json(res,200,{status:'ok'});
   if(!siteAccess.hostAllowed(req.headers.host))return json(res,403,{error:'Use the configured PogePicks website address.'});
@@ -384,6 +392,16 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(resolved)] || 'application/octet-stream', 'Cache-Control': siteAccess.hosted?'private, no-store':'no-cache', 'X-Content-Type-Options': 'nosniff' });
     res.end(content);
   } catch { json(res, 404, { error: 'Not found' }); }
+}
+
+// Last line of defence: an unexpected throw in any route answers 500 instead of leaving the request hanging
+// or (on an unhandled rejection) stopping the whole server. Details stay in the server log, never in the reply.
+http.createServer((req, res) => {
+  handleRequest(req, res).catch(error => {
+    console.error('Unexpected request error:', error?.stack || error);
+    if (res.headersSent) return res.destroy();
+    try { json(res, 500, { error: 'Something went wrong on the server. Please try again.' }); } catch { res.destroy(); }
+  });
 }).listen(PORT, siteAccess.bindAddress, () => console.log(`PogePicks v${VERSION} running at ${siteAccess.origin||'http://localhost:'+PORT}${siteAccess.hosted?' (private password access)':''}\nOdds API key: ${isConfigured(KEY) ? 'configured (use the dashboard to verify)' : 'not configured (demo mode)'}`)).on('error', error => {
   console.error(`Could not start PogePicks: ${error.code === 'EADDRINUSE' ? `port ${PORT} is already in use. Close the older PogePicks server or change PORT in .env.` : error.message}`);
   process.exitCode = 1;

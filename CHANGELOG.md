@@ -1,3 +1,12 @@
+## Unreleased — Matchup ladder
+
+- Add a **Matchup ladder** to Deeper research for NBA player points. Pick the teams that rank in the bottom 10 on defense against the player's position, set a points ladder (default 15+, 20+, 25+) and enter the sportsbook's American odds for each rung. Each rung shows how often he reached it against those teams, a 95% range, the fair odds that rate implies, the probability the book's price implies, and the difference. See [the matchup ladder guide](docs/MATCHUP_LADDER.md).
+- Compute **defense-by-position rankings** from ESPN box scores: the points each team allowed to players listed at PG, SG, SF, PF, C (and all guards or forwards) over its last 20 games. The ladder picks the player's position and offers one click to choose the 10 weakest defenses, skipping the player's own team. Rankings build in the background, are cached on disk, only download new games afterwards, and count a game only when its box score points add up to the final score. New read-only route `GET /api/defense-by-position`.
+- Player odds are now matched to player history ignoring accents, apostrophes, periods and a missing or extra Jr./Sr. suffix (for example "Luka Dončić" with "Luka Doncic", "PJ Washington" with "P.J. Washington"), and only when exactly one player fits. This reduces "missing stats" for priced players; ambiguous names are still skipped with the reason shown.
+- The server now answers 500 instead of hanging if a route fails unexpectedly.
+- Test fixtures no longer use fixed calendar dates, so the browser check works at any time of year.
+- The ladder is descriptive history, not a forecast. An edge is only labelled as holding when the low end of the 95% range still beats the price and at least 10 games were played against the picked teams. Prices are never fetched or saved.
+
 ## v1.22.0 — Multi-game scans and shared picks (November 4, 2026)
 
 - Select up to six verified price-feed games in NBA/NFL/MLB/NHL, with sequential per-game requests, independent quote/history context and partial-failure results. Open a full game report, refresh its actual event, or export the batch. Respect existing market, site, odds, fee and profile filters; do not reuse a single-game player selection across matchups.

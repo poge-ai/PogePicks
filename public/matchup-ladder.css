@@ -1,0 +1,46 @@
+/* Matchup ladder panel. Uses the app's theme variables so every palette works. */
+.ladder-section{margin-top:22px}
+.ladder-fieldset{border:1px solid var(--border,#263447);border-radius:12px;padding:12px 14px 14px;margin:12px 0;min-width:0}
+.ladder-fieldset legend{padding:0 6px;font-weight:700;color:var(--text,#eef3fb)}
+.ladder-fieldset legend small{font-weight:400;color:var(--muted,#8b9aaf)}
+.ladder-teams{display:flex;flex-wrap:wrap;gap:6px}
+.ladder-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid var(--border,#263447);border-radius:999px;background:var(--panel,#111b2b);color:var(--text,#eef3fb);font-size:12px;cursor:pointer;user-select:none}
+.ladder-chip:has(input:checked){border-color:var(--mint,#5be5b4);background:var(--mint-dark,#153d35)}
+.ladder-chip:has(input:focus-visible){outline:2px solid var(--mint,#5be5b4);outline-offset:2px}
+.ladder-chip input{margin:0;accent-color:var(--mint,#5be5b4)}
+.ladder-chip small{color:var(--muted,#8b9aaf);font-variant-numeric:tabular-nums}
+.ladder-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.ladder-tools label{font-weight:700;font-size:12px}
+.ladder-tools input{width:150px;max-width:100%;padding:8px 10px;border:1px solid var(--border,#263447);border-radius:8px;background:var(--panel,#111b2b);color:var(--text,#eef3fb);font:inherit}
+.ladder-warning:empty{display:none}
+.ladder-warning{color:var(--amber,#ecbd75)}
+.ladder-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ladder-table{width:100%;min-width:760px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.ladder-table th,.ladder-table td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border,#263447);vertical-align:middle}
+.ladder-table thead th{font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted,#8b9aaf);white-space:nowrap}
+.ladder-rung strong{display:block;font-size:15px}
+.ladder-rung small{color:var(--muted,#8b9aaf);font-weight:400}
+.ladder-price{width:92px;padding:7px 9px;border:1px solid var(--border,#263447);border-radius:8px;background:var(--panel,#111b2b);color:var(--text,#eef3fb);font:inherit}
+.ladder-price[aria-invalid="true"]{border-color:var(--red,#f18a95)}
+.ladder-price:focus-visible,.ladder-tools input:focus-visible{outline:2px solid var(--mint,#5be5b4);outline-offset:1px}
+.ladder-up{color:var(--mint,#5be5b4);font-weight:700}
+.ladder-down{color:var(--red,#f18a95);font-weight:700}
+.ladder-verdict{min-width:190px}
+.ladder-verdict.good{color:var(--mint,#5be5b4)}
+.ladder-verdict.warn{color:var(--amber,#ecbd75)}
+.ladder-verdict.bad{color:var(--red,#f18a95)}
+.ladder-verdict.neutral{color:var(--muted,#8b9aaf)}
+.ladder-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ladder-ranking{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 4px}
+.ladder-ranking label{font-weight:700;font-size:12px}
+.ladder-ranking select{padding:8px 10px;border:1px solid var(--border,#263447);border-radius:8px;background:var(--panel,#111b2b);color:var(--text,#eef3fb);font:inherit;max-width:100%}
+.ladder-ranking select:focus-visible{outline:2px solid var(--mint,#5be5b4);outline-offset:1px}
+.ladder-ranking button:disabled{opacity:.5;cursor:not-allowed}
+.ladder-ranking-details{margin:4px 0 8px}
+.ladder-ranking-details summary{cursor:pointer;font-size:12px;color:var(--muted,#8b9aaf)}
+.ladder-ranking-list{columns:3 220px;column-gap:24px;margin:10px 0 0;padding-left:28px;font-size:12px;font-variant-numeric:tabular-nums}
+.ladder-ranking-list li{padding:2px 0}
+.ladder-ranking-list li.weak{color:var(--amber,#ecbd75);font-weight:700}
+.ladder-rank{color:var(--amber,#ecbd75);font-weight:700;font-variant-numeric:tabular-nums}
+.ladder-rank:empty{display:none}
+@media(max-width:750px){.ladder-tools input{width:100%}.ladder-price{width:80px}}
