@@ -363,7 +363,7 @@ async function handleGenerator(req,res,service=generatorService){
  }
 }
 
-http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   // Minimal liveness only: no provider calls, configuration or user information.
   if(['GET','HEAD'].includes(req.method)&&req.url==='/healthz')return json(res,200,{status:'ok'});
   if(!siteAccess.hostAllowed(req.headers.host))return json(res,403,{error:'Use the configured PogePicks website address.'});
@@ -392,6 +392,16 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(resolved)] || 'application/octet-stream', 'Cache-Control': siteAccess.hosted?'private, no-store':'no-cache', 'X-Content-Type-Options': 'nosniff' });
     res.end(content);
   } catch { json(res, 404, { error: 'Not found' }); }
+}
+
+// Last line of defence: an unexpected throw in any route answers 500 instead of leaving the request hanging
+// or (on an unhandled rejection) stopping the whole server. Details stay in the server log, never in the reply.
+http.createServer((req, res) => {
+  handleRequest(req, res).catch(error => {
+    console.error('Unexpected request error:', error?.stack || error);
+    if (res.headersSent) return res.destroy();
+    try { json(res, 500, { error: 'Something went wrong on the server. Please try again.' }); } catch { res.destroy(); }
+  });
 }).listen(PORT, siteAccess.bindAddress, () => console.log(`PogePicks v${VERSION} running at ${siteAccess.origin||'http://localhost:'+PORT}${siteAccess.hosted?' (private password access)':''}\nOdds API key: ${isConfigured(KEY) ? 'configured (use the dashboard to verify)' : 'not configured (demo mode)'}`)).on('error', error => {
   console.error(`Could not start PogePicks: ${error.code === 'EADDRINUSE' ? `port ${PORT} is already in use. Close the older PogePicks server or change PORT in .env.` : error.message}`);
   process.exitCode = 1;

@@ -1,3 +1,4 @@
+import {findUniqueByName} from './player-name.mjs';
 import {initPickList} from './pick-list-view.mjs';
 import {prepareGeneratorSections} from './generator-sections.mjs';
 import {initSoccer} from './soccer-view.mjs';
@@ -589,7 +590,7 @@ function displayOdds(){
   if(offer.market==='h2h')card.append(node('p','helper-text',(offer.best.providerSettlement||offer.settlement)==='h2h:3-way'?'Three-way result · Draw included':'Two-way moneyline · verify tie/overtime rules'));
   if(offer.noVigConsensus!==null)card.append(node('p','helper-text',`No-vig fair price ${usPrice(Math.round(offer.noVigPrice))} · ${(100*offer.noVigConsensus).toFixed(1)}% market estimate (${offer.noVigBooks} complete books).`));
   if(offer.bestLineAtPrice)card.append(node('p','market-line-badge',`Best threshold among returned lines priced ${usPrice(offer.best.price)}`));
-  const metric=MARKET_TO_STAT[offer.market],history=metric&&state.rows.find(r=>r.sport===state.sport&&r.type==='player'&&r.stat===metric&&r.name.toLowerCase()===offer.participant.toLowerCase());
+  const metric=MARKET_TO_STAT[offer.market],history=metric&&findUniqueByName(state.rows.filter(r=>r.sport===state.sport&&r.type==='player'&&r.stat===metric),offer.participant);
   if(history){
    const analyze=node('button','apply-line','Analyze this line');analyze.type='button';
    analyze.addEventListener('click',()=>{state.mode='player';state.entity=history.name;state.direction=offer.side;updateSelections(history.name,metric,false);state.target=offer.point;$('target-input').value=state.target;updateAnalysis();workspaces.go('analyzer');});card.append(analyze);
