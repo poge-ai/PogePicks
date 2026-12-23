@@ -1,3 +1,4 @@
+import {diagnoseThrees} from './lib/threes-diagnostic.mjs';
 import {createSiteAccess} from './lib/site-access.mjs';
 import {createCountLeagueApi,countLeagueOpenApi} from './lib/count-league-api.mjs';
 import {createSoccerMarketService} from './lib/soccer-market-service.mjs';
@@ -239,6 +240,12 @@ async function handleApi(url, res) {
     const team = url.searchParams.get('team');
     try { const refresh=url.searchParams.get('refresh')==='1';if(!leagueApis[sport])throw Object.assign(Error('Choose a supported league.'),{status:400});return json(res,200,sport==='NBA'?leagueLegacy(await nbaApi.roster(team,{refresh})):leagueLegacy(await leagueApis[sport].roster(team,{refresh}),sport.toLowerCase()+'Api')); }
     catch(error) {return json(res,error.status || 502,{error:`Could not load player roster: ${error.message}. The live roster directory is an unofficial service; imported game logs still work offline.`});}
+  }
+  if (url.pathname === '/api/diagnose-threes') {
+    const id=url.searchParams.get('id'),name=(url.searchParams.get('name')||'').trim().slice(0,100),team=(url.searchParams.get('team')||'').trim().slice(0,4);
+    if(!/^\d{1,20}$/.test(id||'')||!name)return json(res,400,{error:'Select a named player from the team roster.'});
+    try{return json(res,200,await diagnoseThrees({id,name,team}));}
+    catch(error){return json(res,502,{error:`The check itself failed: ${error.message}`});}
   }
   if (url.pathname === '/api/player-logs') {
     const sport=url.searchParams.get('sport'), id=url.searchParams.get('id');
