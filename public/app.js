@@ -288,7 +288,7 @@ function ladderContext(){
  if(state.isDemo||state.dataMode==='demo')return {available:false,reason:'This is fictional example data. Load real game logs to use the matchup ladder.'};
  const rows=derivedGameRows(state.rows,'NBA','player',state.entity,'points');
  if(!rows.length)return {available:false,reason:'No recorded points for this player yet. Wait for the game logs to load.'};
- return {available:true,rows,player:state.entity,ownTeam:state.teamCode};
+ return {available:true,rows,player:state.entity,ownTeam:state.teamCode,position:selectedPlayer()?.position||''};
 }
 function renderResearch(){
  const rows=shownRows(),report=researchEstimate(rows,state.target,state.direction);

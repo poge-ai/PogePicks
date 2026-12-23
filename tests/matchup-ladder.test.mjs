@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {matchupLadder,cleanThresholds,parsePrice,reliability,uniqueGames,parseSavedLadder,DEFAULT_THRESHOLDS,MAX_RUNGS,MIN_GAMES_TO_TRUST} from '../public/matchup-ladder.mjs';
+import {matchupLadder,cleanThresholds,parsePrice,reliability,uniqueGames,parseSavedLadder,bucketForPlayer,weakTeams,DEFAULT_THRESHOLDS,MAX_RUNGS,MIN_GAMES_TO_TRUST} from '../public/matchup-ladder.mjs';
 
 let counter=0;
 const rows=(opponent,values)=>values.map(value=>({gameId:'g'+(++counter),date:`2026-01-${String(counter%28+1).padStart(2,'0')}`,opponent,value}));
@@ -116,4 +116,13 @@ test('a perfect record over a handful of games never earns the green "edge holds
   assert.equal(four.status,'edge-on-paper','but four games are too few to trust');
   assert.equal(verdict(MIN_GAMES_TO_TRUST-1,'+150').status,'edge-on-paper');
   assert.equal(verdict(MIN_GAMES_TO_TRUST,'+150').status,'edge-holds');
+});
+
+test('a player\u2019s roster position picks the ranking bucket, and weak teams exclude the player\u2019s own team',()=>{
+  assert.deepEqual(['PG','sg','G','F-C','C','',null,'Guard'].map(bucketForPlayer),['PG','SG','G','F','C',null,null,null]);
+  const rankings={buckets:{PG:[{team:'WAS',weak:true},{team:'CHI',weak:true},{team:'BOS',weak:false}],SG:[]}};
+  assert.deepEqual(weakTeams(rankings,'PG'),['WAS','CHI']);
+  assert.deepEqual(weakTeams(rankings,'PG',{exclude:['CHI']}),['WAS'],'the player\u2019s own team is never his opponent');
+  for(const bad of [null,undefined,{},{buckets:{}},{buckets:{PG:'x'}},{buckets:{PG:[null,{weak:true},{team:5,weak:true}]}}])assert.deepEqual(weakTeams(bad,'PG'),[]);
+  assert.deepEqual(weakTeams(rankings,'SG'),[]);assert.deepEqual(weakTeams(rankings,'C'),[]);
 });

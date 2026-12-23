@@ -10,6 +10,7 @@
  */
 import {decimalOdds,americanOdds} from './combo.mjs';
 import {wilson} from './research.mjs';
+import {positionLabel} from './positions.mjs';
 
 export const DEFAULT_THRESHOLDS=[15,20,25];
 export const MAX_RUNGS=6;
@@ -96,4 +97,14 @@ export function parseSavedLadder(raw,validCodes=[]){
     const thresholds=cleanThresholds(data?.thresholds);
     return {opponents,thresholds:thresholds.length?thresholds:[...DEFAULT_THRESHOLDS]};
   }catch{return fallback;}
+}
+
+/** The ranking bucket (PG, SG, SF, PF, C, G or F) that matches a roster position, or null when it is unknown. */
+export const bucketForPlayer=positionLabel;
+
+/** Team codes flagged as weak defenses for a bucket, leaving out any teams in `exclude` (the player's own team). */
+export function weakTeams(rankings,bucket,{exclude=[]}={}){
+  const rows=Array.isArray(rankings?.buckets?.[bucket])?rankings.buckets[bucket]:[];
+  const skip=new Set(exclude);
+  return rows.filter(row=>row?.weak===true&&typeof row.team==='string'&&!skip.has(row.team)).map(row=>row.team);
 }

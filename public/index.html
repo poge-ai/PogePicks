@@ -330,7 +330,14 @@
         <div class="context-title"><h3>Matchup ladder · NBA points vs weak defenses</h3><p>How often has this player reached each points line against the teams you pick, and does a sportsbook price beat that rate?</p></div>
         <p id="ladder-unavailable" class="helper-text" role="status">Choose an NBA player to build a matchup ladder.</p>
         <div id="ladder-body" hidden>
-          <p class="helper-text">Player: <b id="ladder-player">—</b>. PogePicks does not supply defense-by-position rankings. Pick the teams that rank in the bottom 10 against this player’s position from a source you trust.</p>
+          <p class="helper-text">Player: <b id="ladder-player">—</b>. Defenses are ranked from ESPN box scores: the points each team allowed to players listed at a position over its last 20 games. Use the button to pick the 10 weakest, or choose teams yourself.</p>
+          <div class="ladder-ranking">
+            <label for="ladder-position">Position</label><select id="ladder-position"></select>
+            <button type="button" id="ladder-use-weak" class="action-btn" disabled>Pick the 10 weakest defenses</button>
+            <span id="ladder-pick-note" class="helper-text" role="status"></span>
+          </div>
+          <p id="ladder-ranking-status" class="helper-text" role="status">Loading defense rankings…</p>
+          <details class="ladder-ranking-details"><summary>See the full ranking</summary><ol id="ladder-ranking-list" class="ladder-ranking-list"></ol></details>
           <fieldset class="ladder-fieldset"><legend>Weak defenses to count <small>(number is games this player has played against that team)</small></legend>
             <div id="ladder-teams" class="ladder-teams"></div>
             <div class="ladder-tools"><button type="button" id="ladder-clear" class="action-btn outline">Clear picks</button><label for="ladder-thresholds">Points ladder</label><input id="ladder-thresholds" type="text" autocomplete="off" value="15, 20, 25" aria-describedby="ladder-threshold-note"><span id="ladder-threshold-note" class="helper-text" role="status"></span></div>

@@ -31,4 +31,16 @@
 .ladder-verdict.bad{color:var(--red,#f18a95)}
 .ladder-verdict.neutral{color:var(--muted,#8b9aaf)}
 .ladder-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ladder-ranking{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 4px}
+.ladder-ranking label{font-weight:700;font-size:12px}
+.ladder-ranking select{padding:8px 10px;border:1px solid var(--border,#263447);border-radius:8px;background:var(--panel,#111b2b);color:var(--text,#eef3fb);font:inherit;max-width:100%}
+.ladder-ranking select:focus-visible{outline:2px solid var(--mint,#5be5b4);outline-offset:1px}
+.ladder-ranking button:disabled{opacity:.5;cursor:not-allowed}
+.ladder-ranking-details{margin:4px 0 8px}
+.ladder-ranking-details summary{cursor:pointer;font-size:12px;color:var(--muted,#8b9aaf)}
+.ladder-ranking-list{columns:3 220px;column-gap:24px;margin:10px 0 0;padding-left:28px;font-size:12px;font-variant-numeric:tabular-nums}
+.ladder-ranking-list li{padding:2px 0}
+.ladder-ranking-list li.weak{color:var(--amber,#ecbd75);font-weight:700}
+.ladder-rank{color:var(--amber,#ecbd75);font-weight:700;font-variant-numeric:tabular-nums}
+.ladder-rank:empty{display:none}
 @media(max-width:750px){.ladder-tools input{width:100%}.ladder-price{width:80px}}
