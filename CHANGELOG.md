@@ -1,5 +1,6 @@
 ## Unreleased — Matchup ladder
 
+- **3-pointer data check:** Pick lab > Simulator can test ESPN and NBA Stats separately for one player and show the columns, raw 3-pointer cells and exact errors. **Optional balldontlie source:** with `BALLDONTLIE_API_KEY` set, it supplies a complete history when the free sources have no 3-pointer values. See `docs/THREES_DATA.md`.
 - **Load every game at once:** a Line shopping panel that requests chosen markets for every priced game on the selected day (two at a time, with a size preview, cancel, stop-on-repeated-failure and optional automatic reload) and shares the result with the Pick lab, +EV page, parlay bot and ladder.
 - **Alternate lines:** the four main NBA player markets have `_alternate` versions in Line shopping; the matchup ladder auto-fills each rung's price from the best fresh loaded price.
 - **Closing-line value:** closing snapshots are kept in the browser and the tracker/scorecard show how picks compared with the close.

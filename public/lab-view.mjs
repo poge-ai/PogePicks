@@ -115,6 +115,15 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
     sim.loading=false;renderTab();
   }
   function field(label,input){const l=el('label',label);l.append(input);return l;}
+  async function checkData(box){
+    const p=sim.players.find(x=>String(x.id)===sim.playerId);if(!p)return;
+    box.replaceChildren(el('p','Checking each source\u2026','helper-text'));
+    try{
+      const r=await fetch(`/api/diagnose-threes?${new URLSearchParams({id:String(p.id),name:p.name,team:sim.team})}`,{headers:{Accept:'application/json'}}).then(async x=>{const b=await x.json();if(!x.ok)throw Error(b.error||`HTTP ${x.status}`);return b;});
+      box.replaceChildren(el('p',r.verdict,'helper-text'));
+      for(const c of r.checks){const d=el('details');d.open=c.status!=='ok';d.append(el('summary',`${c.status==='ok'?'\u2713':'\u2717'} ${c.source}: ${c.headline}`));for(const line of c.details)d.append(el('p',line,'helper-text'));box.append(d);}
+    }catch(error){box.replaceChildren(el('p',`Could not run the check: ${error.message}`,'helper-text edge-warn'));}
+  }
   function renderSim(out){
     const f=sim.form,controls=el('div',undefined,'edge-controls');
     const team=el('select');team.append(new Option('Team\u2026',''));for(const t of TEAMS.NBA)team.append(new Option(t.name,t.code));team.value=sim.team;team.addEventListener('change',()=>loadTeam(team.value));
@@ -127,6 +136,7 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
     const mins=el('input');mins.type='number';mins.min='5';mins.max='48';mins.step='1';mins.inputMode='numeric';mins.placeholder='e.g. 34';mins.value=f.mins;mins.addEventListener('input',()=>{f.mins=mins.value;});
     controls.append(field('Team',team),field('Player',player),field('Stat',stat),field('Line',line),field('Side',side),field('Opponent',opp),field('Expected minutes (optional)',mins),field('Book price (optional)',price),button(sim.loading?'Working\u2026':'Simulate',runSim,'action-btn'));
     out.append(controls);
+    if(sim.playerId){const box=el('div',undefined,'lab-diag');out.append(button('Check this player\u2019s data sources',()=>checkData(box)),box);}
     if(sim.error)out.append(el('p',sim.error,'helper-text edge-warn'));
     const r=sim.result;
     if(r&&!r.available)out.append(el('p',r.reason||'Not enough data.','helper-text edge-warn'));
