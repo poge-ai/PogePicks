@@ -12,7 +12,8 @@ function strip(results){
  return node;
 }
 function statTile(stats,label){
- const cell=el('div',stats.decided&&stats.hitRate>=.7?'history-stat tile-strong':'history-stat');
+ const tone=!stats.decided?'none':stats.hitRate>=.7?'hot':stats.hitRate>=.5?'warm':'cold';
+ const cell=el('div',`${stats.decided&&stats.hitRate>=.7?'history-stat tile-strong':'history-stat'} rate-${tone}`);
  if(label)cell.append(el('small','',label));
  cell.append(el('strong','',rate(stats)),el('span','',stats.count?`${stats.hits}/${stats.decided} · ${stats.count} G`:'No sample'));
  cell.title=`${stats.count} games; ${stats.pushes} pushes excluded from decided count`;
