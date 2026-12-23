@@ -9,3 +9,16 @@
 .pick-won{color:#34d399;font-weight:800}.pick-lost{color:#f87171;font-weight:800}.pick-push,.pick-void,.pick-pending{color:var(--muted,#8b9aaf);font-weight:700}
 .edge-down{color:#f87171}
 .pick-lab td button{padding:4px 10px;font-size:12px;margin-right:4px}
+
+.slate-bar{display:grid;gap:8px;margin:12px 0 16px;padding:16px;border:1px solid var(--border,#263447);border-radius:18px;background:linear-gradient(180deg,rgba(168,85,247,.10),rgba(255,255,255,.02))}
+.slate-row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.slate-field{display:grid;gap:4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#8b9aaf)}
+.slate-go{padding:14px 26px;font-size:1rem}
+.slate-options summary{cursor:pointer;font-size:.85rem;color:var(--muted,#8b9aaf)}
+.lab-top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 0}
+.lab-coverage{display:flex;gap:8px;flex-wrap:wrap}
+.lab-chip{padding:6px 14px;border-radius:999px;border:1px solid var(--border,#263447);background:transparent;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
+.lab-chip.on{background:linear-gradient(135deg,#a855f7,#7c3aed);border-color:transparent;color:#fff}
+.lab-chip.empty{opacity:.55;border-style:dashed}
+.nav-more{margin-top:6px}.nav-more>summary{cursor:pointer;padding:10px 14px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#8b9aaf)}
+.nav-primary{font-weight:800}

@@ -53,7 +53,7 @@ try{
  async function screenshot(name){await sleep(100);const result=await call('Page.captureScreenshot',{format:'png'});await fs.writeFile(path.join(shots,name+'.png'),Buffer.from(result.data,'base64'));}
  async function manual(name){await set('combo-participant',name);await set('combo-line','24.5');await set('combo-price','-110');await evaluate(`document.getElementById('combo-form').requestSubmit()`);}
  await call('Runtime.enable');await call('Page.enable');await call('Emulation.setFocusEmulationEnabled',{enabled:true});await call('Emulation.setTimezoneOverride',{timezoneId:'America/Chicago'});await device(1440,1100);
- await call('Page.navigate',{url:base});await until(`document.body?.dataset.activeWorkspace==='overview'`);
+ await call('Page.navigate',{url:base});await until(`document.body?.dataset.activeWorkspace==='lab'`);
  if(process.argv.includes('--inplay')){
   await click('release-dismiss');await go('soccer');await until(`!document.getElementById('soccer-load').disabled&&document.querySelectorAll('#soccer-matches .soccer-card').length===1`);
   assert.equal(await evaluate(`document.getElementById('soccer-analyze').disabled`),true);

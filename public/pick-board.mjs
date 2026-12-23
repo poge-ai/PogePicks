@@ -40,7 +40,8 @@ export function scoreLine(candidate,{sim=null,injury=null}={}){
   const out=injury&&/^out\b/i.test(injury.status),doubtful=injury&&/doubt/i.test(injury.status),uncertain=injury&&/quest|day|prob|gtd/i.test(injury.status);
   if(injury)flags.push(`${injury.status}${injury.detail?` (${injury.detail})`:''}`);
   if(sim?.available&&!simUsable)flags.push(`Thin history (${sim.games} games)`);
-  if(sim&&!sim.available)flags.push('No simulator estimate');
+  if(sim?.noStat)flags.push('No history for this stat from the data source');
+  else if(sim&&!sim.available)flags.push('No simulator estimate');
   if(sim?.minutes?.flag&&!sim.minutes.projected)flags.push(sim.minutes.flag==='up'?'Minutes trending up':'Minutes trending down');
   if(simUsable&&Math.abs(simChance-candidate.fair)>DISAGREE)flags.push('Simulator and books disagree strongly');
   const edge=blended-candidate.implied,penalty=doubtful?0.04:uncertain?0.02:0;

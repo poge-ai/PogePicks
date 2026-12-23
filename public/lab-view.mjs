@@ -46,6 +46,10 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
   }
   async function simulate(player,{stat,line,side,minutes=''}){
     const rows=await data.logs(player),mine=derivedGameRows(rows.map(r=>({...r,sport:'NBA',type:'player',name:player.name})),'NBA','player',player.name,stat);
+    if(!mine.length){
+      const games=new Set(rows.map(r=>r.gameId||`${r.date}:${r.opponent}`)).size;
+      return {available:false,noStat:true,reason:`The data source returned ${games} games for this player but none with ${STAT_LABEL[stat]||stat}. Use \u201cCheck data\u201d to see what it sent.`};
+    }
     let rankingRows=null;
     try{const r=await data.rankings(),key=stat==='threes'?'threesBuckets':stat==='points'?'buckets':null;rankingRows=key?(r[key]?.[player.position]||null):null;}catch{}
     const result=simulateLine(mine,{stat,line,side,opponentRows:rankingRows,opponent:player.opponent,options:minutes===''?{}:{minutes:Number(minutes)}});
@@ -58,11 +62,14 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
     catch(error){setMessage(error.message);}
   }
 
-  /* ---------- Daily board ---------- */
+  /* ---------- Best lines (board) ---------- */
+  let marketFilter='';
+  const MARKET_NAME={player_points:'Points',player_rebounds:'Rebounds',player_assists:'Assists',player_threes:'3-pointers'};
   function boardRows(){
     const pool=getPool(),candidates=candidatesFrom(pool,{now:now()}).filter(c=>STAT_FOR_MARKET[c.market]);
-    const rows=candidates.map(c=>{const a=analyses.get(c.key);return scoreLine(c,{sim:a?.sim||null,injury:a?.injury||injuryFor(injuries,teamsInLabel(c.eventLabel),c.participant)});});
-    return {candidates,ranked:rankBoard(rows),excluded:rows.filter(r=>r.excluded)};
+    const shown=marketFilter?candidates.filter(c=>c.market===marketFilter):candidates;
+    const rows=shown.map(c=>{const a=analyses.get(c.key);return scoreLine(c,{sim:a?.sim||null,injury:a?.injury||injuryFor(injuries,teamsInLabel(c.eventLabel),c.participant)});});
+    return {candidates,shown,ranked:rankBoard(rows),excluded:rows.filter(r=>r.excluded)};
   }
   async function analyzeTop(){
     if(busy)return;busy=true;renderTab();
@@ -70,12 +77,13 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
       if(!injuries){try{injuries=await data.injuries();injuryError='';}catch(error){injuryError=error.message;}}
       const {ranked}=boardRows();let done=0,missing=0;
       for(const row of ranked.slice(0,ANALYZE_LIMIT)){
-        if(analyses.get(row.key)?.sim)continue;
-        const player=await resolve(row);if(!player){missing++;analyses.set(row.key,{sim:{available:false}});continue;}
-        try{const sim=await simulate(player,{stat:STAT_FOR_MARKET[row.market],line:row.point,side:row.side});analyses.set(row.key,{sim,player});done++;}
-        catch{analyses.set(row.key,{sim:{available:false},player});missing++;}
+        if(analyses.get(row.key)?.sim?.available)continue;
+        const stat=STAT_FOR_MARKET[row.market],player=await resolve(row);
+        if(!player){missing++;analyses.set(row.key,{sim:{available:false,reason:'Player not found on either roster.'}});continue;}
+        try{const sim=await simulate(player,{stat,line:row.point,side:row.side});analyses.set(row.key,{sim,player});if(sim.available)done++;else missing++;}
+        catch(error){analyses.set(row.key,{sim:{available:false,reason:error.message},player});missing++;}
       }
-      setMessage(`Analyzed ${done} lines${missing?`; ${missing} had no usable game history`:''}.`);
+      setMessage(`Checked ${done} line${done===1?'':'s'} against recent games${missing?`; ${missing} had no usable history (see Notes)`:''}.`);
     }finally{busy=false;renderTab();}
   }
   async function saveBoardRow(row){
@@ -84,19 +92,39 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
     savePick({player:row.participant,playerId:player?.id||'',team:player?.team||'',opponent:player?.opponent||'',stat:STAT_FOR_MARKET[row.market],side:row.side,line:row.point,price:String(row.price),
       modelProb:row.simChance,marketProb:row.implied,modelGames:a?.sim?.games??null});
   }
+  function coverage(candidates){
+    const box=el('div',undefined,'lab-coverage');
+    for(const [market,name] of Object.entries(MARKET_NAME)){
+      const mine=candidates.filter(c=>c.market===market),games=new Set(mine.map(c=>c.eventId)).size;
+      const chip=el('button',`${name} \u00b7 ${mine.length}`,'lab-chip'+(marketFilter===market?' on':'')+(mine.length?'':' empty'));chip.type='button';chip.title=mine.length?`${mine.length} lines from ${games} game${games===1?'':'s'}`:`No ${name} lines loaded. Tick ${name} under Options and load again, or the books do not offer it.`;
+      chip.addEventListener('click',()=>{marketFilter=marketFilter===market?'':market;renderTab();});box.append(chip);
+    }
+    return box;
+  }
+  async function checkRow(row,box){
+    const player=analyses.get(row.key)?.player||await resolve(row).catch(()=>null);
+    if(!player){box.replaceChildren(el('p','Could not find this player on a roster, so the data check cannot run.','helper-text edge-warn'));return;}
+    await diagnose(player,box);
+  }
   function renderBoard(out){
-    const {candidates,ranked,excluded}=boardRows();
-    out.append(el('p',candidates.length?`${candidates.length} priced lines from the odds you have loaded. Ranked by the blended chance versus the best price. "Analyze top ${ANALYZE_LIMIT}" adds each player's simulation and the injury report; it makes one request per player and takes a little while.`:'No odds loaded yet. Open Line shopping, choose a game and request prices, then come back.','helper-text'));
-    if(!candidates.length)return;
-    out.append(button(busy?'Working\u2026':`Analyze top ${ANALYZE_LIMIT}`,analyzeTop,'action-btn'));
+    const {candidates,shown,ranked,excluded}=boardRows();
+    if(!candidates.length){out.append(el('p','No prices loaded yet. Press \u201cLoad today\u2019s slate\u201d above: it loads the games and the prices for every one of them.','helper-text'));return;}
+    const top=el('div',undefined,'lab-top');
+    top.append(coverage(candidates),button(busy?'Working\u2026':`Check top ${ANALYZE_LIMIT} against recent games`,analyzeTop,'action-btn'));
+    out.append(top);
     if(injuryError)out.append(el('p',`Injury report unavailable: ${injuryError}`,'helper-text edge-warn'));
-    out.append(table(['Player','Line','Game','Best price','Books fair','Simulator','Blended','Edge','Notes',''],ranked.slice(0,BOARD_LIMIT).map(r=>{
+    if(!shown.length){out.append(el('p',`No ${MARKET_NAME[marketFilter]||''} lines are loaded.`,'helper-text'));return;}
+    const diag=el('div',undefined,'lab-diag');
+    out.append(table(['Player','Pick','Game','Price','Chance','Edge','Notes',''],ranked.slice(0,BOARD_LIMIT).map(r=>{
       const codes=teamsInLabel(r.eventLabel),game=el('span');codes.forEach((c,i)=>{if(i)game.append(' @ ');game.append(chip(c));});if(!codes.length)game.textContent=r.eventLabel||'\u2014';
-      return [r.participant,`${r.side} ${r.point} ${STAT_LABEL[STAT_FOR_MARKET[r.market]]}`,game,`${r.price>0?'+':''}${r.price} ${r.bookmaker}`,pct(r.fair),pct(r.simChance),pct(r.blended),
-        el('span',`${r.edge>=0?'+':''}${(r.edge*100).toFixed(1)}%`,r.edge>0?'edge-up':'edge-down'),r.flags.join('; ')||r.basis,button('Save',()=>saveBoardRow(r))];
-    })));
-    if(excluded.length)out.append(el('p',`Hidden (listed Out): ${excluded.map(r=>r.participant).filter((n,i,a)=>a.indexOf(n)===i).join(', ')}.`,'helper-text'));
-    out.append(el('p','Not a forecast. The blend is half the books\u2019 average fair price and half a simulation of the player\u2019s recent games; neither knows lineups, minutes or matchups beyond what is flagged. The 50/50 split is a modelling choice, not a measured optimum.','helper-text'));
+      const chance=el('span',pct(r.blended));chance.title=`Books ${pct(r.fair)}${r.simChance===null?'':` \u00b7 simulation ${pct(r.simChance)}`}`;
+      const notes=el('span',r.flags.join('; ')||r.basis);const sim=analyses.get(r.key)?.sim;
+      if(sim?.noStat||sim?.noHistory){notes.append(' ');notes.append(button('Check data',()=>checkRow(r,diag),'action-btn outline'));}
+      return [r.participant,`${r.side==='over'?'Over':'Under'} ${r.point} ${STAT_LABEL[STAT_FOR_MARKET[r.market]]}`,game,`${r.price>0?'+':''}${r.price} ${r.bookmaker}`,chance,
+        el('span',`${r.edge>=0?'+':''}${(r.edge*100).toFixed(1)}%`,r.edge>0?'edge-up':'edge-down'),notes,button('Save',()=>saveBoardRow(r))];
+    })),diag);
+    if(excluded.length)out.append(el('p',`Hidden (listed Out): ${[...new Set(excluded.map(r=>r.participant))].join(', ')}.`,'helper-text'));
+    out.append(el('p','Chance is half the books\u2019 average fair price and half a simulation of the player\u2019s recent games once checked (books only before that). Edge is that chance minus what the price needs. This is not a forecast: it does not know lineups, minutes or matchups beyond what is flagged.','helper-text'));
   }
 
   /* ---------- Simulator ---------- */
@@ -115,11 +143,10 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
     sim.loading=false;renderTab();
   }
   function field(label,input){const l=el('label',label);l.append(input);return l;}
-  async function checkData(box){
-    const p=sim.players.find(x=>String(x.id)===sim.playerId);if(!p)return;
+  async function diagnose(p,box){
     box.replaceChildren(el('p','Checking each source\u2026','helper-text'));
     try{
-      const r=await fetch(`/api/diagnose-threes?${new URLSearchParams({id:String(p.id),name:p.name,team:sim.team})}`,{headers:{Accept:'application/json'}}).then(async x=>{const b=await x.json();if(!x.ok)throw Error(b.error||`HTTP ${x.status}`);return b;});
+      const r=await fetch(`/api/diagnose-threes?${new URLSearchParams({id:String(p.id),name:p.name,team:p.team||sim.team})}`,{headers:{Accept:'application/json'}}).then(async x=>{const b=await x.json();if(!x.ok)throw Error(b.error||`HTTP ${x.status}`);return b;});
       box.replaceChildren(el('p',r.verdict,'helper-text'));
       for(const c of r.checks){const d=el('details');d.open=c.status!=='ok';d.append(el('summary',`${c.status==='ok'?'\u2713':'\u2717'} ${c.source}: ${c.headline}`));for(const line of c.details)d.append(el('p',line,'helper-text'));box.append(d);}
     }catch(error){box.replaceChildren(el('p',`Could not run the check: ${error.message}`,'helper-text edge-warn'));}
@@ -136,7 +163,7 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
     const mins=el('input');mins.type='number';mins.min='5';mins.max='48';mins.step='1';mins.inputMode='numeric';mins.placeholder='e.g. 34';mins.value=f.mins;mins.addEventListener('input',()=>{f.mins=mins.value;});
     controls.append(field('Team',team),field('Player',player),field('Stat',stat),field('Line',line),field('Side',side),field('Opponent',opp),field('Expected minutes (optional)',mins),field('Book price (optional)',price),button(sim.loading?'Working\u2026':'Simulate',runSim,'action-btn'));
     out.append(controls);
-    if(sim.playerId){const box=el('div',undefined,'lab-diag');out.append(button('Check this player\u2019s data sources',()=>checkData(box)),box);}
+    if(sim.playerId){const box=el('div',undefined,'lab-diag');out.append(button('Check this player\u2019s data sources',()=>diagnose(sim.players.find(x=>String(x.id)===sim.playerId),box)),box);}
     if(sim.error)out.append(el('p',sim.error,'helper-text edge-warn'));
     const r=sim.result;
     if(r&&!r.available)out.append(el('p',r.reason||'Not enough data.','helper-text edge-warn'));
@@ -178,7 +205,7 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
     out.append(tiles,el('div',undefined,'lab-actions'));
     out.lastChild.append(button(busy?'Working\u2026':'Grade finished games',gradeAll,'action-btn'),button('Clear graded',()=>{entries=entries.filter(e=>e.status==='pending');save();renderTab();}));
     out.append(el('p',`Picks are stored only in this browser (up to ${MAX_ENTRIES}). Grading reads final game logs; it never guesses a result.`,'helper-text'));
-    if(!entries.length){out.append(el('p','No saved picks yet. Save one from the Daily board or the Simulator.','helper-text'));return;}
+    if(!entries.length){out.append(el('p','No saved picks yet. Press Save on a line in Best lines, or in the Simulator.','helper-text'));return;}
     out.append(table(['Pick','Game','Price','Chance saved','Result','Profit','Vs close',''],entries.map(e=>{
       const prof=profitOf(e),pc=el('span');pc.append(`${e.player} `);if(e.team)pc.append(chip(e.team));
       return [pc,`${e.side} ${e.line} ${STAT_LABEL[e.stat]}`+` \u00b7 ${e.gameDate}`,e.price?`${e.price}${e.stake?` \u00b7 $${e.stake}`:''}`:'\u2014',pct(e.modelProb),
@@ -212,9 +239,20 @@ export function initLab({getPool=()=>[],storage=globalThis.localStorage,data=cre
   function renderTab(){
     for(const b of root.querySelectorAll('[data-lab-tab]'))b.setAttribute('aria-pressed',String(b.dataset.labTab===tab));
     const out=$('lab-output');out.replaceChildren();
-    if(tab==='board')renderBoard(out);else if(tab==='sim')renderSim(out);else renderTracker(out);
+    $('lab-bot').hidden=tab!=='bot';$('lab-edges').hidden=tab!=='edges';out.hidden=tab==='bot'||tab==='edges';
+    if(tab==='board')renderBoard(out);else if(tab==='sim')renderSim(out);else if(tab==='tracker')renderTracker(out);
+    else window.dispatchEvent(new CustomEvent('pogepicks:lab-tab',{detail:{tab}}));
     $('lab-message').textContent=message;
   }
   for(const b of root.querySelectorAll('[data-lab-tab]'))b.addEventListener('click',()=>{tab=b.dataset.labTab;message='';renderTab();});
+  window.addEventListener('pogepicks:slate-loaded',()=>{
+    tab='board';analyses=new Map();renderTab();
+    if($('slate-analyze')?.checked&&getPool().length)void analyzeTop();
+  });
+  window.addEventListener('pogepicks:workspace',event=>{
+    if(event.detail?.workspace!=='lab')return;
+    const target=event.detail.target;if(target==='edge')tab='edges';else if(target==='bot')tab='bot';
+    entries=readTracker(storage);lines=readLines(storage);renderTab();
+  });
   return {render(){entries=readTracker(storage);lines=readLines(storage);renderTab();}};
 }

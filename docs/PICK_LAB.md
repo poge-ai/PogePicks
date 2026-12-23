@@ -26,3 +26,9 @@ The ESPN-backed endpoints (rosters, logs, injuries, defense rankings) could not 
 ## Load every game at once
 
 Line shopping has a "Load every game at once" panel (`public/bulk-odds.mjs`, `public/bulk-odds-view.mjs`). It requests the ticked markets (NBA default: points, rebounds, assists, 3-pointers) for every priced, unstarted game on the selected day, two requests at a time, and shows the request count before anything runs. Each request can use provider credits, so alternate markets are off by default. A run stops by itself after three failures in a row (for example, no credits left), and can be cancelled. Results land in the shared pool used by the Pick lab, +EV page, parlay bot and matchup ladder, and feed the closing-price snapshots. "Reload automatically" is off by default; choices are when you open the site, or every 10 or 20 minutes while the page is visible. A run is capped at 120 requests.
+
+## One page (Today's picks)
+
+Everything above now lives on one page. **Load today's slate** fetches the day's games and then each game's prices (see "Load every game at once"), and, if "Check the best lines..." under Options is ticked, runs the simulator on the top lines. Tabs: Best lines, Parlay bot, Price edges, Simulator, My results.
+
+Edges need at least two price sources: with one book, its own margin makes every line look negative. Pick "US sportsbooks" in the Prices from box. If 3-pointer lines are missing, the chips above the table show how many lines each market has; if history is missing, use "Check data". Verified here only against mocked responses; live ESPN, NBA Stats and Odds API behavior is unverified.

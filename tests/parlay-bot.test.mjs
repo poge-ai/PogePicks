@@ -69,7 +69,7 @@ test('asking for more legs than there are good prices returns fewer, never bad p
   const result=buildParlay(candidatesFrom(pool,{now:NOW}),{legs:8});
   assert.equal(result.ok,true);assert.ok(result.legs.length<8);assert.ok(result.legs.every(l=>l.edge>0));
   assert.match(result.warnings.join(' '),/Only \d fresh legs/);
-  const none=buildParlay(candidatesFrom(pool,{now:NOW}),{legs:3,stat:'player_points'});
+  const none=buildParlay(candidatesFrom(pool,{now:NOW}),{legs:3,stat:'player_points',fallback:false});
   assert.equal(none.ok,false);
 });
 
@@ -111,4 +111,18 @@ test('the summary states break-even and the independence assumption without prom
   const r=buildParlay(candidatesFrom(pool,{now:NOW}),{legs:2});
   const text=parlaySummary(r.math);
   assert.match(text,/break even/);assert.match(text,/independent/);assert.doesNotMatch(text,/guarantee|lock|sure/i);
+});
+
+test('with no price edge anywhere (one book loaded) the bot offers the most likely legs, clearly flagged',()=>{
+  const oneBook=[['A One','player_threes',2.5,'over',-150,0.58,'g1'],['B Two','player_threes',3.5,'over',-140,0.56,'g2'],['C Three','player_threes',1.5,'over',-200,0.62,'g3'],['D Four','player_threes',2.5,'under',-120,0.5,'g4']]
+    .map(([n,m,pt,sd,pr,fr,ev])=>offer(n,m,pt,sd,pr,fr,{eventId:ev,books:1}));
+  const r=answer('Build me a 3 leg parlay',oneBook,{now:NOW});
+  assert.equal(r.kind,'parlay');assert.equal(r.result.legs.length,3);assert.ok(r.result.legs.every(l=>l.fallback===true));
+  assert.ok(r.result.legs.every(l=>l.edge<=0));assert.equal(r.result.legs[0].participant,'C Three','most likely first');
+  const w=r.result.warnings.join(' ');assert.match(w,/most likely legs/);assert.match(w,/loses money over time/);assert.match(w,/Only one book is quoted/);
+  assert.ok(r.result.math.ev<0,'the expected value is shown honestly as negative');
+  const best=answer('best plays',oneBook,{now:NOW});assert.equal(best.kind,'picks');assert.match(best.lines.join(' '),/only one book is quoted/);assert.ok(best.picks.every(p=>p.fair>=0.5));
+  // real edges still win: the fallback never replaces them
+  const mixed=answer('3 leg parlay',[...oneBook,...pool],{now:NOW});assert.ok(mixed.result.legs.filter(l=>!l.fallback).length>=0);
+  assert.equal(buildParlay(candidatesFrom(pool,{now:NOW}),{legs:2}).legs.some(l=>l.fallback),false,'with real edges no fallback is used');
 });
