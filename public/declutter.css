@@ -1,0 +1,15 @@
+/* Less clunky: quieter helper bars, one-line scrolling shortcuts, tighter spacing. Presentation only. */
+.research-shortcuts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding:6px 0}
+.research-shortcuts::-webkit-scrollbar{display:none}
+.research-shortcuts a{white-space:nowrap;padding:5px 12px;border-radius:999px;font-size:.78rem;border:1px solid transparent;opacity:.8}
+.research-shortcuts a:hover{opacity:1;border-color:var(--border,#263447)}
+.game-refresh-bar{padding:2px 0;font-size:.72rem;opacity:.65;border:0;background:none;min-height:0}
+.game-refresh-bar:hover,.game-refresh-bar:focus-within{opacity:1}
+.panel{padding-block:18px}
+.panel>h2,.panel>h3{margin-bottom:6px}
+.helper-text{font-size:.8rem;line-height:1.45;max-width:78ch}
+.table-scroller{border-radius:14px}
+.edge-table td,.edge-table th{padding:9px 12px}
+button,.action-btn,.subtle-btn{transition:background-color .15s,border-color .15s,transform .1s}
+button:active{transform:translateY(1px)}
+@media(max-width:700px){.panel{padding-block:14px}.lab-tiles{grid-template-columns:repeat(2,1fr)}}
