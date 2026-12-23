@@ -1,0 +1,28 @@
+name: Tests
+
+# Runs the automated suite on every pull request and on every push to main.
+# PogePicks has no npm dependencies, so there is nothing to install first.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # 24 matches render.yaml; 22 is the previous LTS line.
+        node-version: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: node --version
+      - run: npm test
