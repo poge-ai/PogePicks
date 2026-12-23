@@ -1,5 +1,5 @@
 /** Matchup ladder panel (NBA points). All text goes in through textContent; nothing is built from HTML strings. */
-import {matchupLadder,cleanThresholds,parsePrice,parseSavedLadder,bucketForPlayer,weakTeams,DEFAULT_THRESHOLDS} from './matchup-ladder.mjs';
+import {matchupLadder,cleanThresholds,parsePrice,parseSavedLadder,bucketForPlayer,weakTeams,DEFAULT_THRESHOLDS,LADDER_STATS} from './matchup-ladder.mjs';
 import {POSITION_BUCKETS,BUCKET_LABELS} from './positions.mjs';
 import {TEAMS} from './teams.mjs';
 
@@ -25,10 +25,11 @@ export function initMatchupLadder({storage=globalThis.localStorage,fetchImpl=glo
   const element=(tag,value,className)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(className)e.className=className;return e;};
   const codes=TEAMS.NBA.map(team=>team.code);
   let saved;try{saved=parseSavedLadder(storage?.getItem(LADDER_KEY),codes);}catch{saved=parseSavedLadder(null,codes);}
-  let opponents=new Set(saved.opponents),thresholds=saved.thresholds,context=null,chipsFor=null,lastPlayer=null;
+  let stat='points',opponents=new Set(saved.opponents),thresholdsBy={points:saved.thresholds,threes:saved.threesThresholds},context=null,chipsFor=null,lastPlayer=null;
   let rankings=null,requested=false,pollTimer=null,polls=0;
   const prices={},chips=new Map(),cells=[];
-  const save=()=>{try{storage?.setItem(LADDER_KEY,JSON.stringify({opponents:[...opponents],thresholds}));}catch{/* storage can be blocked */}};
+  const info=()=>LADDER_STATS[stat],thresholds_=()=>thresholdsBy[stat];
+  const save=()=>{try{storage?.setItem(LADDER_KEY,JSON.stringify({opponents:[...opponents],thresholds:thresholdsBy.points,threesThresholds:thresholdsBy.threes}));}catch{/* storage can be blocked */}};
 
   const select=$('ladder-position');
   select.replaceChildren(...[['','Choose a position'],...POSITION_BUCKETS.map(code=>[code,`${code} \u00b7 ${BUCKET_LABELS[code]}`])].map(([value,label])=>{const option=element('option',label);option.value=value;return option;}));
@@ -48,35 +49,36 @@ export function initMatchupLadder({storage=globalThis.localStorage,fetchImpl=glo
 
   function buildTable(){
     const body=$('ladder-rows');body.replaceChildren();cells.length=0;
-    for(const threshold of thresholds){
+    for(const threshold of thresholds_()){
       const row=element('tr'),cell={threshold};
       const label=element('th',undefined,'ladder-rung');label.scope='row';label.append(element('strong',`${threshold}+`),element('small',`Over ${threshold-.5}`));
       cell.record=element('td');cell.truth=element('td');cell.range=element('td');cell.fair=element('td');
       const priceCell=element('td'),input=element('input');
       input.type='text';input.inputMode='numeric';input.autocomplete='off';input.placeholder=`${MINUS}110`;input.className='ladder-price';
-      input.setAttribute('aria-label',`Sportsbook American odds for ${threshold}+ points`);input.value=prices[threshold]??'';
-      input.addEventListener('input',()=>{prices[threshold]=input.value;fill();});
+      input.setAttribute('aria-label',`Sportsbook American odds for ${threshold}+ ${info().label}`);input.value=prices[`${stat}:${threshold}`]??'';
+      input.addEventListener('input',()=>{prices[`${stat}:${threshold}`]=input.value;fill();});
       priceCell.append(input);cell.input=input;
       cell.implied=element('td');cell.edge=element('td');cell.verdict=element('td');
       row.append(label,cell.record,cell.truth,cell.range,cell.fair,priceCell,cell.implied,cell.edge,cell.verdict);body.append(row);cells.push(cell);
     }
-    $('ladder-thresholds').value=thresholds.join(', ');
+    $('ladder-thresholds').value=thresholds_().join(', ');$('ladder-thresholds-label').textContent=`${stat==='threes'?'3-pointers':'Points'} ladder`;$('ladder-caption').textContent=`Hit rate at each ${info().label} line against the picked teams, compared with the sportsbook price`;
   }
 
   function fill(){
     if(!context?.available)return;
-    const clean={};for(const threshold of thresholds)clean[threshold]=parsePrice(prices[threshold]);
-    const result=matchupLadder(context.rows,{thresholds,opponents:[...opponents],prices:clean});
+    const rows=context.rowsByStat?.[stat]||(stat==='points'?context.rows:[]),thresholds=thresholds_(),clean={};for(const threshold of thresholds)clean[threshold]=parsePrice(prices[`${stat}:${threshold}`]);
+    const result=matchupLadder(rows,{thresholds,opponents:[...opponents],prices:clean});
     for(const [code,chip] of chips){
-      const games=context.rows.filter(row=>String(row.opponent).toUpperCase()===code).length;
+      const games=rows.filter(row=>String(row.opponent).toUpperCase()===code).length;
       chip.count.textContent=String(games);chip.input.setAttribute('aria-label',`${code}, ${games} recorded games against them`);
     }
     $('ladder-summary').textContent=`${result.againstGames} of ${result.games} loaded games were against the ${result.opponents.length} team${result.opponents.length===1?'':'s'} you picked.`;
     const notes=[...result.warnings];
+    if(!rows.length)notes.push(`No recorded ${info().label} for this player yet.`);
     if(opponents.size>10)notes.push(`The method uses the bottom 10 defenses; you picked ${opponents.size}.`);
     $('ladder-warnings').textContent=notes.join(' ');
     result.rungs.forEach((rung,index)=>{
-      const cell=cells[index],raw=String(prices[rung.threshold]??'').trim(),invalid=raw!==''&&parsePrice(raw)===null;
+      const cell=cells[index],raw=String(prices[`${stat}:${rung.threshold}`]??'').trim(),invalid=raw!==''&&parsePrice(raw)===null;
       cell.record.textContent=rung.vs.games?`${rung.vs.hits} of ${rung.vs.games}`:'\u2014';
       cell.truth.textContent=percent(rung.trueProbability);
       cell.range.textContent=rung.interval?`${percent(rung.interval.low)} to ${percent(rung.interval.high)}`:'\u2014';
@@ -94,7 +96,7 @@ export function initMatchupLadder({storage=globalThis.localStorage,fetchImpl=glo
   /* ---- defense rankings (computed on the server from ESPN box scores) ---- */
   function rankingText(bucket,rows){
     if(!rankings)return 'Loading defense rankings\u2026';
-    const hasRows=Object.keys(rankings.buckets||{}).length>0;
+    const hasRows=Object.keys(rankings[info().buckets]||{}).length>0;
     if(rankings.status==='building'){
       const {done,total}=rankings.progress||{};
       return `Computing defense rankings from ESPN box scores${total?`: ${done} of ${total} games`:'\u2026'}${hasRows?' Showing the previous rankings meanwhile.':' This can take a few minutes the first time.'}`;
@@ -104,18 +106,18 @@ export function initMatchupLadder({storage=globalThis.localStorage,fetchImpl=glo
     if(!bucket)return 'Choose a position to see which defenses are weakest against it.';
     if(!rows.length)return `Not enough games yet to rank defenses against ${BUCKET_LABELS[bucket].toLowerCase()}.`;
     const day=rankings.asOf?new Date(rankings.asOf).toLocaleDateString():'unknown date';
-    return `Points each defense allowed to ${BUCKET_LABELS[bucket].toLowerCase()} over its last ${rankings.windowGames} games (${rankings.coverage?.games??'?'} games, ESPN box scores, updated ${day}).${rankings.warning?' '+rankings.warning:''}`;
+    return `${stat==='threes'?'3-pointers made':'Points'} each defense allowed to ${BUCKET_LABELS[bucket].toLowerCase()} over its last ${rankings.windowGames} games (${rankings.coverage?.games??'?'} games, ESPN box scores, updated ${day}).${rankings.warning?' '+rankings.warning:''}`;
   }
   function renderRankings(){
-    const bucket=select.value,rows=bucket?(rankings?.buckets?.[bucket]||[]):[];
+    const bucket=select.value,rows=bucket?(rankings?.[info().buckets]?.[bucket]||[]):[];
     for(const [code,chip] of chips){
       const row=rows.find(item=>item.team===code);
       chip.rank.textContent=row?`#${row.rank}`:'';
-      chip.label.title=row?`${chip.name}: rank ${row.rank} of ${rows.length} against ${bucket}, allowing ${row.allowed.toFixed(1)} points per game${row.weak?' (a bottom-10 defense)':''}`:chip.name;
+      chip.label.title=row?`${chip.name}: rank ${row.rank} of ${rows.length} against ${bucket}, allowing ${row.allowed.toFixed(1)} ${info().label} per game${row.weak?' (a bottom-10 defense)':''}`:chip.name;
     }
     $('ladder-ranking-status').textContent=rankingText(bucket,rows);
-    $('ladder-ranking-list').replaceChildren(...rows.map(row=>element('li',`${row.team} \u00b7 ${row.allowed.toFixed(1)} points per game \u00b7 ${row.games} games`,row.weak?'weak':undefined)));
-    $('ladder-use-weak').disabled=!weakTeams(rankings,bucket,{exclude:[context?.ownTeam]}).length;
+    $('ladder-ranking-list').replaceChildren(...rows.map(row=>element('li',`${row.team} \u00b7 ${row.allowed.toFixed(1)} ${info().label} per game \u00b7 ${row.games} games`,row.weak?'weak':undefined)));
+    $('ladder-use-weak').disabled=!weakTeams(rankings,bucket,{exclude:[context?.ownTeam],stat}).length;
   }
   async function loadRankings(){
     try{
@@ -130,18 +132,19 @@ export function initMatchupLadder({storage=globalThis.localStorage,fetchImpl=glo
     if(rankings.status==='building'&&polls++<MAX_POLLS)pollTimer=setTimeout(loadRankings,pollMs);
   }
 
+  $('ladder-stat').addEventListener('change',event=>{stat=event.target.value in LADDER_STATS?event.target.value:'points';$('ladder-pick-note').textContent='';$('ladder-threshold-note').textContent='';buildTable();fill();renderRankings();});
   select.addEventListener('change',()=>{$('ladder-pick-note').textContent='';renderRankings();});
   $('ladder-use-weak').addEventListener('click',()=>{
-    const bucket=select.value,weak=weakTeams(rankings,bucket,{exclude:[context?.ownTeam]});
-    const league=(rankings?.buckets?.[bucket]||[]).filter(row=>row.weak).length;
+    const bucket=select.value,weak=weakTeams(rankings,bucket,{exclude:[context?.ownTeam],stat});
+    const league=(rankings?.[info().buckets]?.[bucket]||[]).filter(row=>row.weak).length;
     opponents=new Set(weak);for(const [code,chip] of chips)chip.input.checked=opponents.has(code);
     save();fill();
     $('ladder-pick-note').textContent=`Picked ${weak.length} weak defense${weak.length===1?'':'s'} against ${BUCKET_LABELS[bucket].toLowerCase()}${league>weak.length?`. This player\u2019s own team is also in the bottom 10, so it is skipped`:''}.`;
   });
   $('ladder-thresholds').addEventListener('change',event=>{
     const next=cleanThresholds(event.target.value.split(/[\s,]+/).filter(Boolean));
-    thresholds=next.length?next:[...DEFAULT_THRESHOLDS];
-    $('ladder-threshold-note').textContent=next.length?'':`Use whole points like 15, 20, 25. Showing the default ladder instead.`;
+    thresholdsBy[stat]=next.length?next:[...info().defaults];
+    $('ladder-threshold-note').textContent=next.length?'':`Use whole numbers like ${info().defaults.join(', ')}. Showing the default ladder instead.`;
     save();buildTable();fill();
   });
   $('ladder-clear').addEventListener('click',()=>{opponents=new Set();for(const chip of chips.values())chip.input.checked=false;$('ladder-pick-note').textContent='';save();fill();});
