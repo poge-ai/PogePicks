@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="/player-research.css" />
   <link rel="stylesheet" href="/matchup-ladder.css" />
   <link rel="stylesheet" href="/parlay-bot.css" />
+  <link rel="stylesheet" href="/edge-finder.css" />
   <link rel="stylesheet" href="/skin.css" />
   <script type="module" src="/app.js"></script>
 </head>
@@ -47,6 +48,7 @@
       <a href="#research"><span class="nav-icon">◎</span> Deeper research</a>
       <div class="nav-section-label">PRICES &amp; TOOLS</div>
       <a href="#odds"><span class="nav-icon">◈</span> Line shopping</a>
+      <a href="#edge"><span class="nav-icon">△</span> +EV &amp; arbitrage</a>
       <a href="#tools"><span class="nav-icon">⌘</span> Research tools</a>
       <a href="#combo"><span class="nav-icon">＋</span> Combo builder <span class="nav-combo-count" data-combo-count>0</span></a>
       <a href="#compare"><span class="nav-icon">☆</span> Watchlist &amp; compare</a>
@@ -71,7 +73,7 @@
     <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
       <a href="#dashboard">Overview</a><a href="#getting-started">Getting started</a><a href="#generator">Player picks</a><a href="#football">NFL Football</a><a href="#soccer">Soccer Over/Under</a><a href="#research-board">Research board</a>
       <a href="#analyzer">Player analysis</a><a href="#team-research">Teams &amp; H2H</a>
-      <a href="#research">Deeper research</a><a href="#odds">Line shopping</a>
+      <a href="#research">Deeper research</a><a href="#odds">Line shopping</a><a href="#edge">+EV &amp; arbitrage</a>
       <a href="#tools">Research tools</a><a href="#combo">NBA combo builder</a><a href="#compare">Watchlist &amp; compare</a>
       <a href="#settings">Settings &amp; connections</a><a href="#roadmap">Roadmap</a>
       <a href="#import">CSV backup</a><button type="button" data-show-release>What’s New</button>
@@ -365,6 +367,16 @@
     <article class="panel comparison-panel"><div class="compare-actions"><button type="button" id="add-to-compare" class="action-btn">+ Add current analysis</button><button type="button" id="clear-comparison" class="action-btn outline">Clear comparison</button><button type="button" id="jump-to-research" class="action-btn outline">Read probability research ↓</button></div><p id="compare-feedback" class="helper-text" role="status">Choose a player with historical logs to compare.</p><div id="compare-items"></div></article>
     <section id="watchlist" class="section-head with-line"><div><div class="eyebrow">03 / RESEARCH WORKFLOW</div><h2>My watchlist</h2><p>Save props you want to revisit. This is a personal research checklist, not a record of recommended or placed bets; saved only in this browser.</p></div></section>
     <article class="panel watchlist-panel"><div class="watchlist-head"><button id="watch-current" type="button" class="action-btn">☆ Save selected prop</button><span id="watchlist-state" class="helper-text" aria-live="polite">Not synced between browsers</span></div><div id="watchlist-items"></div></article>
+    </div>
+    <div class="workspace-page" data-workspace="edge" hidden>
+      <section id="edge-finder" class="panel edge-finder" aria-labelledby="edge-title">
+        <h2 id="edge-title">+EV, arbitrage &amp; cheat sheets</h2>
+        <p class="helper-text">Built from the sportsbook prices you have loaded in Line shopping (every game and market since opening the page). No extra odds requests are made.</p>
+        <div class="edge-tabs" role="group" aria-label="View"><button type="button" data-edge-tab="ev" aria-pressed="true">+EV</button><button type="button" data-edge-tab="arb" aria-pressed="false">Arbitrage</button><button type="button" data-edge-tab="sheet" aria-pressed="false">Cheat sheet</button></div>
+        <div class="edge-controls"><label>Market<select id="edge-market"><option value="">All player props</option><option value="player_points">Points</option><option value="player_rebounds">Rebounds</option><option value="player_assists">Assists</option><option value="player_threes">3-pointers</option></select></label><label id="edge-stake-wrap" hidden>Total stake ($)<input id="edge-stake" type="number" min="1" max="100000" value="100" inputmode="decimal" /></label><button type="button" id="edge-refresh" class="action-btn outline">Refresh</button></div>
+        <p id="edge-summary" class="helper-text" role="status"></p>
+        <div id="edge-output"></div>
+      </section>
     </div>
     <div class="workspace-page" data-workspace="odds" hidden>
     <section id="odds" class="section-head with-line"><div><div class="eyebrow">04 / SPORTSBOOK DATA</div><h2>Live odds explorer <span class="tiny-live">LIVE WHEN CONNECTED</span></h2><p>Choose a matchup, market and site, then request prices. Compare the same line and outcome across sources.</p></div></section>
