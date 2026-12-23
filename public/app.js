@@ -893,13 +893,23 @@ initParlayBot({
 });
 
 edgeFinder=initEdgeFinder({getPool:()=>[...botPool.values()].flat().filter(o=>o.sportKey==='NBA')});
-window.addEventListener('pogepicks:workspace',event=>{if(event.detail?.workspace==='edge')edgeFinder.render();});
+window.addEventListener('pogepicks:lab-tab',event=>{if(event.detail?.tab==='edges')edgeFinder.render();});
 
-const pickLab=initLab({getPool:()=>[...botPool.values()].flat().filter(o=>o.sportKey==='NBA')});
+/* The slate's "Prices from" menu shares the Line shopping source choice, so the two never disagree. */
+function syncSlateSource(){
+ const raw=selectedBooks(),menu=$('slate-source'),note=$('slate-source-note');if(!menu)return;
+ if(['us','us_ex','all_us'].includes(raw)){menu.value=raw;note.hidden=true;return;}
+ menu.value='';const single=!raw.includes(',')&&!['us','us_ex','all_us'].includes(raw);
+ note.hidden=false;note.textContent=single?'Only one price source is selected, so price edges cannot be measured and the bot can only list the most likely legs. Choose US sportsbooks.':'A custom set of sources is selected. Choose US sportsbooks for the widest comparison.';
+}
+$('slate-source')?.addEventListener('change',event=>{const preset=event.target.value;if(preset)sourcePicker.set({preset,keys:[]});syncSlateSource();});
+document.addEventListener('pogepicks:sourceschange',syncSlateSource);syncSlateSource();
+
+const pickLab=initLab({getPool:()=>[...botPool.values()].flat().filter(o=>o.sportKey==='NBA')});pickLab.render();
 window.addEventListener('pogepicks:workspace',event=>{if(event.detail?.workspace==='lab')pickLab.render();});
 
 const bulkOdds=initBulkOdds({
- getGames:()=>oddsGamePicker.availableGames,getDayKey:()=>($('event-day').value==='all'?null:$('event-day').value),dayOf:when=>gameDayKey(when),
+ getGames:()=>oddsGamePicker.availableGames,ensureGames:()=>fetchEvents(true),dayOf:when=>gameDayKey(when),
  getSport:()=>state.sport,getCatalog:()=>MARKET_CATALOG[state.sport]||{},labels:Object.fromEntries(Object.values(MARKET_CATALOG).flatMap(c=>Object.entries(c).map(([k,v])=>[k,typeof v==='string'?v:v?.label||k]))),
  canRun:()=>state.connected&&!oddsLoading,runOne:fetchOddsFor,ingest:ingestBulk,
  afterRun:()=>{edgeFinder?.render();ladderView?.render(ladderContext());return [...botPool.values()].flat().filter(o=>o.sportKey===state.sport).length;}

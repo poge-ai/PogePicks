@@ -100,7 +100,7 @@ function parlayMath(legs){
  *  - legs from different games first; a second leg from one game only when there are not enough games, and that is flagged;
  *  - fewer legs than asked is returned as-is (with the reason) rather than padding with bad prices.
  */
-export function buildParlay(candidates,{legs=DEFAULT_LEGS,stat=null,player=null,side=null,risk='value'}={}){
+export function buildParlay(candidates,{legs=DEFAULT_LEGS,stat=null,player=null,side=null,risk='value',fallback=true}={}){
   const want=clampLegs(legs),warnings=[],picked=[],usedPlayers=new Set(),perGame=new Map();
   let pool=candidates.filter(c=>(!stat||c.market===stat)&&(!side||c.side===side));
   const byEdge=(a,b)=>b.edge-a.edge||b.fair-a.fair||a.key.localeCompare(b.key);
@@ -126,7 +126,26 @@ export function buildParlay(candidates,{legs=DEFAULT_LEGS,stat=null,player=null,
     }
     if(picked.length>=want)break;
   }
-  if(picked.length<want){
+  // Nothing is priced better than the books' fair price (often because only one book is loaded). Rather than stop,
+  // offer the most likely legs, flagged as having no price edge. Only when a parlay could not otherwise be formed.
+  let usedFallback=false;
+  if(fallback&&risk==='value'&&picked.length<MIN_LEGS){
+    const have=new Set(picked.map(c=>c.key));
+    for(const pass of [1,2]){
+      for(const c of [...pool.filter(c=>c.fair>=0.5&&!have.has(c.key))].sort(byChance)){
+        if(picked.length>=want)break;
+        if(usedPlayers.has(exactKey(c.participant)))continue;
+        if((perGame.get(c.eventId)||0)>=(pass===1?1:2))continue;
+        take({...c,fallback:true});usedFallback=true;
+      }
+      if(picked.length>=want)break;
+    }
+    if(usedFallback){
+      const books=Math.max(0,...pool.map(c=>c.books||0));
+      warnings.push(`No loaded line is priced better than the books\u2019 fair price, so these are simply the most likely legs. At these prices a parlay loses money over time.${books<2?' Only one book is quoted, so price edges cannot be measured: load US sportsbooks (not just one source) to find real edges.':''}`);
+    }
+  }
+  if(!usedFallback&&picked.length<want){
     const why=risk==='safe'?'with a fair chance of at least 60%':risk==='long'?'with a real price edge and a bigger payout':'with a price better than the books\u2019 fair price';
     warnings.push(`Only ${picked.length} fresh leg${picked.length===1?'':'s'} ${why} ${picked.length===1?'was':'were'} found in the odds you have loaded (${games.size} game${games.size===1?'':'s'}). Load more games or markets to widen the pool.`);
   }
@@ -166,7 +185,12 @@ export function answer(text,pool,{now=Date.now()}={}){
   }
   let list=candidates.filter(c=>(!ask.stat||c.market===ask.stat)&&(!ask.side||c.side===ask.side)&&(!found.player||exactKey(c.participant)===exactKey(found.player)));
   list=list.filter(c=>c.edge>0).sort((a,b)=>b.edge-a.edge||b.fair-a.fair).slice(0,5);
-  if(!list.length)return {kind:'note',lines:[`None of the ${scope} beats the books\u2019 fair price right now. That is normal: most lines are priced efficiently. I would rather show nothing than invent an edge.`]};
+  if(!list.length){
+    const likely=candidates.filter(c=>(!ask.stat||c.market===ask.stat)&&(!ask.side||c.side===ask.side)&&(!found.player||exactKey(c.participant)===exactKey(found.player))&&c.fair>=0.5).sort((a,b)=>b.fair-a.fair||b.edge-a.edge).slice(0,5);
+    const books=Math.max(0,...candidates.map(c=>c.books||0));
+    if(!likely.length)return {kind:'note',lines:[`None of the ${scope} beats the books\u2019 fair price right now. That is normal: most lines are priced efficiently. I would rather show nothing than invent an edge.`]};
+    return {kind:'picks',scope,lines:[`None of the ${scope} is priced better than the books\u2019 fair price${books<2?' (only one book is quoted, so price edges cannot be measured; load US sportsbooks to compare)':''}. These are the most likely legs instead, not value plays:`],picks:likely.map(c=>({...c,text:describeLeg(c)}))};
+  }
   return {kind:'picks',scope,lines:[],picks:list.map(c=>({...c,text:describeLeg(c)}))};
 }
 

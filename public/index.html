@@ -40,8 +40,10 @@
     </a>
     <div class="nav-heading">YOUR WORKSPACE</div>
     <nav class="side-nav" aria-label="Main navigation">
+      <a href="#lab" class="nav-primary"><span class="nav-icon">★</span> Today&rsquo;s picks</a>
       <a href="#dashboard" class="active"><span class="nav-icon">▦</span> Overview</a>
       <a href="#getting-started"><span class="nav-icon">?</span> Getting started</a>
+      <details class="nav-more"><summary>More tools</summary>
       <div class="nav-section-label">RESEARCH</div>
       <a href="#generator"><span class="nav-icon">◇</span> Player picks</a>
       <a href="#football"><span class="nav-icon">◈</span> NFL Football</a>
@@ -53,11 +55,10 @@
       <div class="nav-section-label">PRICES &amp; TOOLS</div>
       <a href="#odds"><span class="nav-icon">◈</span> Line shopping</a>
       <a href="#games"><span class="nav-icon">▤</span> NBA games &amp; injuries</a>
-      <a href="#edge"><span class="nav-icon">△</span> +EV &amp; arbitrage</a>
-      <a href="#lab"><span class="nav-icon">◎</span> Pick lab</a>
       <a href="#tools"><span class="nav-icon">⌘</span> Research tools</a>
       <a href="#combo"><span class="nav-icon">＋</span> Combo builder <span class="nav-combo-count" data-combo-count>0</span></a>
       <a href="#compare"><span class="nav-icon">☆</span> Watchlist &amp; compare</a>
+      </details>
       <div class="nav-section-label">PREFERENCES</div>
       <a href="#settings"><span class="nav-icon">⚙</span> Settings &amp; connections</a>
       <a href="#roadmap"><span class="nav-icon">◇</span> Roadmap</a>
@@ -74,19 +75,20 @@
   <main id="dashboard" class="content">
     <header class="topbar">
       <div class="breadcrumb"><span id="top-version" class="version-tag">v1.22.0</span> <a href="#dashboard">Home</a><span aria-hidden="true">›</span><b id="workspace-crumb">Overview</b></div>
-      <div class="top-actions"><button id="mobile-menu-toggle" type="button" class="action-btn outline" aria-expanded="false" aria-controls="mobile-nav">☰ Menu</button><label class="jump-label" for="jump-section">JUMP TO</label><select id="jump-section" aria-label="Jump to PogePicks section"><option value="">Navigate…</option><option value="dashboard">Overview</option><option value="getting-started">Getting started</option><option value="generator">NBA Pick Generator</option><option value="baseball">MLB Pick Generator</option><option value="hockey">NHL Pick Generator</option><option value="football">NFL Football</option><option value="soccer">Soccer Over/Under</option><option value="research-board">Research board</option><option value="analyzer">Player analysis</option><option value="combo">NBA combo builder</option><option value="game-log">Game logs</option><option value="team-research">Team scores &amp; head-to-head</option><option value="research">Probability research</option><option value="compare">Compare analyses</option><option value="watchlist">Watchlist</option><option value="odds">Sportsbook odds</option><option value="games">NBA games &amp; injuries</option><option value="edge">+EV &amp; arbitrage</option><option value="tools">Research tools</option><option value="settings">Settings & colors</option><option value="roadmap">Roadmap</option></select><a class="subtle-btn settings-shortcut" href="#settings" aria-label="Open appearance settings">⚙ Customize</a><button type="button" data-show-release class="subtle-btn update-trigger">What’s New</button><span data-workspace="analysis research" hidden id="data-badge" class="status-pill status-demo"><span class="dot dot-warn"></span> DEMO DATA</span><span id="api-badge" class="status-pill"><span class="dot"></span> Checking API</span></div>
+      <div class="top-actions"><button id="mobile-menu-toggle" type="button" class="action-btn outline" aria-expanded="false" aria-controls="mobile-nav">☰ Menu</button><label class="jump-label" for="jump-section">JUMP TO</label><select id="jump-section" aria-label="Jump to PogePicks section"><option value="">Navigate…</option><option value="dashboard">Overview</option><option value="getting-started">Getting started</option><option value="generator">NBA Pick Generator</option><option value="baseball">MLB Pick Generator</option><option value="hockey">NHL Pick Generator</option><option value="football">NFL Football</option><option value="soccer">Soccer Over/Under</option><option value="research-board">Research board</option><option value="analyzer">Player analysis</option><option value="combo">NBA combo builder</option><option value="game-log">Game logs</option><option value="team-research">Team scores &amp; head-to-head</option><option value="research">Probability research</option><option value="compare">Compare analyses</option><option value="watchlist">Watchlist</option><option value="odds">Sportsbook odds</option><option value="games">NBA games &amp; injuries</option><option value="lab">Today’s picks</option><option value="tools">Research tools</option><option value="settings">Settings & colors</option><option value="roadmap">Roadmap</option></select><a class="subtle-btn settings-shortcut" href="#settings" aria-label="Open appearance settings">⚙ Customize</a><button type="button" data-show-release class="subtle-btn update-trigger">What’s New</button><span data-workspace="analysis research" hidden id="data-badge" class="status-pill status-demo"><span class="dot dot-warn"></span> DEMO DATA</span><span id="api-badge" class="status-pill"><span class="dot"></span> Checking API</span></div>
     </header>
     <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+      <a href="#lab">★ Today’s picks</a>
       <a href="#dashboard">Overview</a><a href="#getting-started">Getting started</a><a href="#generator">Player picks</a><a href="#football">NFL Football</a><a href="#soccer">Soccer Over/Under</a><a href="#research-board">Research board</a>
       <a href="#analyzer">Player analysis</a><a href="#team-research">Teams &amp; H2H</a>
-      <a href="#research">Deeper research</a><a href="#odds">Line shopping</a><a href="#games">NBA games &amp; injuries</a><a href="#edge">+EV &amp; arbitrage</a><a href="#lab">Pick lab</a>
+      <a href="#research">Deeper research</a><a href="#odds">Line shopping</a><a href="#games">NBA games &amp; injuries</a>
       <a href="#tools">Research tools</a><a href="#combo">NBA combo builder</a><a href="#compare">Watchlist &amp; compare</a>
       <a href="#settings">Settings &amp; connections</a><a href="#roadmap">Roadmap</a>
       <a href="#import">CSV backup</a><button type="button" data-show-release>What’s New</button>
     </nav>
 
     <nav class="mobile-tabs" aria-label="Quick navigation"><a href="#dashboard"><span aria-hidden="true">▦</span>Home</a><a href="#generator"><span aria-hidden="true">🏀</span>Picks</a><a href="#football"><span aria-hidden="true">🏈</span>NFL</a><a href="#soccer"><span aria-hidden="true">⚽</span>Soccer</a><a href="#odds"><span aria-hidden="true">◈</span>Prices</a><button id="mobile-more" type="button" aria-expanded="false" aria-controls="mobile-nav"><span aria-hidden="true">☰</span>More</button></nav>
-    <nav class="research-shortcuts" data-workspace="overview generator baseball hockey football soccer odds help" aria-label="Sport research shortcuts"><span>Research</span><a href="#generator">🏀 Player picks</a><a href="#football">🏈 NFL picks</a><a href="#soccer">⚽ Soccer signals</a><a href="#odds">Compare prices</a><a href="#compare">Saved research</a></nav>
+    <nav class="research-shortcuts" data-workspace="overview generator baseball hockey football soccer odds help" aria-label="Sport research shortcuts"><span>Research</span><a href="#lab">★ Today’s picks</a><a href="#generator">🏀 Player picks</a><a href="#football">🏈 NFL picks</a><a href="#soccer">⚽ Soccer signals</a><a href="#odds">Compare prices</a><a href="#compare">Saved research</a></nav>
     <div class="game-refresh-bar"><span class="refresh-dot" aria-hidden="true"></span><span id="game-refresh-status" role="status">Game checks every minute</span><button id="game-refresh-now" type="button" class="subtle-btn">Check now</button><button id="game-refresh-toggle" type="button" class="subtle-btn" aria-pressed="true">Pause updates</button><details><summary>What updates?</summary><p>Schedules and posted game lists check every minute while visible. Team scores check every five minutes. Player history refreshes on demand or during a requested scan. Prices update when requested; optional player-data charges can apply.</p></details></div>
     <div class="workspace-heading"><div><span class="eyebrow">POGEPICKS / YOUR WORKSPACE</span><h1 id="workspace-title" tabindex="-1">Your research desk</h1><p id="workspace-description">Choose one task and keep your research in view.</p></div><a href="#combo" class="workspace-combo-link" data-workspace="overview generator analysis teams research combo odds saved board">NBA combo <span data-combo-count>0</span></a></div>
     <div class="sportsbar" data-workspace="overview analysis teams research odds"><span class="sports-label">CHOOSE YOUR LEAGUE</span><div id="sport-tabs" class="sport-tabs" role="group" aria-label="Sport league"><button type="button" data-sport="NBA" class="sport-tab selected">🏀 &nbsp; NBA</button><button type="button" data-sport="NFL" class="sport-tab">🏈 &nbsp; NFL</button><button type="button" data-sport="MLB" class="sport-tab">⚾ &nbsp; MLB</button><button type="button" data-sport="NHL" class="sport-tab">🏒 &nbsp; NHL</button></div></div>
@@ -384,7 +386,41 @@
         <div id="ng-detail" aria-live="polite"></div>
       </section>
     </div>
-    <div class="workspace-page" data-workspace="edge" hidden>
+    <div class="workspace-page" data-workspace="lab" hidden>
+      <section id="pick-lab" class="panel pick-lab" aria-labelledby="lab-title">
+        <h2 id="lab-title">Today&rsquo;s picks</h2>
+        <p class="helper-text">Load the slate once, then see the best lines, build a parlay, find price edges and track how your picks do. NBA.</p>
+        <div id="bulk-odds" class="slate-bar">
+          <div class="slate-row">
+            <button id="bulk-start" type="button" class="action-btn slate-go">Load today&rsquo;s slate</button>
+            <button id="bulk-cancel" type="button" class="action-btn outline" hidden>Cancel</button>
+            <label class="slate-field">Games<select id="bulk-day"><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="all">Next 7 days</option></select></label>
+            <label class="slate-field">Prices from<select id="slate-source"><option value="us">US sportsbooks (recommended)</option><option value="us_ex">US sportsbooks + exchanges</option><option value="all_us">All US sources (more credits)</option></select></label>
+          </div>
+          <p id="slate-source-note" class="helper-text edge-warn" role="status" hidden></p>
+          <progress id="bulk-progress" hidden value="0" max="1"></progress>
+          <p id="bulk-status" class="helper-text" role="status">Press the button to load games and prices. This uses provider credits.</p>
+          <details class="slate-options">
+            <summary>Options</summary>
+            <div id="bulk-markets" class="bulk-markets" role="group" aria-label="Markets to load"></div>
+            <div class="bulk-row"><label class="bulk-auto-label">Reload automatically<select id="bulk-auto"><option value="off">Off</option><option value="open">When I open the site</option><option value="10">Every 10 minutes</option><option value="20">Every 20 minutes</option></select></label></div>
+            <label class="bulk-market"><input type="checkbox" id="slate-analyze" checked> Check the best lines against recent games after loading (uses no credits)</label>
+            <p id="bulk-plan" class="helper-text" role="status"></p>
+          </details>
+        </div>
+        <div class="edge-tabs lab-tabs" role="group" aria-label="Picks view"><button type="button" data-lab-tab="board" aria-pressed="true">Best lines</button><button type="button" data-lab-tab="bot" aria-pressed="false">Parlay bot</button><button type="button" data-lab-tab="edges" aria-pressed="false">Price edges</button><button type="button" data-lab-tab="sim" aria-pressed="false">Simulator</button><button type="button" data-lab-tab="tracker" aria-pressed="false">My results</button></div>
+        <p id="lab-message" class="helper-text" role="status"></p>
+        <div id="lab-output"></div>
+        <div id="lab-bot" hidden>
+      <section id="parlay-bot" class="parlay-bot" aria-labelledby="bot-title">
+        <h3 id="bot-title">Parlay bot</h3>
+        <p class="helper-text">Ask in plain English, for example &ldquo;build me a 3 leg threes parlay&rdquo; or &ldquo;is Brunson over 6.5 assists worth a look?&rdquo;. It uses only the fresh prices you have loaded here, from every game you have loaded since opening the page, and compares prices only.</p>
+        <div id="bot-log" class="bot-log" role="log" aria-live="polite"></div>
+        <div id="bot-suggestions" class="bot-suggestions"></div>
+        <form id="bot-form" class="bot-form"><label for="bot-input" class="ladder-sr">Ask the parlay bot</label><input id="bot-input" type="text" maxlength="400" autocomplete="off" placeholder="Build me a parlay with Jokic in it" /><button type="submit">Ask</button></form>
+      </section>
+        </div>
+        <div id="lab-edges" hidden>
       <section id="edge-finder" class="panel edge-finder" aria-labelledby="edge-title">
         <h2 id="edge-title">+EV, arbitrage &amp; cheat sheets</h2>
         <p class="helper-text">Built from the sportsbook prices you have loaded in Line shopping (every game and market since opening the page). No extra odds requests are made.</p>
@@ -393,14 +429,7 @@
         <p id="edge-summary" class="helper-text" role="status"></p>
         <div id="edge-output"></div>
       </section>
-    </div>
-    <div class="workspace-page" data-workspace="lab" hidden>
-      <section id="pick-lab" class="panel pick-lab" aria-labelledby="lab-title">
-        <h2 id="lab-title">Pick lab</h2>
-        <p class="helper-text">Rank today&rsquo;s priced lines, simulate a player&rsquo;s stat line, then track your picks and see how accurate the numbers really were.</p>
-        <div class="edge-tabs" role="group" aria-label="Pick lab view"><button type="button" data-lab-tab="board" aria-pressed="true">Daily board</button><button type="button" data-lab-tab="sim" aria-pressed="false">Simulator</button><button type="button" data-lab-tab="tracker" aria-pressed="false">Tracker &amp; scorecard</button></div>
-        <p id="lab-message" class="helper-text" role="status"></p>
-        <div id="lab-output"></div>
+        </div>
       </section>
     </div>
     <div class="workspace-page" data-workspace="odds" hidden>
@@ -425,16 +454,6 @@
         <p id="bookmaker-note" class="helper-text" role="status">Default: regular US sportsbooks. Other regions and individual providers may have different coverage or API costs.</p>
       </details>
       <div class="price-request-action"><button id="fetch-odds" class="action-btn" type="button">Get current odds</button><p class="helper-text">Choose the matchup, market and price sources above, then request prices. Provider credits can apply.</p></div>
-      <details id="bulk-odds" class="bulk-odds">
-        <summary>Load every game at once</summary>
-        <p class="helper-text">Requests the chosen markets for every priced game on the selected day, a few at a time. The Pick lab, +EV page, parlay bot and matchup ladder then use all of them. Each request can use provider credits, and you see the size before anything runs.</p>
-        <div id="bulk-markets" class="bulk-markets" role="group" aria-label="Markets to load"></div>
-        <div class="bulk-row"><label class="bulk-auto-label">Reload automatically<select id="bulk-auto"><option value="off">Off</option><option value="open">When I open the site</option><option value="10">Every 10 minutes</option><option value="20">Every 20 minutes</option></select></label></div>
-        <p id="bulk-plan" class="helper-text" role="status"></p>
-        <div class="bulk-row"><button id="bulk-start" type="button" class="action-btn">Load all games</button><button id="bulk-cancel" type="button" class="action-btn outline" hidden>Cancel</button></div>
-        <progress id="bulk-progress" hidden value="0" max="1"></progress>
-        <p id="bulk-status" class="helper-text" role="status"></p>
-      </details>
       <div id="odds-tools" class="odds-tools" hidden><div><label for="odds-player-search">FIND SELECTION OR BOOK</label><input id="odds-player-search" type="search" placeholder="Search player…" autocomplete="off" /></div><div><label for="odds-sort">SORT LINES</label><select id="odds-sort"><option value="player">Selection A–Z</option><option value="over">Best Over price</option><option value="under">Best Under price</option></select></div><button id="clear-odds-search" class="action-btn outline" type="button">Clear search</button><small id="odds-count" role="status"></small></div>
       <section id="best-odds" class="best-odds-panel" hidden aria-label="Best available sportsbook odds comparison">
         <div class="best-head"><div><span class="eyebrow">EXACT-CONTRACT PRICE SHOPPING</span><h3>Best quoted prices</h3><p class="summary-inline">Lower break-even % means a better offered price at the exact same line. It does not prove a positive expected value.</p><p id="best-odds-summary" class="helper-text">Compares selected providers at identical player, prop, line and side.</p></div><span class="best-badge">PRICE · NOT PICK PROBABILITY</span></div>
@@ -442,13 +461,6 @@
         <div class="odds-freshness"><label><input type="checkbox" id="hide-stale" checked /> Require known timestamps ≤20 minutes old</label><span id="freshness-summary" role="status">Quote timestamps appear when providers supply them. Unknown timestamps are not considered fresh.</span></div>
         <div id="price-cards" class="price-card-grid"></div><details class="price-table-details"><summary>Open full price comparison table</summary><div class="table-scroller"><table class="best-table"><thead><tr><th>SELECTION</th><th>MARKET / LINE</th><th>BEST PROVIDER</th><th>ODDS</th><th>BREAK-EVEN</th><th>FAIR PRICE / NO-VIG</th><th>PRICE GAP</th><th>BOOKS</th><th>DETAILS</th></tr></thead><tbody id="best-odds-body"></tbody></table></div></details>
         <div class="best-foot"><p id="tools-comparison-note" class="helper-text">Unreviewed settlement terms: price-only comparison.</p><small id="best-odds-count" role="status">—</small><p id="best-odds-action" class="helper-text" role="status"></p><small>“Improvement” is the percentage-point reduction in implied break-even probability versus the worst available quote for the <b>same side and exact line</b>. It is not estimated profit or predictive edge. Quotes may be stale; expand rankings for timestamps. A single provider has no comparable improvement.</small></div>
-      </section>
-      <section id="parlay-bot" class="parlay-bot" aria-labelledby="bot-title">
-        <h3 id="bot-title">Parlay bot</h3>
-        <p class="helper-text">Ask in plain English, for example &ldquo;build me a 3 leg threes parlay&rdquo; or &ldquo;is Brunson over 6.5 assists worth a look?&rdquo;. It uses only the fresh prices you have loaded here, from every game you have loaded since opening the page, and compares prices only.</p>
-        <div id="bot-log" class="bot-log" role="log" aria-live="polite"></div>
-        <div id="bot-suggestions" class="bot-suggestions"></div>
-        <form id="bot-form" class="bot-form"><label for="bot-input" class="ladder-sr">Ask the parlay bot</label><input id="bot-input" type="text" maxlength="400" autocomplete="off" placeholder="Build me a parlay with Jokic in it" /><button type="submit">Ask</button></form>
       </section>
       <div class="api-message" id="api-message"><div class="empty-symbol">◈</div><div><strong>Connect real sportsbook lines</strong><p>Paste and verify your key in the setup form above to load available matchups. Prices and events will appear here.</p></div></div><div id="odds-results" class="odds-results" aria-live="polite"></div><div id="odds-footer" class="odds-footer" hidden></div>
       <p class="helper-text market-credit-note">Get current odds bypasses the short cache and can use provider credits. Filters, quote-age updates and saved-history reads do not call the odds provider. No background odds polling.</p>
