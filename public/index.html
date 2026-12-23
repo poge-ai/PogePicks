@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="/parlay-bot.css" />
   <link rel="stylesheet" href="/edge-finder.css" />
   <link rel="stylesheet" href="/lab.css" />
+  <link rel="stylesheet" href="/bulk-odds.css" />
   <link rel="stylesheet" href="/nba-games.css" />
   <link rel="stylesheet" href="/skin.css" />
   <link rel="stylesheet" href="/declutter.css" />
@@ -424,6 +425,16 @@
         <p id="bookmaker-note" class="helper-text" role="status">Default: regular US sportsbooks. Other regions and individual providers may have different coverage or API costs.</p>
       </details>
       <div class="price-request-action"><button id="fetch-odds" class="action-btn" type="button">Get current odds</button><p class="helper-text">Choose the matchup, market and price sources above, then request prices. Provider credits can apply.</p></div>
+      <details id="bulk-odds" class="bulk-odds">
+        <summary>Load every game at once</summary>
+        <p class="helper-text">Requests the chosen markets for every priced game on the selected day, a few at a time. The Pick lab, +EV page, parlay bot and matchup ladder then use all of them. Each request can use provider credits, and you see the size before anything runs.</p>
+        <div id="bulk-markets" class="bulk-markets" role="group" aria-label="Markets to load"></div>
+        <div class="bulk-row"><label class="bulk-auto-label">Reload automatically<select id="bulk-auto"><option value="off">Off</option><option value="open">When I open the site</option><option value="10">Every 10 minutes</option><option value="20">Every 20 minutes</option></select></label></div>
+        <p id="bulk-plan" class="helper-text" role="status"></p>
+        <div class="bulk-row"><button id="bulk-start" type="button" class="action-btn">Load all games</button><button id="bulk-cancel" type="button" class="action-btn outline" hidden>Cancel</button></div>
+        <progress id="bulk-progress" hidden value="0" max="1"></progress>
+        <p id="bulk-status" class="helper-text" role="status"></p>
+      </details>
       <div id="odds-tools" class="odds-tools" hidden><div><label for="odds-player-search">FIND SELECTION OR BOOK</label><input id="odds-player-search" type="search" placeholder="Search player…" autocomplete="off" /></div><div><label for="odds-sort">SORT LINES</label><select id="odds-sort"><option value="player">Selection A–Z</option><option value="over">Best Over price</option><option value="under">Best Under price</option></select></div><button id="clear-odds-search" class="action-btn outline" type="button">Clear search</button><small id="odds-count" role="status"></small></div>
       <section id="best-odds" class="best-odds-panel" hidden aria-label="Best available sportsbook odds comparison">
         <div class="best-head"><div><span class="eyebrow">EXACT-CONTRACT PRICE SHOPPING</span><h3>Best quoted prices</h3><p class="summary-inline">Lower break-even % means a better offered price at the exact same line. It does not prove a positive expected value.</p><p id="best-odds-summary" class="helper-text">Compares selected providers at identical player, prop, line and side.</p></div><span class="best-badge">PRICE · NOT PICK PROBABILITY</span></div>
