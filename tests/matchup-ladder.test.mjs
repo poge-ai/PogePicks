@@ -103,10 +103,11 @@ test('reliability tiers follow the sample size',()=>{
 
 test('saved picks restore only real team codes and valid rungs, and fall back safely',()=>{
   const codes=['BOS','CHA','WAS'];
-  assert.deepEqual(parseSavedLadder(JSON.stringify({opponents:['WAS','XXX','WAS',7,'CHA'],thresholds:[30,10]}),codes),{opponents:['WAS','CHA'],thresholds:[10,30]});
-  assert.deepEqual(parseSavedLadder(JSON.stringify({opponents:['WAS'],thresholds:[]}),codes),{opponents:['WAS'],thresholds:DEFAULT_THRESHOLDS});
-  for(const bad of [null,undefined,'','not json','[]','null','"x"',JSON.stringify({opponents:'WAS',thresholds:'20'}),'x'.repeat(6000)])assert.deepEqual(parseSavedLadder(bad,codes),{opponents:[],thresholds:DEFAULT_THRESHOLDS},String(bad).slice(0,12));
+  assert.deepEqual(parseSavedLadder(JSON.stringify({opponents:['WAS','XXX','WAS',7,'CHA'],thresholds:[30,10]}),codes),{opponents:['WAS','CHA'],thresholds:[10,30],threesThresholds:[2,3,4]});
+  assert.deepEqual(parseSavedLadder(JSON.stringify({opponents:['WAS'],thresholds:[]}),codes),{opponents:['WAS'],thresholds:DEFAULT_THRESHOLDS,threesThresholds:[2,3,4]});
+  for(const bad of [null,undefined,'','not json','[]','null','"x"',JSON.stringify({opponents:'WAS',thresholds:'20'}),'x'.repeat(6000)])assert.deepEqual(parseSavedLadder(bad,codes),{opponents:[],thresholds:DEFAULT_THRESHOLDS,threesThresholds:[2,3,4]},String(bad).slice(0,12));
   const result=parseSavedLadder(null,codes);result.thresholds.push(99);assert.deepEqual(DEFAULT_THRESHOLDS,[15,20,25],'defaults are never shared or mutated');
+  assert.deepEqual(parseSavedLadder(JSON.stringify({opponents:[],threesThresholds:[5,1]}),codes).threesThresholds,[1,5]);
 });
 
 test('a perfect record over a handful of games never earns the green "edge holds" verdict',()=>{
@@ -125,4 +126,12 @@ test('a player\u2019s roster position picks the ranking bucket, and weak teams e
   assert.deepEqual(weakTeams(rankings,'PG',{exclude:['CHI']}),['WAS'],'the player\u2019s own team is never his opponent');
   for(const bad of [null,undefined,{},{buckets:{}},{buckets:{PG:'x'}},{buckets:{PG:[null,{weak:true},{team:5,weak:true}]}}])assert.deepEqual(weakTeams(bad,'PG'),[]);
   assert.deepEqual(weakTeams(rankings,'SG'),[]);assert.deepEqual(weakTeams(rankings,'C'),[]);
+});
+
+test('weak teams come from the chosen stat\'s rankings',()=>{
+  const rankings={buckets:{PG:[{team:'AAA',weak:true}]},threesBuckets:{PG:[{team:'BBB',weak:true},{team:'CCC',weak:false}]}};
+  assert.deepEqual(weakTeams(rankings,'PG'),['AAA']);
+  assert.deepEqual(weakTeams(rankings,'PG',{stat:'threes'}),['BBB']);
+  assert.deepEqual(weakTeams(rankings,'PG',{stat:'threes',exclude:['BBB']}),[]);
+  assert.deepEqual(weakTeams({buckets:{}},'PG',{stat:'threes'}),[]);
 });

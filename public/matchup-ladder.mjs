@@ -13,6 +13,8 @@ import {wilson} from './research.mjs';
 import {positionLabel} from './positions.mjs';
 
 export const DEFAULT_THRESHOLDS=[15,20,25];
+export const DEFAULT_THREES_THRESHOLDS=[2,3,4];
+export const LADDER_STATS={points:{label:'points',single:'point',defaults:DEFAULT_THRESHOLDS,buckets:'buckets'},threes:{label:'3-pointers',single:'3-pointer',defaults:DEFAULT_THREES_THRESHOLDS,buckets:'threesBuckets'}};
 export const MAX_RUNGS=6;
 /** An edge is only called "holding" with at least this many games against the picked teams, however good the range looks. */
 export const MIN_GAMES_TO_TRUST=10;
@@ -89,13 +91,14 @@ export function matchupLadder(rows,{thresholds=DEFAULT_THRESHOLDS,opponents=[],p
 
 /** Restores saved picks from browser storage; anything unexpected falls back to the defaults. */
 export function parseSavedLadder(raw,validCodes=[]){
-  const fallback={opponents:[],thresholds:[...DEFAULT_THRESHOLDS]};
+  const fallback={opponents:[],thresholds:[...DEFAULT_THRESHOLDS],threesThresholds:[...DEFAULT_THREES_THRESHOLDS]};
   if(typeof raw!=='string'||raw.length>5000)return fallback;
   try{
     const data=JSON.parse(raw),valid=new Set(validCodes);
     const opponents=[...new Set((Array.isArray(data?.opponents)?data.opponents:[]).filter(code=>typeof code==='string'&&valid.has(code)))];
     const thresholds=cleanThresholds(data?.thresholds);
-    return {opponents,thresholds:thresholds.length?thresholds:[...DEFAULT_THRESHOLDS]};
+    const threesThresholds=cleanThresholds(data?.threesThresholds);
+    return {opponents,thresholds:thresholds.length?thresholds:[...DEFAULT_THRESHOLDS],threesThresholds:threesThresholds.length?threesThresholds:[...DEFAULT_THREES_THRESHOLDS]};
   }catch{return fallback;}
 }
 
@@ -103,8 +106,9 @@ export function parseSavedLadder(raw,validCodes=[]){
 export const bucketForPlayer=positionLabel;
 
 /** Team codes flagged as weak defenses for a bucket, leaving out any teams in `exclude` (the player's own team). */
-export function weakTeams(rankings,bucket,{exclude=[]}={}){
-  const rows=Array.isArray(rankings?.buckets?.[bucket])?rankings.buckets[bucket]:[];
+export function weakTeams(rankings,bucket,{exclude=[],stat='points'}={}){
+  const group=rankings?.[LADDER_STATS[stat]?.buckets||'buckets'];
+  const rows=Array.isArray(group?.[bucket])?group[bucket]:[];
   const skip=new Set(exclude);
   return rows.filter(row=>row?.weak===true&&typeof row.team==='string'&&!skip.has(row.team)).map(row=>row.team);
 }

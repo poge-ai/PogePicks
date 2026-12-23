@@ -1,4 +1,5 @@
 import {findUniqueByName} from './player-name.mjs';
+import {initParlayBot} from './parlay-bot-view.mjs';
 import {initPickList} from './pick-list-view.mjs';
 import {prepareGeneratorSections} from './generator-sections.mjs';
 import {initSoccer} from './soccer-view.mjs';
@@ -40,6 +41,7 @@ try{const value=Number(localStorage.getItem(LINE_STEP_KEY));if([.5,1,5].includes
 let sourcePicker=null;
 let latestOdds=null;
 let allComparisons=[];
+const botPool=new Map();
 function selectedBooks(){return sourcePicker?.raw||'us';}
 function clearOddsView(){historyView.clear();$('market-mapping').hidden=true;latestOdds=null;allComparisons=[];workbench.marketChanged();document.getElementById('odds-tools').hidden=true;document.getElementById('odds-results').replaceChildren();document.getElementById('odds-footer').hidden=true;document.getElementById('best-odds').hidden=true;document.getElementById('best-odds-body').replaceChildren();$('price-cards').replaceChildren();}
 const $ = id => document.getElementById(id);
@@ -284,12 +286,12 @@ function renderWatchlist(){
 let ladderView=null;
 /** Matchup ladder input: every loaded points game for the selected NBA player, regardless of the home/away split or game window. */
 function ladderContext(){
- if(state.sport!=='NBA')return {available:false,reason:'The matchup ladder covers NBA points. Choose NBA to use it.'};
+ if(state.sport!=='NBA')return {available:false,reason:'The matchup ladder covers NBA points and 3-pointers. Choose NBA to use it.'};
  if(state.mode!=='player'||!state.entity)return {available:false,reason:'Choose an NBA player to build a matchup ladder.'};
  if(state.isDemo||state.dataMode==='demo')return {available:false,reason:'This is fictional example data. Load real game logs to use the matchup ladder.'};
  const rows=derivedGameRows(state.rows,'NBA','player',state.entity,'points');
  if(!rows.length)return {available:false,reason:'No recorded points for this player yet. Wait for the game logs to load.'};
- return {available:true,rows,player:state.entity,ownTeam:state.teamCode,position:selectedPlayer()?.position||''};
+ return {available:true,rows,rowsByStat:{points:rows,threes:derivedGameRows(state.rows,'NBA','player',state.entity,'threes')},player:state.entity,ownTeam:state.teamCode,position:selectedPlayer()?.position||''};
 }
 function renderResearch(){
  const rows=shownRows(),report=researchEstimate(rows,state.target,state.direction);
@@ -520,6 +522,8 @@ function renderOddsView(){
  if(!latestOdds)return;
  const engine=marketOffers(workbench.filterQuotes(latestOdds.outcomes),{freshOnly:$('hide-stale').checked});
  allComparisons=engine.offers;
+ botPool.set(`${latestOdds.eventId}|${latestOdds.market}`,engine.offers.map(o=>({...o,eventId:latestOdds.eventId,eventLabel:latestOdds.eventLabel,sportKey:latestOdds.sport})));
+ if(botPool.size>40)botPool.delete(botPool.keys().next().value);
  text('tools-comparison-note',workbench.state.preferences?.strictRules?'Strict comparison: incomplete or unreviewed terms are isolated by book.':workbench.state.rules.length?'Recorded settlement-rule groups are kept separate. Unreviewed groups remain price-only comparisons.':'Unreviewed settlement terms: price-only comparison. Add reviewed policies in Research tools.');
  const q=quoteSummary(engine.allQuotes.map(best=>({best})));
  text('freshness-summary',`${q.recent} recent · ${q.aging} aging · ${q.stale} stale · ${q.unknown} unknown. ${engine.excluded} quotes excluded before ranking; ${engine.rejected+(latestOdds.rejected||0)} invalid/ambiguous records rejected. No-vig requires complete same-book prices with known times ≤20 minutes old.`);
@@ -860,3 +864,8 @@ const workspaces=initWorkspace();
 initGameRefresh({getPage:()=>workspaces.active,refreshGames:async()=>workspaces.active==='soccer'?soccerView.refreshGames({background:true}):workspaces.active==='football'?footballView.refreshGames({background:true}):workspaces.active==='generator'?generatorView.refreshGames({background:true}):workspaces.active==='baseball'?baseballView.refreshGames({background:true}):workspaces.active==='hockey'?hockeyView.refreshGames({background:true}):(await Promise.all([fetchSchedule(false,{background:true}),state.connected?fetchEvents(false,{background:true}):true])).every(r=>r!==false),refreshScores:()=>workspaces.active==='teams'?teamResearchView.refresh():state.mode==='team'&&state.dataMode==='live'&&!$('refresh-player-logs').disabled?loadLiveLogs(true):Promise.resolve()});
 
 setInterval(()=>{if(latestOdds&&!document.hidden&&workspaces.active==='odds')renderOddsView();},60_000);
+
+initParlayBot({
+ getPool:()=>[...botPool.values()].flat().filter(o=>o.sportKey==='NBA'),
+ addLeg:c=>comboBuilder.add({sport:'NBA',participant:c.participant,market:c.market,line:c.point,side:c.side,price:c.price,eventId:c.eventId,eventLabel:c.eventLabel,bookmaker:c.bookmaker,quotedAt:c.updatedAt||'',source:'odds'})
+});

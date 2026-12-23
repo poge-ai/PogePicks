@@ -15,6 +15,10 @@ A sportsbook offers alternate points lines for a player (15+, 20+, 25+), each wi
 
 Against the picked teams he reached 15+ in 18 of 20 games (90%). A book offering −600 implies 85.7%, so the gap is about 4.3 points. Fair odds at 90% are −900, so any price better than −900 looks favorable on paper.
 
+## Points or 3-pointers
+
+Use the **Stat** menu to switch the ladder between points (15+, 20+, 25+) and 3-pointers made (2+, 3+, 4+). Threes rankings count the 3-pointers each defense allowed to players at a position, read from the same box scores. A game counts toward threes rankings only when every player's 3PT cell was readable. Prices you type are kept separately for each stat.
+
 ## Where the defense rankings come from
 
 PogePicks computes them itself from ESPN's public game box scores. For each team it adds up the points scored against it by opposing players, grouped by the position ESPN lists for each player, over the team's last 20 completed regular-season games. Rank 1 allows the most points to that position. Buckets are PG, SG, SF, PF, C, plus G (PG, SG and G) and F (SF, PF and F). A combined label such as G-F counts as its first part.

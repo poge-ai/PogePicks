@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="/multi-game.css" />
   <link rel="stylesheet" href="/player-research.css" />
   <link rel="stylesheet" href="/matchup-ladder.css" />
+  <link rel="stylesheet" href="/parlay-bot.css" />
   <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -327,11 +328,12 @@
         <p id="matchup-explainer" class="research-disclaimer">These are descriptive past-game scenarios, not a calibrated next-game prediction.</p>
       </div>
       <div class="context-section ladder-section" id="matchup-ladder">
-        <div class="context-title"><h3>Matchup ladder · NBA points vs weak defenses</h3><p>How often has this player reached each points line against the teams you pick, and does a sportsbook price beat that rate?</p></div>
+        <div class="context-title"><h3>Matchup ladder · NBA points or 3-pointers vs weak defenses</h3><p>How often has this player reached each line against the teams you pick, and does a sportsbook price beat that rate?</p></div>
         <p id="ladder-unavailable" class="helper-text" role="status">Choose an NBA player to build a matchup ladder.</p>
         <div id="ladder-body" hidden>
           <p class="helper-text">Player: <b id="ladder-player">—</b>. Defenses are ranked from ESPN box scores: the points each team allowed to players listed at a position over its last 20 games. Use the button to pick the 10 weakest, or choose teams yourself.</p>
           <div class="ladder-ranking">
+            <label for="ladder-stat">Stat</label><select id="ladder-stat"><option value="points">Points</option><option value="threes">3-pointers made</option></select>
             <label for="ladder-position">Position</label><select id="ladder-position"></select>
             <button type="button" id="ladder-use-weak" class="action-btn" disabled>Pick the 10 weakest defenses</button>
             <span id="ladder-pick-note" class="helper-text" role="status"></span>
@@ -340,12 +342,12 @@
           <details class="ladder-ranking-details"><summary>See the full ranking</summary><ol id="ladder-ranking-list" class="ladder-ranking-list"></ol></details>
           <fieldset class="ladder-fieldset"><legend>Weak defenses to count <small>(number is games this player has played against that team)</small></legend>
             <div id="ladder-teams" class="ladder-teams"></div>
-            <div class="ladder-tools"><button type="button" id="ladder-clear" class="action-btn outline">Clear picks</button><label for="ladder-thresholds">Points ladder</label><input id="ladder-thresholds" type="text" autocomplete="off" value="15, 20, 25" aria-describedby="ladder-threshold-note"><span id="ladder-threshold-note" class="helper-text" role="status"></span></div>
+            <div class="ladder-tools"><button type="button" id="ladder-clear" class="action-btn outline">Clear picks</button><label for="ladder-thresholds" id="ladder-thresholds-label">Points ladder</label><input id="ladder-thresholds" type="text" autocomplete="off" value="15, 20, 25" aria-describedby="ladder-threshold-note"><span id="ladder-threshold-note" class="helper-text" role="status"></span></div>
           </fieldset>
           <p id="ladder-summary" class="helper-text" role="status"></p>
           <p id="ladder-warnings" class="helper-text ladder-warning" role="status"></p>
           <div class="ladder-scroll"><table class="ladder-table">
-            <caption class="ladder-sr">Hit rate at each points line against the picked teams, compared with the sportsbook price</caption>
+            <caption class="ladder-sr" id="ladder-caption">Hit rate at each points line against the picked teams, compared with the sportsbook price</caption>
             <thead><tr><th scope="col">Line</th><th scope="col">Reached it</th><th scope="col">True probability</th><th scope="col">95% range</th><th scope="col">Fair odds</th><th scope="col">Book odds</th><th scope="col">Book implies</th><th scope="col">Edge</th><th scope="col">Read</th></tr></thead>
             <tbody id="ladder-rows"></tbody>
           </table></div>
@@ -392,6 +394,13 @@
         <div class="odds-freshness"><label><input type="checkbox" id="hide-stale" checked /> Require known timestamps ≤20 minutes old</label><span id="freshness-summary" role="status">Quote timestamps appear when providers supply them. Unknown timestamps are not considered fresh.</span></div>
         <div id="price-cards" class="price-card-grid"></div><details class="price-table-details"><summary>Open full price comparison table</summary><div class="table-scroller"><table class="best-table"><thead><tr><th>SELECTION</th><th>MARKET / LINE</th><th>BEST PROVIDER</th><th>ODDS</th><th>BREAK-EVEN</th><th>FAIR PRICE / NO-VIG</th><th>PRICE GAP</th><th>BOOKS</th><th>DETAILS</th></tr></thead><tbody id="best-odds-body"></tbody></table></div></details>
         <div class="best-foot"><p id="tools-comparison-note" class="helper-text">Unreviewed settlement terms: price-only comparison.</p><small id="best-odds-count" role="status">—</small><p id="best-odds-action" class="helper-text" role="status"></p><small>“Improvement” is the percentage-point reduction in implied break-even probability versus the worst available quote for the <b>same side and exact line</b>. It is not estimated profit or predictive edge. Quotes may be stale; expand rankings for timestamps. A single provider has no comparable improvement.</small></div>
+      </section>
+      <section id="parlay-bot" class="parlay-bot" aria-labelledby="bot-title">
+        <h3 id="bot-title">Parlay bot</h3>
+        <p class="helper-text">Ask in plain English, for example &ldquo;build me a 3 leg threes parlay&rdquo; or &ldquo;is Brunson over 6.5 assists worth a look?&rdquo;. It uses only the fresh prices you have loaded here, from every game you have loaded since opening the page, and compares prices only.</p>
+        <div id="bot-log" class="bot-log" role="log" aria-live="polite"></div>
+        <div id="bot-suggestions" class="bot-suggestions"></div>
+        <form id="bot-form" class="bot-form"><label for="bot-input" class="ladder-sr">Ask the parlay bot</label><input id="bot-input" type="text" maxlength="400" autocomplete="off" placeholder="Build me a parlay with Jokic in it" /><button type="submit">Ask</button></form>
       </section>
       <div class="api-message" id="api-message"><div class="empty-symbol">◈</div><div><strong>Connect real sportsbook lines</strong><p>Paste and verify your key in the setup form above to load available matchups. Prices and events will appear here.</p></div></div><div id="odds-results" class="odds-results" aria-live="polite"></div><div id="odds-footer" class="odds-footer" hidden></div>
       <p class="helper-text market-credit-note">Get current odds bypasses the short cache and can use provider credits. Filters, quote-age updates and saved-history reads do not call the odds provider. No background odds polling.</p>
