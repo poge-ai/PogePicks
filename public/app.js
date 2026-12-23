@@ -1,6 +1,7 @@
 import {findUniqueByName} from './player-name.mjs';
 import {initParlayBot} from './parlay-bot-view.mjs';
 import {initEdgeFinder} from './edge-finder-view.mjs';
+import {initLab} from './lab-view.mjs';
 import {initNbaGames} from './nba-games-view.mjs';
 import {initPickList} from './pick-list-view.mjs';
 import {prepareGeneratorSections} from './generator-sections.mjs';
@@ -876,6 +877,9 @@ initParlayBot({
 
 edgeFinder=initEdgeFinder({getPool:()=>[...botPool.values()].flat().filter(o=>o.sportKey==='NBA')});
 window.addEventListener('pogepicks:workspace',event=>{if(event.detail?.workspace==='edge')edgeFinder.render();});
+
+const pickLab=initLab({getPool:()=>[...botPool.values()].flat().filter(o=>o.sportKey==='NBA')});
+window.addEventListener('pogepicks:workspace',event=>{if(event.detail?.workspace==='lab')pickLab.render();});
 
 const nbaGames=initNbaGames();
 window.addEventListener('pogepicks:workspace',event=>{if(event.detail?.workspace==='games')nbaGames.open();});

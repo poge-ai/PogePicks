@@ -1,0 +1,3 @@
+/** Primary team colours used for small badges. Colours only: no logos or trademarked artwork are shipped. */
+const C={ATL:'#c8102e',BOS:'#007a33',BKN:'#6b7280',CHA:'#1d8fa0',CHI:'#ce1141',CLE:'#860038',DAL:'#0064b1',DEN:'#fec524',DET:'#c8102e',GSW:'#1d428a',HOU:'#ce1141',IND:'#fdbb30',LAC:'#c8102e',LAL:'#7c3aed',MEM:'#5d76a9',MIA:'#98002e',MIL:'#00471b',MIN:'#236192',NOP:'#85714d',NYK:'#f58426',OKC:'#007ac1',ORL:'#0077c0',PHI:'#006bb6',PHX:'#e56020',POR:'#e03a3e',SAC:'#5a2d81',SAS:'#8a8d8f',TOR:'#ce1141',UTA:'#f9a01b',WAS:'#e31837'};
+export const teamColor=code=>C[String(code||'').toUpperCase()]||null;

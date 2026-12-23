@@ -12,6 +12,11 @@
 - Test fixtures no longer use fixed calendar dates, so the browser check works at any time of year.
 - The ladder is descriptive history, not a forecast. An edge is only labelled as holding when the low end of the 95% range still beats the price and at least 10 games were played against the picked teams. Prices are never fetched or saved.
 
+
+## Unreleased — Pick lab
+- New Pick lab page: daily board (books fair price blended with a simulation, injury flags), player-stat simulator, pick tracker with automatic grading, and an accuracy scorecard (Brier score, calibration, comparison with the market price).
+- Team colour badges on the new page. Details: `docs/PICK_LAB.md`.
+
 ## v1.22.0 — Multi-game scans and shared picks (November 4, 2026)
 
 - Select up to six verified price-feed games in NBA/NFL/MLB/NHL, with sequential per-game requests, independent quote/history context and partial-failure results. Open a full game report, refresh its actual event, or export the batch. Respect existing market, site, odds, fee and profile filters; do not reuse a single-game player selection across matchups.
