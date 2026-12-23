@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/soccer.css" />
   <link rel="stylesheet" href="/multi-game.css" />
   <link rel="stylesheet" href="/player-research.css" />
+  <link rel="stylesheet" href="/matchup-ladder.css" />
   <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -324,6 +325,25 @@
         <p id="matchup-location" class="helper-text">Home/away context appears when known.</p>
         <div class="context-reset-line"><button type="button" class="action-btn outline" id="reset-context">Reset location, opponent &amp; scenario</button><span id="context-reset-state" class="helper-text" role="status"></span></div><div id="projection-summary" class="explain-summary">Projection summary: with enough real game logs, compare the recent-form baseline with your line. Above or below the line does not equal the chance of winning a bet.</div>
         <p id="matchup-explainer" class="research-disclaimer">These are descriptive past-game scenarios, not a calibrated next-game prediction.</p>
+      </div>
+      <div class="context-section ladder-section" id="matchup-ladder">
+        <div class="context-title"><h3>Matchup ladder · NBA points vs weak defenses</h3><p>How often has this player reached each points line against the teams you pick, and does a sportsbook price beat that rate?</p></div>
+        <p id="ladder-unavailable" class="helper-text" role="status">Choose an NBA player to build a matchup ladder.</p>
+        <div id="ladder-body" hidden>
+          <p class="helper-text">Player: <b id="ladder-player">—</b>. PogePicks does not supply defense-by-position rankings. Pick the teams that rank in the bottom 10 against this player’s position from a source you trust.</p>
+          <fieldset class="ladder-fieldset"><legend>Weak defenses to count <small>(number is games this player has played against that team)</small></legend>
+            <div id="ladder-teams" class="ladder-teams"></div>
+            <div class="ladder-tools"><button type="button" id="ladder-clear" class="action-btn outline">Clear picks</button><label for="ladder-thresholds">Points ladder</label><input id="ladder-thresholds" type="text" autocomplete="off" value="15, 20, 25" aria-describedby="ladder-threshold-note"><span id="ladder-threshold-note" class="helper-text" role="status"></span></div>
+          </fieldset>
+          <p id="ladder-summary" class="helper-text" role="status"></p>
+          <p id="ladder-warnings" class="helper-text ladder-warning" role="status"></p>
+          <div class="ladder-scroll"><table class="ladder-table">
+            <caption class="ladder-sr">Hit rate at each points line against the picked teams, compared with the sportsbook price</caption>
+            <thead><tr><th scope="col">Line</th><th scope="col">Reached it</th><th scope="col">True probability</th><th scope="col">95% range</th><th scope="col">Fair odds</th><th scope="col">Book odds</th><th scope="col">Book implies</th><th scope="col">Edge</th><th scope="col">Read</th></tr></thead>
+            <tbody id="ladder-rows"></tbody>
+          </table></div>
+          <p class="research-disclaimer">True probability here is only the share of past games against your picked teams where he reached the line. It is not a forecast: it ignores injuries, minutes, pace and who guards him, and a sample this small cannot tell 90% from 75%. Edge is true probability minus the probability the book’s price implies. The 95% range and the Read column show whether the edge survives that uncertainty. Prices are never fetched or saved.</p>
+        </div>
       </div>
       <p id="research-note" class="research-disclaimer" role="status">Historical statistics are descriptive, not guaranteed future outcomes.</p>
       <div class="research-buttons"><button class="action-btn outline" id="download-backtest" disabled type="button">Download backtest CSV</button></div>

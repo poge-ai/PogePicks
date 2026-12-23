@@ -30,6 +30,7 @@ import {barChart} from './charts.mjs';
 import {initReading} from './reading-view.mjs';
 import {initGenerator} from './generator-view.mjs';
 import {COMBO_MARKETS} from './combo.mjs';
+import {initMatchupLadder} from './matchup-ladder-view.mjs';
 
 const LINE_STEP_KEY='pogepicks_line_step_v179';
 let lineIncrement=.5;
@@ -279,6 +280,16 @@ function renderWatchlist(){
   entry.append(desc,remove);box.append(entry);
  }
 }
+let ladderView=null;
+/** Matchup ladder input: every loaded points game for the selected NBA player, regardless of the home/away split or game window. */
+function ladderContext(){
+ if(state.sport!=='NBA')return {available:false,reason:'The matchup ladder covers NBA points. Choose NBA to use it.'};
+ if(state.mode!=='player'||!state.entity)return {available:false,reason:'Choose an NBA player to build a matchup ladder.'};
+ if(state.isDemo||state.dataMode==='demo')return {available:false,reason:'This is fictional example data. Load real game logs to use the matchup ladder.'};
+ const rows=derivedGameRows(state.rows,'NBA','player',state.entity,'points');
+ if(!rows.length)return {available:false,reason:'No recorded points for this player yet. Wait for the game logs to load.'};
+ return {available:true,rows,player:state.entity,ownTeam:state.teamCode};
+}
 function renderResearch(){
  const rows=shownRows(),report=researchEstimate(rows,state.target,state.direction);
  const real=state.dataMode!=='demo',eligible=real&&state.mode==='player';
@@ -295,6 +306,7 @@ function renderResearch(){
  text('research-note',!real?'Fictional example data. No actionable probability or validation available.':!eligible?'Choose a player with real game logs.':report.decided<20?`Small sample (${report.decided} decided games). Not enough evidence for a stable estimate.`:'Historical estimate only. No opponent/pace/injury adjustment or demonstrated calibration; this is NOT a reliable next-game hit probability.');
  $('download-backtest').disabled=!eligible||backtest.tested===0;
  renderMatchupProjection();
+ ladderView?.render(ladderContext());
 }
 function renderMatchupProjection(){
   const box=$('matchup-explainer');
@@ -821,6 +833,7 @@ const historyView=initMarketHistory();
 const oddsGamePicker=initGamePicker({day:$('event-day'),select:$('event-select'),note:$('event-days-note'),onChange:()=>clearOddsView()});
 const comboBuilder=initComboBuilder({navigate:target=>workspaces.go(target)});
 const teamResearchView=initTeamResearch(state.sport,{prepareCombo:value=>comboBuilder.prepare(value)});
+ladderView=initMatchupLadder();
 configureEvents();
 if(!TEAMS[state.sport].some(t=>t.code===state.teamCode))state.teamCode=TEAMS[state.sport][0].code;
 updateMarketOptions(storedPreferences?.market||'');

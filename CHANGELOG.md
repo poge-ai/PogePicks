@@ -1,3 +1,8 @@
+## Unreleased — Matchup ladder
+
+- Add a **Matchup ladder** to Deeper research for NBA player points. Pick the teams that rank in the bottom 10 on defense against the player's position, set a points ladder (default 15+, 20+, 25+) and enter the sportsbook's American odds for each rung. Each rung shows how often he reached it against those teams, a 95% range, the fair odds that rate implies, the probability the book's price implies, and the difference. See [the matchup ladder guide](docs/MATCHUP_LADDER.md).
+- The ladder is descriptive history, not a forecast. PogePicks does not supply defense-by-position rankings, so the team list is chosen by you. An edge is only labelled as holding when the low end of the 95% range still beats the price and at least 10 games were played against the picked teams. Prices are never fetched or saved.
+
 ## v1.22.0 — Multi-game scans and shared picks (November 4, 2026)
 
 - Select up to six verified price-feed games in NBA/NFL/MLB/NHL, with sequential per-game requests, independent quote/history context and partial-failure results. Open a full game report, refresh its actual event, or export the batch. Respect existing market, site, odds, fee and profile filters; do not reuse a single-game player selection across matchups.
