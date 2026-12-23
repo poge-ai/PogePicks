@@ -3,6 +3,8 @@ import {initParlayBot} from './parlay-bot-view.mjs';
 import {initEdgeFinder} from './edge-finder-view.mjs';
 import {initLab} from './lab-view.mjs';
 import {altPrice} from './alt-lines.mjs';
+import {initBulkOdds} from './bulk-odds-view.mjs';
+import {dayKey as gameDayKey} from './game-picker.mjs';
 import {readLines,writeLines,recordSnapshots} from './closing-lines.mjs';
 import {initNbaGames} from './nba-games-view.mjs';
 import {initPickList} from './pick-list-view.mjs';
@@ -487,11 +489,19 @@ async function fetchEvents(force=false,{background=false}={}) {
   try { const response=await request(`/api/events?sport=${encodeURIComponent(SPORT_KEYS[sport])}&days=7${force?'&refresh=1':''}`);
     if(token!==eventsToken||sport!==state.sport)return;
     const events=response.events||[];
-    oddsGamePicker.setData(response);if(background&&previousEvent===$('event-select').value&&previousGame===JSON.stringify(oddsGamePicker.selectedEvent))return true;clearOddsView();
+    oddsGamePicker.setData(response);bulkOdds.refreshOptions();if(!background)bulkOdds.autoOpen();if(background&&previousEvent===$('event-select').value&&previousGame===JSON.stringify(oddsGamePicker.selectedEvent))return true;clearOddsView();
     if (events.length) {apiMessage('Select a matchup and market',`${events.length} matchups matched the independent schedule. ${response.unverifiedCount||0} provider events were excluded because their date, time, or teams could not be confirmed. Press “Get current odds” to request prices.${response.scheduleWarning?` Note: ${response.scheduleWarning}`:''}`);}
     else apiMessage('No verified odds matchups',`The Odds API currently has no ${sport} games that match the independent schedule. ${response.unverifiedCount||0} unmatched events were hidden. Check the schedule panel below for the official fixture list.${response.scheduleWarning?` Note: ${response.scheduleWarning}`:''}`);
   } catch(error){if(token!==eventsToken||sport!==state.sport)return;apiMessage('Could not load games',error.message,true);oddsGamePicker.clear('No events available');clearOddsView();return false;}
   finally{if(token===eventsToken){eventsLoading=false;$('fetch-events').disabled=!state.connected;text('fetch-events','Refresh events');}}
+}
+async function fetchOddsFor(item){
+ const profile=workbench.state.profiles.find(p=>p.id===workbench.state.activeProfileId),selection=sourceForProfile(selectedBooks(),profile).effective;
+ return request(`/api/event-odds?${new URLSearchParams({sport:SPORT_KEYS[item.sport],eventId:item.eventId,market:item.market,books:selection.id})}`);
+}
+function ingestBulk(item,response){
+ const outcomes=response.outcomes||[],engine=marketOffers(workbench.filterQuotes(outcomes),{freshOnly:$('hide-stale').checked});
+ storeOffers(engine.offers,{eventId:item.eventId,market:item.market,eventLabel:item.label,sport:item.sport,startsAt:response.event?.startsAt||item.startsAt});
 }
 async function fetchOdds(refresh=false) {
   if(oddsLoading)return;
@@ -524,13 +534,17 @@ function addQuoteToCombo(quote,{participant,market,line,side}){
  comboBuilder.add({sport:'NBA',participant,market,line,side,price:quote.price,eventId:latestOdds.eventId,
    eventLabel:latestOdds.eventLabel,bookmaker:quote.bookmaker,quotedAt:quote.updatedAt||'',source:'odds'});
 }
+/** Keeps the latest offers for one game and market where the Pick lab, +EV page, parlay bot and ladder can read them. */
+function storeOffers(offers,{eventId,market,eventLabel,sport,startsAt}){
+ botPool.set(`${eventId}|${market}`,offers.map(o=>({...o,eventId,eventLabel,sportKey:sport})));
+ if(botPool.size>250)botPool.delete(botPool.keys().next().value);
+ if(sport==='NBA'){try{writeLines(localStorage,recordSnapshots(readLines(localStorage),offers,{startsAt}));}catch{/* storage can be blocked */}}
+}
 function renderOddsView(){
  if(!latestOdds)return;
  const engine=marketOffers(workbench.filterQuotes(latestOdds.outcomes),{freshOnly:$('hide-stale').checked});
  allComparisons=engine.offers;
- botPool.set(`${latestOdds.eventId}|${latestOdds.market}`,engine.offers.map(o=>({...o,eventId:latestOdds.eventId,eventLabel:latestOdds.eventLabel,sportKey:latestOdds.sport})));
- if(botPool.size>40)botPool.delete(botPool.keys().next().value);
- if(latestOdds.sport==='NBA'){try{writeLines(localStorage,recordSnapshots(readLines(localStorage),engine.offers,{startsAt:latestOdds.event?.startsAt}));}catch{/* storage can be blocked */}}
+ storeOffers(engine.offers,{eventId:latestOdds.eventId,market:latestOdds.market,eventLabel:latestOdds.eventLabel,sport:latestOdds.sport,startsAt:latestOdds.event?.startsAt});
  edgeFinder?.render();ladderView?.render(ladderContext());
  text('tools-comparison-note',workbench.state.preferences?.strictRules?'Strict comparison: incomplete or unreviewed terms are isolated by book.':workbench.state.rules.length?'Recorded settlement-rule groups are kept separate. Unreviewed groups remain price-only comparisons.':'Unreviewed settlement terms: price-only comparison. Add reviewed policies in Research tools.');
  const q=quoteSummary(engine.allQuotes.map(best=>({best})));
@@ -883,6 +897,14 @@ window.addEventListener('pogepicks:workspace',event=>{if(event.detail?.workspace
 
 const pickLab=initLab({getPool:()=>[...botPool.values()].flat().filter(o=>o.sportKey==='NBA')});
 window.addEventListener('pogepicks:workspace',event=>{if(event.detail?.workspace==='lab')pickLab.render();});
+
+const bulkOdds=initBulkOdds({
+ getGames:()=>oddsGamePicker.availableGames,getDayKey:()=>($('event-day').value==='all'?null:$('event-day').value),dayOf:when=>gameDayKey(when),
+ getSport:()=>state.sport,getCatalog:()=>MARKET_CATALOG[state.sport]||{},labels:Object.fromEntries(Object.values(MARKET_CATALOG).flatMap(c=>Object.entries(c).map(([k,v])=>[k,typeof v==='string'?v:v?.label||k]))),
+ canRun:()=>state.connected&&!oddsLoading,runOne:fetchOddsFor,ingest:ingestBulk,
+ afterRun:()=>{edgeFinder?.render();ladderView?.render(ladderContext());return [...botPool.values()].flat().filter(o=>o.sportKey===state.sport).length;}
+});
+$('event-day').addEventListener('change',()=>bulkOdds.describe());$('event-select').addEventListener('change',()=>bulkOdds.describe());
 
 const nbaGames=initNbaGames();
 window.addEventListener('pogepicks:workspace',event=>{if(event.detail?.workspace==='games')nbaGames.open();});
