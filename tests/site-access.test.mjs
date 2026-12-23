@@ -9,3 +9,16 @@ test('hosted access challenges missing/malformed/wrong credentials without leaki
 test('bad-password retries are bounded and arbitrary forwarded IPs cannot reset the budget',()=>{let clock=100000;const access=createSiteAccess({env,now:()=>clock});for(let i=0;i<50;i++)assert.equal(access.authorize(request()).status,401,'normal browser challenges are not failed password attempts');for(let i=0;i<20;i++)assert.equal(access.authorize(request(basic('owner','wrong'),{'x-forwarded-for':'10.1.2.'+i})).status,401);assert.equal(access.authorize(request(basic())).status,429);clock+=60001;assert.equal(access.authorize(request(basic())),null);assert.equal(access.authorize(request(basic('owner','wrong'))).status,401);});
 test('hosted writes accept only the exact configured origin and do not trust forwarded hosts',()=>{const access=createSiteAccess({env});assert.equal(access.originAllowed(env.POGEPICKS_PUBLIC_ORIGIN),true);assert.equal(access.originAllowed(undefined),true);for(const origin of ['null','http://picks.example.test','https://picks.example.test.evil.test','https://picks.example.test/','https://picks.example.test:444','https://other.test','http://localhost:3000'])assert.equal(access.originAllowed(origin),false);assert.equal(access.hostAllowed('other.test'),false);});
 test('a restarted instance with a rotated password rejects previously accepted credentials',()=>{assert.equal(createSiteAccess({env}).authorize(request(basic())),null);const rotated='different-unit-password-123456',access=createSiteAccess({env:{...env,POGEPICKS_PASSWORD:rotated}});assert.equal(access.authorize(request(basic())).status,401);assert.equal(access.authorize(request(basic('owner',rotated))),null);});
+test('cross-site browser requests are refused for API routes and subresources but page navigation still works',()=>{
+ for(const config of [{env,port:3000},{env:{},port:3000}]){
+  const access=createSiteAccess(config),blocked=(headers,url='/api/event-odds?sport=basketball_nba')=>access.crossSiteBlocked(headers,url);
+  assert.equal(blocked({}),false,'clients that send no fetch metadata (CLI, older browsers) are unaffected');
+  for(const site of ['same-origin','none'])assert.equal(blocked({'sec-fetch-site':site,'sec-fetch-mode':'cors'}),false,site);
+  for(const site of ['cross-site','same-site'])for(const mode of ['no-cors','cors','navigate'])assert.equal(blocked({'sec-fetch-site':site,'sec-fetch-mode':mode}),true,site+' '+mode+' to the API');
+  assert.equal(blocked({'sec-fetch-site':'cross-site','sec-fetch-mode':'navigate'},'/'),false,'a link from another site may open the page');
+  assert.equal(blocked({'sec-fetch-site':'cross-site','sec-fetch-mode':'no-cors'},'/app.js'),true,'cross-site subresource loads are refused');
+  assert.equal(blocked({'sec-fetch-site':'cross-site','sec-fetch-mode':'navigate'},'/x/../api/status'),true,'dot-segments cannot disguise an API path');
+  assert.equal(blocked({'sec-fetch-site':'cross-site','sec-fetch-mode':'navigate'},'/%2e%2e/api/status'),true,'encoded dot-segments cannot disguise an API path');
+  assert.equal(blocked({'sec-fetch-site':'cross-site','sec-fetch-mode':'no-cors'},'http://['),false,'unparsable URLs are left to the normal 400 handling');
+ }
+});

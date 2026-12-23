@@ -359,6 +359,7 @@ http.createServer(async (req, res) => {
   // Minimal liveness only: no provider calls, configuration or user information.
   if(['GET','HEAD'].includes(req.method)&&req.url==='/healthz')return json(res,200,{status:'ok'});
   if(!siteAccess.hostAllowed(req.headers.host))return json(res,403,{error:'Use the configured PogePicks website address.'});
+  if(siteAccess.crossSiteBlocked(req.headers,req.url))return json(res,403,{error:'Cross-site requests are not allowed.'});
   const denied=siteAccess.authorize(req);
   if(denied){for(const [name,value] of Object.entries(denied.headers))res.setHeader(name,value);return json(res,denied.status,{error:denied.message});}
   if(siteAccess.hosted){res.setHeader('Vary','Authorization');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','same-origin');}
